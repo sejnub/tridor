@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tritor</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <div>
+          <h1>Tritor</h1>
+          <p>Quoridor für drei, auf dem Dreieck</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button type="button" id="btn-rules" class="btn btn-ghost">Anleitung</button>
+        <button type="button" id="btn-new" class="btn btn-ghost">Neue Partie</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="board-panel" aria-label="Spielfeld">
+        <svg id="board" viewBox="0 0 100 100" role="group" aria-label="Dreieckiges Spielfeld"></svg>
+        <div class="board-hud">
+          <div class="hud-left">
+            <section class="card">
+              <h2>Am Zug</h2>
+              <div id="turn-box" class="turn-box"></div>
+              <p id="status-line" class="status-line" aria-live="polite"></p>
+            </section>
+
+            <section class="card">
+              <h2>Aktion</h2>
+              <p class="hint" id="mode-hint">Klicke ein Feld mit Punkt oder setze eine Barrikade per Rechtsklick auf eine innere Kante.</p>
+
+              <div id="barricade-tray" class="barricade-tray" aria-label="Eigene Barrikaden"></div>
+            </section>
+          </div>
+
+          <aside class="hud-right" aria-label="Spieler">
+            <section class="card">
+              <h2>Spieler</h2>
+              <ul id="player-list" class="player-list"></ul>
+            </section>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <div id="setup-overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="setup-title">
+      <form id="setup-form" class="dialog" novalidate>
+        <h2 id="setup-title">Neue Partie</h2>
+        <p>Drei Personen spielen am selben Gerät nacheinander.</p>
+        <label>
+          Kantenlänge N
+          <input id="input-n" type="number" min="3" max="12" value="9" />
+        </label>
+        <label>
+          Barrikaden B pro Spieler
+          <input id="input-b" type="number" min="0" max="20" value="10" />
+        </label>
+        <label>
+          Startspieler
+          <select id="input-start">
+            <option value="random">Zufällig</option>
+            <option value="0">Spieler 1, unten links</option>
+            <option value="1">Spieler 2, unten rechts</option>
+            <option value="2">Spieler 3, oben</option>
+          </select>
+        </label>
+        <p id="setup-error" class="setup-error" hidden></p>
+        <div class="dialog-actions">
+          <button type="button" id="setup-cancel" class="btn btn-ghost" hidden>Abbrechen</button>
+          <button type="button" id="setup-rules" class="btn btn-ghost">Anleitung</button>
+          <button type="submit" class="btn btn-primary">Partie starten</button>
+        </div>
+      </form>
+    </div>
+
+    <div id="rules-overlay" class="overlay hidden" hidden>
+      <article class="dialog dialog-rules" role="dialog" aria-modal="true" aria-labelledby="rules-title">
+        <div class="rules-head">
+          <h2 id="rules-title">Spielanleitung</h2>
+          <button type="button" id="rules-close" class="btn btn-ghost">Schließen</button>
+        </div>
+        <div class="rules-body">
+          <h3>Glossar</h3>
+          <dl class="glossary">
+            <div>
+              <dt>Tritor</dt>
+              <dd>Spiel für drei Personen auf einem dreieckigen Brett, angelehnt an Quoridor.</dd>
+            </div>
+            <div>
+              <dt>N</dt>
+              <dd>Kantenlänge des großen Dreiecks. Standard ist 9. Daraus entstehen N² Felder.</dd>
+            </div>
+            <div>
+              <dt>B</dt>
+              <dd>Anzahl der Barrikaden pro Spieler. Standard ist 10.</dd>
+            </div>
+            <div>
+              <dt>Feld</dt>
+              <dd>Ein kleines Dreieck auf dem Brett. Auf Feldern stehen die Figuren.</dd>
+            </div>
+            <div>
+              <dt>Kante</dt>
+              <dd>Eine Seite eines kleinen Dreiecks. Benachbarte Felder teilen eine Kante.</dd>
+            </div>
+            <div>
+              <dt>Benachbart</dt>
+              <dd>Zwei Felder sind benachbart, wenn sie eine gemeinsame Kante haben. Eine gemeinsame Spitze reicht nicht.</dd>
+            </div>
+            <div>
+              <dt>Figur</dt>
+              <dd>Der Spielstein eines Spielers. Jeder Spieler hat genau eine Figur.</dd>
+            </div>
+            <div>
+              <dt>Gegenseite</dt>
+              <dd>Die Außenseite des großen Dreiecks gegenüber der eigenen Startecke.</dd>
+            </div>
+            <div>
+              <dt>Zielfeld</dt>
+              <dd>Ein Feld, das mit der eigenen Gegenseite eine ganze Kante teilt. Spitzenkontakt zählt nicht.</dd>
+            </div>
+            <div>
+              <dt>Ziellinie</dt>
+              <dd>Die äußere Kante der Gegenseite. Gewonnen wird durch Betreten eines Zielfelds, nicht durch Überschreiten der Linie.</dd>
+            </div>
+            <div>
+              <dt>Barrikade</dt>
+              <dd>Eine Sperre der Länge 1 auf einer inneren Kante. Sie blockiert den Übergang zwischen zwei Feldern und trägt die abgeschwächte Farbe des Spielers, der sie gesetzt hat.</dd>
+            </div>
+            <div>
+              <dt>Innere Kante</dt>
+              <dd>Eine Kante zwischen zwei Feldern, nicht am äußeren Rand.</dd>
+            </div>
+            <div>
+              <dt>Zug</dt>
+              <dd>Eine Aktion: die Figur bewegen oder eine Barrikade setzen.</dd>
+            </div>
+            <div>
+              <dt>Zugfeld</dt>
+              <dd>Ein Feld, auf das die eigene Figur in diesem Zug ziehen oder springen darf. Es ist mit einem kleinen Punkt markiert.</dd>
+            </div>
+            <div>
+              <dt>Springen</dt>
+              <dd>Zug über eine benachbarte fremde Figur auf ein freies Nachbarfeld dieser Figur.</dd>
+            </div>
+            <div>
+              <dt>Landefeld</dt>
+              <dd>Das freie Feld, auf dem eine Figur nach einem Sprung landet.</dd>
+            </div>
+            <div>
+              <dt>Wegregel</dt>
+              <dd>Nach jeder Barrikade muss jeder Spieler noch mindestens einen Weg zu einem eigenen Zielfeld haben.</dd>
+            </div>
+            <div>
+              <dt>Aussetzen</dt>
+              <dd>Ein Zug ohne Aktion, wenn weder Ziehen noch eine Barrikade möglich ist.</dd>
+            </div>
+            <div>
+              <dt>Am selben Gerät</dt>
+              <dd>Drei Personen spielen nacheinander an einem gemeinsamen Bildschirm.</dd>
+            </div>
+          </dl>
+
+          <p>
+            Tritor ist ein Spiel für drei Personen. Jede Figur startet in einer Ecke
+            und muss die gegenüberliegende Seite erreichen. Inspiriert von Quoridor
+            darf man laufen oder Barrikaden setzen.
+          </p>
+
+          <h3>Ziel</h3>
+          <p>
+            Gewonnen hat, wer als Erste oder Erster ein eigenes Zielfeld betritt.
+            Ein Zielfeld teilt eine ganze Kante mit der Gegenseite. Ein Feld, das
+            die Gegenseite nur mit der Spitze berührt, zählt nicht.
+          </p>
+          <ul>
+            <li>Spieler 1 startet unten links und muss die rechte Seite erreichen.</li>
+            <li>Spieler 2 startet unten rechts und muss die linke Seite erreichen.</li>
+            <li>Spieler 3 startet oben und muss die untere Seite erreichen.</li>
+          </ul>
+          <p>
+            Die beiden Ecken der Gegenseite gehören zu den Zielfeldern, weil sie
+            mit dieser Seite eine ganze Kante teilen.
+          </p>
+
+          <h3>Spielfeld</h3>
+          <p>
+            Das Brett ist ein gleichseitiges Dreieck der Kantenlänge N, unterteilt
+            in kleine Dreiecke. Standard ist N = 9. Zwei Felder sind benachbart,
+            wenn sie eine Kante teilen. Über eine Ecke darf man nicht ziehen.
+          </p>
+
+          <h3>Ablauf</h3>
+          <p>
+            Die Spieler sind reihum am Zug, in der Folge Spieler 1, Spieler 2,
+            Spieler 3. Der Startspieler wird vor der Partie festgelegt oder
+            zufällig gewählt. In einem Zug gibt es genau eine Aktion: ziehen
+            oder eine Barrikade setzen.
+          </p>
+
+          <h3>Ziehen</h3>
+          <p>
+            Die Figur zieht auf ein benachbartes freies Feld. Die gemeinsame Kante
+            darf nicht durch eine Barrikade gesperrt sein. Auf einem Feld steht
+            immer nur eine Figur. Der äußere Rand ist geschlossen.
+          </p>
+
+          <h3>Springen</h3>
+          <p>
+            Steht auf einem Nachbarfeld eine andere Figur, darf über sie gesprungen
+            werden, wenn zwischen beiden Figuren keine Barrikade liegt. Die
+            springende Figur landet auf einem freien Nachbarfeld der übersprungenen
+            Figur, aber nicht auf dem eigenen Herkunftsfeld. Zwischen der
+            übersprungenen Figur und dem Landefeld darf ebenfalls keine Barrikade
+            liegen.
+          </p>
+          <p>
+            Auf dem Dreieck gibt es oft zwei mögliche Landefelder. Der Spieler
+            wählt eines davon. Ein Sprung zählt als ganzer Zug. Ein Sprung auf
+            ein eigenes Zielfeld gewinnt.
+          </p>
+
+          <h3>Barrikaden</h3>
+          <p>
+            Jeder Spieler hat B Barrikaden, Standard ist 10. Eine Barrikade hat
+            die Länge einer kleinen Kante und sperrt den Übergang zwischen zwei
+            Feldern. Sie darf nur auf eine noch freie innere Kante gesetzt werden.
+            Der äußere Rand ist bereits geschlossen. Die Barrikade erscheint in
+            der abgeschwächten Farbe des Spielers, der sie gesetzt hat.
+          </p>
+          <p>
+            Nach dem Setzen muss jeder der drei Spieler noch mindestens einen Weg
+            zu einem eigenen Zielfeld haben. Figuren zählen bei dieser Prüfung
+            nicht mit, Barrikaden und der Rand schon.
+          </p>
+
+          <h3>Aussetzen</h3>
+          <p>
+            Wer weder ziehen noch eine Barrikade setzen kann, setzt aus. Wer noch
+            eine legale Aktion hat, muss sie ausführen.
+          </p>
+
+          <h3>Bedienung</h3>
+          <ul>
+            <li>Ziehen: Feld mit Punkt anklicken oder mit Tab wählen und Enter drücken.</li>
+            <li>Barrikade: Rechtsklick auf eine innere Kante, eine eigene Barrikade dorthin ziehen oder antippen und dann die Kante anklicken.</li>
+            <li>Anleitung: jederzeit über den Knopf Anleitung öffnen.</li>
+            <li>Neue Partie: Einstellungen für N, B und Startspieler erneut wählen. Abbrechen kehrt zur laufenden Partie zurück.</li>
+          </ul>
+        </div>
+      </article>
+    </div>
+
+    <div id="end-overlay" class="overlay hidden" hidden>
+      <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="end-title">
+        <h2 id="end-title">Partie beendet</h2>
+        <p id="end-text"></p>
+        <div class="dialog-actions">
+          <button type="button" id="end-board" class="btn btn-ghost">Brett ansehen</button>
+          <button type="button" id="end-rules" class="btn btn-ghost">Anleitung</button>
+          <button type="button" id="end-new" class="btn btn-primary">Neue Partie</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="drag-ghost" class="barricade-ghost hidden" hidden aria-hidden="true"></div>
+
+    <script src="js/board.js"></script>
+    <script src="js/game.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>
