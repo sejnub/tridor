@@ -1,0 +1,309 @@
+# Plan: Tritor
+
+Browser-Spiel nach dem Vorbild von Quoridor, für **3 Personen**, auf einem **dreieckigen Spielfeld**.
+
+Dieses Dokument ist die verbindliche Regel- und Umsetzungsgrundlage für die erste Version.
+
+---
+
+## 1. Ziel des Projekts
+
+Ein lokales Browserspiel, in dem drei Spieler auf einem gleichseitigen Dreieck gegeneinander antreten.
+
+Jeder Spieler startet in einer Ecke und muss ein Zielfeld der gegenüberliegenden Seite erreichen. Unterwegs darf man ziehen oder Barrikaden setzen.
+
+Die erste Version ist ein Hotseat-Spiel im Browser: drei Personen spielen am selben Gerät nacheinander.
+
+---
+
+## 2. Spielfeld
+
+### 2.1 Form und Größe
+
+- Das Spielfeld ist ein **gleichseitiges Dreieck** mit Spitze nach oben.
+- Die **Kantenlänge** des großen Dreiecks ist **N**.
+- Standardwert: **N = 9**.
+- Erlaubt ist **N von 3 bis 12**.
+- N ist vor dem Spiel einstellbar.
+
+### 2.2 Unterteilung
+
+Das große Dreieck ist in **kleine gleichseitige Dreiecke** der Kantenlänge 1 unterteilt.
+
+Dabei entstehen **N² kleine Dreiecke**. Bei N = 9 sind das **81 Felder**.
+
+Die kleinen Dreiecke haben zwei Ausrichtungen:
+
+- Spitze nach oben
+- Spitze nach unten
+
+Ein kleines Dreieck ist ein **Feld**. Auf diesen Feldern stehen die Figuren.
+
+### 2.3 Nachbarschaft
+
+Zwei Felder sind benachbart, wenn sie **eine gemeinsame Kante** haben.
+
+Von einem Feld aus gibt es höchstens **drei** Nachbarfelder. Am Rand sind es weniger, in einer Ecke genau **eins**.
+
+Die Bewegung erfolgt über Kanten. Zwei Dreiecke, die sich nur an einem Punkt berühren, sind keine Nachbarn.
+
+Innere Kanten: **3 N (N − 1) / 2**. Bei N = 9 sind das **108 innere Kanten**.
+
+### 2.4 Rand
+
+Die äußeren Kanten des großen Dreiecks sind geschlossen. Figuren bleiben immer auf dem Spielfeld.
+
+---
+
+## 3. Spieler, Start und Ziel
+
+### 3.1 Spieler
+
+- Es spielen **genau 3 Personen**.
+- Jeder Spieler hat **eine Figur** in einer eigenen Farbe.
+- Jeder Spieler hat **B Barrikaden**.
+- Jedes Feld fasst nur **eine Figur**.
+
+Feste Zuordnung, Blick auf das Dreieck mit Spitze nach oben:
+
+| Spieler | Farbe | Startecke | Zielseite |
+|---------|--------|-----------|-----------|
+| 1 | unten links | untere linke Ecke | rechte Seite |
+| 2 | unten rechts | untere rechte Ecke | linke Seite |
+| 3 | oben | obere Ecke | untere Seite |
+
+Die Farben dürfen in der Oberfläche frei gewählt werden, müssen aber klar unterscheidbar sein.
+
+### 3.2 Start
+
+- Jeder Spieler startet auf dem **eindeutigen kleinen Eckdreieck** seiner Ecke.
+- Dieses Eckdreieck hat genau einen Ausgang ins Innere.
+- Kein Startfeld ist ein Zielfeld des eigenen Spielers.
+
+### 3.3 Zielfelder
+
+Ein **Zielfeld** ist ein kleines Dreieck, das mit der eigenen Gegenseite eine **ganze Kante** teilt. Hinter dieser Kante liegt die Ziellinie.
+
+- An jeder Außenseite gibt es genau **N Zielfelder**.
+- Ein Feld, das die Gegenseite nur mit einer **Spitze** berührt, ist **kein** Zielfeld. Davon gibt es je Seite **N − 1**.
+- Ein Spieler hat gewonnen, sobald seine Figur ein eigenes Zielfeld betritt, auch durch einen Sprung.
+
+Jede Ecke teilt Kanten mit zwei Außenseiten. Deshalb gehören die beiden Ecken der Gegenseite zu den Zielfeldern:
+
+- Spieler 1 gewinnt auf jedem Feld mit ganzer Kante zur rechten Seite, also auch auf der oberen Ecke und auf der unteren rechten Ecke.
+- Spieler 2 gewinnt auf jedem Feld mit ganzer Kante zur linken Seite, also auch auf der oberen Ecke und auf der unteren linken Ecke.
+- Spieler 3 gewinnt auf jedem Feld mit ganzer Kante zur unteren Seite, also auch auf beiden unteren Ecken.
+
+Die obere Ecke ist damit Zielfeld für Spieler 1 und Spieler 2. Die untere linke Ecke ist Zielfeld für Spieler 2 und Spieler 3. Die untere rechte Ecke ist Zielfeld für Spieler 1 und Spieler 3.
+
+Steht eine Figur noch auf ihrem Start, ist dieses Eckfeld für die anderen besetzt und kann von ihnen nicht betreten werden.
+
+---
+
+## 4. Spielzug
+
+### 4.1 Reihenfolge
+
+Vor dem Spiel wird der Startspieler festgelegt. Standard ist ein **zufälliger Startspieler**.
+
+Danach geht es in dieser festen Folge weiter:
+
+**Spieler 1 → Spieler 2 → Spieler 3 → Spieler 1 → …**
+
+Startet zum Beispiel Spieler 3, folgt Spieler 1, dann Spieler 2, dann wieder Spieler 3.
+
+### 4.2 Wahl der Aktion
+
+In einem Zug führt der aktive Spieler **genau eine** Aktion aus:
+
+1. Figur bewegen, einschließlich Sprung, oder
+2. eine Barrikade setzen.
+
+Wer mindestens eine legale Aktion hat, muss eine davon ausführen. Aussetzen ist dann nicht erlaubt.
+
+### 4.3 Bewegen
+
+- Die Figur zieht auf ein **benachbartes freies** Feld.
+- Die gemeinsame Kante darf **nicht** durch eine Barrikade blockiert sein.
+- Ein Feld mit einer anderen Figur darf nicht einfach betreten werden.
+- Ein Zug über den äußeren Rand ist unmöglich.
+
+### 4.4 Springen
+
+Steht auf einem kantenbenachbarten Feld eine andere Figur, darf über sie gesprungen werden.
+
+Bedingungen:
+
+- Zwischen eigener Figur und der anderen Figur liegt **keine Barrikade**.
+- Das Landefeld ist ein **freies Nachbarfeld** der übersprungenen Figur.
+- Das Landefeld ist nicht das Herkunftsfeld.
+- Zwischen übersprungener Figur und Landefeld liegt **keine Barrikade**.
+- Das Landefeld liegt auf dem Spielfeld.
+
+Die übersprungene Figur hat neben dem Herkunftsfeld noch bis zu **zwei** weitere Nachbarfelder. Der Spieler wählt eines der erlaubten freien Landefelder.
+
+Ist kein solches Landefeld frei und unversperrt, ist der Sprung über diese Figur unmöglich. Steht die andere Figur in einer Ecke, gibt es kein Landefeld hinter ihr.
+
+Ein Sprung zählt als der eine Bewegungszug. Mehrere Sprünge in einem Zug sind nicht erlaubt.
+
+Ein Sprung auf ein eigenes Zielfeld gewinnt die Partie.
+
+### 4.5 Barrikaden setzen
+
+- Eine Barrikade hat **Kantenlänge 1**.
+- Sie darf nur auf eine **noch freie innere Kante** gesetzt werden.
+- Auf äußeren Randkanten werden keine Barrikaden gesetzt.
+- Auf einer Kante liegt höchstens eine Barrikade.
+- Die Barrikade blockiert den Übergang zwischen den beiden angrenzenden Feldern.
+- Barrikaden dürfen neben Figuren liegen.
+- Nach dem Setzen ist die Barrikade verbraucht.
+- Sind alle eigenen Barrikaden verbraucht, kann der Spieler nur noch ziehen oder aussetzen.
+
+### 4.6 Wegregel
+
+Nach dem Setzen einer Barrikade muss für **jeden der drei Spieler** noch mindestens ein Weg von der aktuellen Position zu **einem eigenen Zielfeld** existieren.
+
+Eine Barrikade, die einem Spieler alle Wege zu seinen Zielfeldern nimmt, ist verboten.
+
+Für diese Prüfung zählen nur Barrikaden und der Spielfeldrand als blockiert. Figuren werden ignoriert, weil sie sich weiterbewegen und springen können.
+
+Die Wegprüfung verwendet dieselbe Zieldefinition wie der Sieg: nur Felder mit ganzer Kante zur Gegenseite.
+
+### 4.7 Aussetzen
+
+Hat der aktive Spieler **keinen legalen Zug** und **keine legale Barrikade**, setzt er aus. Danach ist der nächste Spieler an der Reihe.
+
+Das kann vorkommen, wenn alle offenen Nachbarfelder besetzt sind, kein Sprung möglich ist und keine Barrikade mehr gesetzt werden darf.
+
+---
+
+## 5. Spielende
+
+- Die Partie endet sofort, sobald ein Spieler ein eigenes Zielfeld betritt oder darauf springt.
+- Dieser Spieler gewinnt.
+- Ein Feld, das die Gegenseite nur mit der Spitze berührt, beendet die Partie nicht.
+- Nach dem Sieg bleibt das Brett stehen, bis eine neue Partie gestartet wird.
+
+---
+
+## 6. Parameter und Spielbeginn
+
+Vor jeder Partie gibt es einen Einstellungsdialog.
+
+| Parameter | Bedeutung | Standard | Bereich |
+|-----------|-----------|----------|---------|
+| **N** | Kantenlänge des großen Dreiecks | **9** | **3 bis 12** |
+| **B** | Barrikaden pro Spieler | **10** | **0 bis 20** |
+| **Startspieler** | Wer den ersten Zug macht | **zufällig** | zufällig oder Spieler 1, 2, 3 |
+
+B = 0 ist erlaubt und ergibt ein reines Lauf- und Springspiel.
+
+---
+
+## 7. Browser-Umsetzung
+
+### 7.1 Technik
+
+- HTML, CSS und JavaScript ohne Framework
+- Kein Build-Schritt für die erste Version
+- Spiel läuft lokal im Browser
+
+### 7.2 Modus
+
+- Hotseat am selben Gerät
+- Keine KI in der ersten Version
+- Kein Online-Spiel in der ersten Version
+
+### 7.3 Erste spielbare Version
+
+Die erste Version enthält:
+
+- Einstellung von N, B und Startspieler
+- Zeichnen des Dreiecksgitters
+- Drei Figuren in den Ecken
+- Markierung der drei Zielseiten
+- Normale Züge und Sprünge
+- Setzen von Barrikaden auf freie innere Kanten
+- Wegprüfung über die eigenen Zielfelder
+- Aussetzen, wenn keine legale Aktion existiert
+- Anzeige von aktuellem Spieler und verbleibenden Barrikaden
+- Siegerkennung einschließlich Sprung auf ein Zielfeld
+- Neustart einer Partie
+- Abrufbare Spielanleitung über den Knopf **Anleitung**, auch vor der Partie, während des Spiels und nach dem Sieg
+
+### 7.4 Bedienung
+
+- Ist ein Spieler am Zug, sind alle legalen **Zugfelder** mit einem kleinen Punkt markiert, also freie Nachbarfelder und erlaubte Sprunglandungen. Klick auf ein solches Feld zieht oder springt.
+- Alternativ nimmt der Spieler eine seiner Barrikaden und legt sie per Drag-and-drop auf eine innere Kante. Eine Barrikade lässt sich auch antippen und danach auf eine innere Kante setzen. Ein Rechtsklick auf eine innere Kante setzt ebenfalls eine Barrikade.
+- Ungültige Barrikaden, die einem Spieler den Weg zu allen eigenen Zielfeldern nehmen, werden abgelehnt.
+- Die eigenen Zielfelder jedes Spielers sind an der jeweiligen Außenseite erkennbar, getrennt von den markierten Zugfeldern.
+- Hat der aktive Spieler keine legale Aktion, erscheint ein Hinweis und der Zug geht weiter.
+- Die Spielanleitung beginnt mit einem Glossar und erklärt danach Ziel, Ziehen, Springen, Barrikaden, Wegregel, Aussetzen und Bedienung.
+- Neue Partie öffnet den Einstellungsdialog erneut. Ist bereits eine Partie geladen, kann der Dialog mit Abbrechen oder Escape geschlossen werden, ohne die laufende Partie zu verwerfen. Leere oder ungültige Werte für N und B werden abgelehnt.
+
+### 7.5 Darstellung
+
+- Das große Dreieck zeigt nach oben.
+- Kleine Dreiecke sind als Felder erkennbar.
+- Barrikaden liegen sichtbar auf der gesperrten Kante und tragen die abgeschwächte Farbe des Spielers, der sie gesetzt hat.
+- Die drei Figuren stehen mittig auf ihrem Feld.
+- Zielseiten sind farblich den Spielern zugeordnet.
+
+---
+
+## 8. Abbildung von Quoridor auf Tritor
+
+| Quoridor | Tritor |
+|----------|--------|
+| 9×9-Quadratgitter | gleichseitiges Dreieck mit N = 9, also 81 Felder |
+| 2 oder 4 Spieler | genau 3 Spieler |
+| Start in der Mitte der eigenen Seite | Start auf dem Eckdreieck |
+| Ziel: gegenüberliegende Seite | eigenes Zielfeld mit ganzer Kante zur Gegenseite betreten |
+| Zug um ein Feld orthogonal | Zug auf ein kantenbenachbartes freies Feld |
+| Springen über Nachbarfigur | Sprung auf ein freies Nachbarfeld der übersprungenen Figur |
+| Mauer der Länge 2 | Barrikade der Kantenlänge 1 |
+| 10 bzw. 5 Mauern pro Spieler | Standard B = 10, vor dem Spiel änderbar |
+| Weg zum Ziel muss erhalten bleiben | für alle drei Spieler muss ein Weg zu einem eigenen Zielfeld bleiben |
+| Zug: laufen oder Mauer setzen | Zug: laufen, springen oder Barrikade setzen |
+
+Ohne Barrikaden braucht jeder Spieler bei N = 9 mindestens **16** eigene Züge bis zum Ziel. Der Startspieler hätte in einem reinen Rennen den Vorteil. Die Barrikaden sind der Ausgleich.
+
+---
+
+## 9. Getroffene Entscheidungen
+
+1. Standard **N = 9**, einstellbar von 3 bis 12
+2. Standard **B = 10**, einstellbar von 0 bis 20
+3. Start auf dem eindeutigen Eckdreieck, feste Eckzuordnung
+4. Sieg auf einem Zielfeld mit ganzer Kante zur Gegenseite; Spitzenkontakt zählt nicht
+5. Die beiden Ecken der Gegenseite sind Zielfelder
+6. Ein Feld fasst nur eine Figur
+7. Springen auf ein freies Nachbarfeld der übersprungenen Figur, außer zurück
+8. Sprung auf ein eigenes Zielfeld gewinnt
+9. Figuren verlassen das Spielfeld nicht
+10. Barrikaden nur auf freien inneren Kanten, eine Barrikade pro Kante
+11. Wegprüfung: jeder Spieler braucht einen Weg zu einem eigenen Zielfeld; Figuren zählen dabei nicht
+12. Startspieler standardmäßig zufällig, danach Spieler 1 → 2 → 3
+13. Keine legale Aktion: aussetzen
+14. Der erste Spieler auf einem eigenen Zielfeld gewinnt sofort
+15. Hotseat am selben Gerät
+16. HTML, CSS und JavaScript ohne Framework
+17. Erste Version: Kernspiel plus Einstellung von N, B und Startspieler
+18. Abrufbare Spielanleitung im Spiel
+
+---
+
+## 10. Stand der Umsetzung
+
+Die erste Browser-Version ist umgesetzt:
+
+1. Projekt mit HTML, CSS und JavaScript
+2. Einstellungsdialog für N, B und Startspieler
+3. Dreiecksgitter mit Parameter N
+4. Drei Figuren in den Ecken
+5. Züge, Sprünge und Aussetzen
+6. Barrikaden mit Wegprüfung zu den Zielfeldern
+7. Zielerreichung und Sieganzeige
+8. Abrufbare Spielanleitung mit Glossar
+
+Zum Start `index.html` im Browser öffnen.
