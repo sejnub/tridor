@@ -3,7 +3,7 @@
 Dieses Dokument sammelt alle bisher aufgetauchten Anforderungen an Tridor.
 Maßgeblich ist der aktuelle Stand. Frühere Fassungen, die später ersetzt wurden, stehen in Abschnitt 16.
 
-Begriffe folgen dem Glossar der Spielanleitung: Figur, Barrikade, Feld, Zug, Zielfeld, Partie, Startzeitstempel, Analyse, Stand.
+Begriffe folgen dem Glossar der Spielanleitung: Figur, Barrikade, Feld, Zug, Zielfeld, Partie, Partienliste, Startzeitstempel, Analyse, Stand.
 
 ---
 
@@ -211,6 +211,9 @@ Begriffe folgen dem Glossar der Spielanleitung: Figur, Barrikade, Feld, Zug, Zie
 - **R-190** Der Status steht kurz als **...**, **1.** oder **1.2.3.** Unvollendet wird an dieser Stelle durch **...** abgekürzt.
 - **R-191** Löschen einer gespeicherten Partie ist ein Symbolbutton.
 - **R-192** In der Partienliste heißen die Spielaktionen Züge, nicht Entscheidungen.
+- **R-193** In der Zeile **Partien** stehen rechts die Symbolbuttons **Exportieren** und **Importieren** für die Partienliste.
+- **R-194** Exportieren speichert die Partienliste als Datei. Importieren übernimmt Partien aus einer Datei in die vorhandene Liste.
+- **R-195** Beim Importieren werden Partien mit demselben Startzeitstempel ausgelassen. Die übrigen werden dazugenommen.
 - **R-196** Jede Entscheidung im Verlauf trägt den Zeitpunkt, zu dem sie gemacht wurde.
 
 ---

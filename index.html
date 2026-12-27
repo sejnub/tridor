@@ -51,7 +51,19 @@
               <ul id="player-list" class="player-list"></ul>
             </section>
             <section class="card card-games">
-              <h2>Partien</h2>
+              <div class="games-head">
+                <h2>Partien</h2>
+                <div class="games-io">
+                  <button type="button" id="btn-export" class="icon-btn" aria-label="Exportieren" title="Exportieren">
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v8"></path><path d="M5 8l3 3 3-3"></path><path d="M3 13.5h10"></path></svg>
+                  </button>
+                  <button type="button" id="btn-import" class="icon-btn" aria-label="Importieren" title="Importieren">
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 10.5v-8"></path><path d="M5 5.5l3-3 3 3"></path><path d="M3 13.5h10"></path></svg>
+                  </button>
+                  <input id="import-file" type="file" accept="application/json,.json" hidden />
+                </div>
+              </div>
+              <p id="games-note" class="games-note" hidden aria-live="polite"></p>
               <p id="games-empty" class="games-empty">Noch keine gespeicherten Partien.</p>
               <ul id="game-list" class="game-list" hidden></ul>
               <div id="analysis-panel" class="analysis-panel" hidden>
@@ -237,8 +249,12 @@
               <dd>Startstand und Verlauf der Entscheidungen.</dd>
             </div>
             <div>
+              <dt>Partienliste</dt>
+              <dd>Die gespeicherten Partien. Sie lässt sich exportieren und importieren.</dd>
+            </div>
+            <div>
               <dt>Startzeitstempel</dt>
-              <dd>Zeitpunkt, zu dem die Partie begonnen hat.</dd>
+              <dd>Zeitpunkt, zu dem die Partie begonnen hat. Beim Import werden Partien mit demselben Startzeitstempel ausgelassen.</dd>
             </div>
             <div>
               <dt>Verlauf</dt>
@@ -364,7 +380,7 @@
             <li>Rückgängig: Rechtsklick auf die freie Fläche um das Spielfeld öffnet „Letzten Zug rückgängig machen“. Nur der letzte Zug lässt sich zurücknehmen.</li>
             <li>Anleitung: jederzeit über den Knopf Anleitung öffnen.</li>
             <li>Neue Partie: Einstellungen für N, B, Farbe und Position erneut wählen. Abbrechen kehrt zur aktuellen Ansicht zurück.</li>
-            <li>Partien: gespeicherte Partien stehen unter Spieler. Ein Klick lädt die Partie in die Analyse.</li>
+            <li>Partien: gespeicherte Partien stehen unter Spieler. Ein Klick lädt die Partie in die Analyse. Exportieren speichert die Partienliste als Datei. Importieren übernimmt die übrigen Partien und lässt Partien mit demselben Startzeitstempel aus.</li>
             <li>Analyse: Anfang, Zurück, Vor und Ende wechseln den Stand. Vor und Zurück gibt es nur in der Analyse.</li>
             <li>Neue Partie mit diesem Stand: beginnt eine neue Partie mit dem sichtbaren Stand der Analyse.</li>
           </ul>

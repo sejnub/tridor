@@ -262,6 +262,7 @@ Die erste Version enthält:
 - Die Spielanleitung beginnt mit einem Glossar und erklärt danach Ziel, Ziehen, Springen, Barrikaden, Wegregel, Aussetzen und Bedienung.
 - Neue Partie öffnet den Einstellungsdialog erneut. Ist bereits eine Ansicht vorhanden, kann der Dialog mit Abbrechen oder Escape geschlossen werden, ohne die aktuelle Ansicht zu verwerfen. Leere oder ungültige Werte für N und B werden abgelehnt.
 - Unter **Spieler** stehen die gespeicherten Partien. Ein Klick lädt die Partie in die Analyse. In der Analyse wechseln Anfang, Zurück, Vor und Ende den Stand.
+- In der Zeile **Partien** stehen rechts die Symbolbuttons **Exportieren** und **Importieren**. **Exportieren** speichert die Partienliste als Datei. **Importieren** übernimmt Partien aus einer Datei. Partien mit demselben Startzeitstempel werden ausgelassen, die übrigen dazugenommen.
 - Aus jedem Analysestand beginnt **Neue Partie mit diesem Stand** eine neue laufende Partie.
 
 ### 7.5 Darstellung

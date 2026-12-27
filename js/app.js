@@ -30,7 +30,11 @@
   const endNew = document.getElementById("end-new");
   const continueChoice = document.getElementById("btn-continue");
   const gamesEmpty = document.getElementById("games-empty");
+  const gamesNote = document.getElementById("games-note");
   const gameList = document.getElementById("game-list");
+  const btnExport = document.getElementById("btn-export");
+  const btnImport = document.getElementById("btn-import");
+  const importFile = document.getElementById("import-file");
   const analysisPanel = document.getElementById("analysis-panel");
   const analysisStep = document.getElementById("analysis-step");
   const analysisProgress = document.getElementById("analysis-progress");
@@ -66,6 +70,7 @@
   let lastFocus = null;
   let endDismissed = false;
   let undoFloor = 0;
+  let renderedGamesHtml = null;
 
   function hexToRgb(hex) {
     const value = hex.replace("#", "");
@@ -212,20 +217,111 @@
   }
 
   function persistArchive() {
-    const result = TridorStore.saveArchive(archive);
-    if (!result.ok) {
-      statusLine.textContent = "Die Partienliste konnte nicht gespeichert werden.";
-    }
+    return TridorStore.saveArchive(archive).ok;
+  }
+
+  function persistArchiveOrStatus() {
+    if (persistArchive()) return true;
+    statusLine.textContent = "Die Partienliste konnte nicht gespeichert werden.";
+    return false;
   }
 
   function archiveRecord(source) {
     if (!source || !source.actions.length) return;
     archive = TridorStore.upsertGame(archive, cloneRecord(source));
-    persistArchive();
+    persistArchiveOrStatus();
   }
 
   function playableRecord(item) {
-    return Boolean(TridorGame.gameAt(item, item.actions.length));
+    return TridorStore.isRecordShape(item) && Boolean(TridorGame.gameAt(item, item.actions.length));
+  }
+
+  function takenIds() {
+    const ids = {};
+    if (record) ids[record.id] = true;
+    archive.forEach(function (item) {
+      ids[item.id] = true;
+    });
+    return ids;
+  }
+
+  function exportGames() {
+    const blob = new Blob([JSON.stringify(archive.filter(playableRecord))], {
+      type: "application/json",
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "tridor-partien.json";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(function () {
+      URL.revokeObjectURL(url);
+    }, 1000);
+  }
+
+  function setGamesNote(text) {
+    gamesNote.hidden = !text;
+    gamesNote.textContent = text || "";
+  }
+
+  function importMessage(added, skipped) {
+    if (!added && !skipped) return "Die Datei enthält keine neuen Partien.";
+    const parts = [];
+    if (added === 1) parts.push("1 Partie übernommen");
+    else if (added) parts.push(added + " Partien übernommen");
+    if (skipped === 1) parts.push("1 ausgelassen");
+    else if (skipped) parts.push(skipped + " ausgelassen");
+    return parts.join(", ") + ".";
+  }
+
+  function mergeImported(incoming) {
+    const usable = incoming
+      .filter(function (item) {
+        return playableRecord(item) && (!record || item.savedAt !== record.savedAt);
+      })
+      .map(cloneRecord);
+    const merged = TridorStore.mergeGames(archive, usable);
+    const added = merged.added;
+    const ids = takenIds();
+    added.forEach(function (item) {
+      if (ids[item.id]) item.id = newId();
+      ids[item.id] = true;
+    });
+    const previous = archive;
+    archive = merged.records;
+    if (!persistArchive()) {
+      archive = previous;
+      setGamesNote("Die Partienliste konnte nicht gespeichert werden.");
+      return;
+    }
+    renderGames();
+    requestAnimationFrame(fitBoardToHud);
+    setGamesNote(importMessage(added.length, incoming.length - added.length));
+  }
+
+  function importGames(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function () {
+      let parsed;
+      try {
+        parsed = JSON.parse(String(reader.result || ""));
+      } catch (error) {
+        setGamesNote("Die Partienliste konnte nicht gelesen werden.");
+        return;
+      }
+      if (!Array.isArray(parsed)) {
+        setGamesNote("Die Partienliste konnte nicht gelesen werden.");
+        return;
+      }
+      mergeImported(parsed);
+    };
+    reader.onerror = function () {
+      setGamesNote("Die Partienliste konnte nicht gelesen werden.");
+    };
+    reader.readAsText(file);
   }
 
   function endSession() {
@@ -1477,7 +1573,7 @@
     const playable = archive.filter(playableRecord);
     gamesEmpty.hidden = playable.length > 0;
     gameList.hidden = playable.length === 0;
-    gameList.innerHTML = playable
+    const html = playable
       .map(function (item) {
         const current = record && record.id === item.id ? " is-current" : "";
         const zuege = zugCount(item);
@@ -1497,7 +1593,7 @@
           (zuege === 1 ? " Zug" : " Züge") +
           (status ? " · " + status : "") +
           "</small></button>" +
-          '<button type="button" class="game-delete" data-id="' +
+          '<button type="button" class="icon-btn game-delete" data-id="' +
           item.id +
           '" aria-label="Partie löschen" title="Partie löschen">' +
           '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"></path></svg>' +
@@ -1506,6 +1602,12 @@
         );
       })
       .join("");
+    if (html !== renderedGamesHtml) {
+      const scrollTop = gameList.scrollTop;
+      renderedGamesHtml = html;
+      gameList.innerHTML = html;
+      gameList.scrollTop = scrollTop;
+    }
   }
 
   function renderAnalysis() {
@@ -1600,7 +1702,7 @@
   function deleteSaved(id) {
     if (!window.confirm("Diese gespeicherte Partie löschen?")) return;
     archive = TridorStore.removeGame(archive, id);
-    persistArchive();
+    persistArchiveOrStatus();
     if (record && record.id === id) {
       clearStand();
       render();
@@ -1689,6 +1791,15 @@
   });
   btnLast.addEventListener("click", function () {
     setPly(record ? record.actions.length : 0);
+  });
+  btnExport.addEventListener("click", exportGames);
+  btnImport.addEventListener("click", function () {
+    importFile.click();
+  });
+  importFile.addEventListener("change", function () {
+    const file = importFile.files && importFile.files[0];
+    importFile.value = "";
+    importGames(file);
   });
   btnFork.addEventListener("click", startFromStand);
   gameList.addEventListener("click", function (event) {
@@ -1840,7 +1951,7 @@
   function restoreSession() {
     const loaded = TridorStore.loadArchive();
     archive = loaded.records.filter(playableRecord);
-    if (loaded.ok && archive.length !== loaded.storedCount) persistArchive();
+    if (loaded.ok && archive.length !== loaded.storedCount) persistArchiveOrStatus();
     const session = TridorStore.loadSession();
     if (session && TridorGame.gameAt(session.record, session.record.actions.length)) {
       record = cloneRecord(session.record);

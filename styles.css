@@ -303,7 +303,55 @@ body.is-dragging-barricade {
   overflow: hidden;
 }
 
+.games-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.games-head h2 {
+  margin-bottom: 0;
+}
+
+.games-io {
+  display: flex;
+  gap: 8px;
+}
+
+.icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 0;
+  cursor: pointer;
+}
+
+.icon-btn svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.icon-btn:hover {
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
 .games-empty,
+.games-note,
 .analysis-step {
   margin: 0;
   color: var(--muted);
@@ -325,8 +373,13 @@ body.is-dragging-barricade {
 
 .game-list[hidden],
 .games-empty[hidden],
+.games-note[hidden],
 .analysis-panel[hidden] {
   display: none;
+}
+
+.games-note {
+  margin: 0 0 10px;
 }
 
 .game-list li {
@@ -355,35 +408,6 @@ body.is-dragging-barricade {
 .game-load small {
   display: block;
   color: var(--muted);
-}
-
-.game-delete {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border: 1px solid var(--line);
-  background: transparent;
-  color: var(--muted);
-  border-radius: 999px;
-  padding: 0;
-  cursor: pointer;
-}
-
-.game-delete svg {
-  width: 14px;
-  height: 14px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  pointer-events: none;
-}
-
-.game-delete:hover {
-  border-color: var(--accent);
-  color: var(--ink);
 }
 
 .analysis-panel {

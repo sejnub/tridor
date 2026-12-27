@@ -104,12 +104,31 @@
     });
   }
 
+  function mergeGames(records, incoming) {
+    const seen = {};
+    const added = [];
+    records.forEach(function (item) {
+      seen[item.savedAt] = true;
+    });
+    incoming.forEach(function (item) {
+      if (!isRecordShape(item) || seen[item.savedAt]) return;
+      seen[item.savedAt] = true;
+      added.push(item);
+    });
+    return {
+      records: newestFirst(added.concat(records)),
+      added: added,
+    };
+  }
+
   global.TridorStore = {
+    isRecordShape: isRecordShape,
     loadArchive: loadArchive,
     saveArchive: saveArchive,
     loadSession: loadSession,
     saveSession: saveSession,
     upsertGame: upsertGame,
     removeGame: removeGame,
+    mergeGames: mergeGames,
   };
 })(window);
