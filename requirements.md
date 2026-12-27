@@ -91,14 +91,14 @@ Begriffe folgen dem Glossar der Spielanleitung: Spieler, Position, Zugfolge, Fig
 ### 5.2 Springen
 
 - **R-070** Steht auf einem kantenbenachbarten Feld eine andere Figur, darf über sie gesprungen werden. Die springende Figur landet auf einem freien Nachbarfeld dieser Figur.
-- **R-071** Nur auf dem Dreieck erweitert eine zweite, direkt an die erste angrenzende Figur den Sprung auf ihre freien Nachbarfelder. Sie muss die ziehende Figur selbst nicht berühren.
+- **R-071** Standardmäßig darf genau eine Figur übersprungen werden. Mit der Option **Kettensprünge** sind zu dritt zusätzlich Sprünge über zwei, zu viert über zwei oder drei Figuren erlaubt.
 - **R-072** Zwischen eigener Figur und der ersten fremden Figur liegt keine Barrikade.
-- **R-073** Auf dem Dreieck muss auch der Übergang zur zweiten Figur frei sein, wenn der Sprung über sie weitergeht.
+- **R-073** Bei einem Kettensprung muss jede weitere Figur direkt an die vorige angrenzen. Jeder Übergang muss frei sein. Zwischen den Figuren liegt kein freies Feld.
 - **R-074** Das Landefeld ist ein freies Nachbarfeld einer Figur, die auf diesem Weg erreicht wurde. Es ist nicht das Herkunftsfeld und liegt auf dem Spielfeld.
 - **R-075** Zwischen der berührten Figur und dem Landefeld liegt keine Barrikade. Besetzte Felder sind keine Landefelder.
-- **R-076** Auf dem Quadrat springt die Figur über **genau eine** Nachbarfigur. Zur Wahl steht **jedes** freie Nachbarfeld dieser Figur, das über eine freie Kante erreichbar ist. Seitliches Abbiegen ist auch bei freiem Weg geradeaus erlaubt. Kettensprünge sind ausgeschlossen.
+- **R-076** Nach jeder übersprungenen Figur ist eine Landung möglich. Auf dem Quadrat ist seitliches Abbiegen auch bei freiem Weg geradeaus erlaubt.
 - **R-077** Ohne freies, unversperrtes Landefeld ist kein Sprung möglich. Eine Dreiecksecke hat keinen weiteren Ausgang. Am Quadratrand bleiben seitliche Landungen möglich, auch wenn es geradeaus kein Feld gibt.
-- **R-078** Ein Sprung zählt als der eine Bewegungszug. Mehrere Sprünge in einem Zug sind nicht erlaubt.
+- **R-078** Auch ein Kettensprung zählt als ein Zug. Nach der Landung ist kein weiterer Sprung im selben Zug erlaubt.
 - **R-079** Ein Sprung auf ein eigenes Zielfeld erreicht das Ziel.
 
 ### 5.3 Barrikaden
@@ -145,7 +145,7 @@ Begriffe folgen dem Glossar der Spielanleitung: Spieler, Position, Zugfolge, Fig
 
 ## 7. Einstellungen und Spielbeginn
 
-- **R-120** Vor jeder Partie gibt es einen Einstellungsdialog.
+- **R-120** Im Einstellungsdialog für eine neue Partie gibt es bei drei und vier Spielern die Option **Kettensprünge**. Sie ist beim Öffnen ausgeschaltet. Zu zweit ist sie ausgeblendet und inaktiv.
 - **R-121** Direkt unter **Neue Partie**, vor **Kantenlänge N**, steht **Spielerzahl** mit den Optionen **2**, **3** (vorausgewählt) und **4** nebeneinander. Die Spielerzahl bestimmt die Brettform ohne zweite Auswahl.
 - **R-122** Standard ist **N = 9**. Das Dreieck hat **3 × 10**, das Quadrat **2 × 10** oder **4 × 5** Barrikaden als Vorgabe. **B** bezeichnet immer den Vorrat pro Spieler.
 - **R-123** **B** ist einstellbar von **0 bis 100**. B = 0 ergibt ein reines Lauf- und Springspiel. Die Obergrenze hängt nicht von N ab.
@@ -228,7 +228,7 @@ Begriffe folgen dem Glossar der Spielanleitung: Spieler, Position, Zugfolge, Fig
 - **R-185** Laden öffnet die gespeicherte Partie in der Analyse am letzten Stand. Eine geladene Partie wird nicht fortgesetzt; aus einem Stand entsteht eine neue Partie.
 - **R-186** In der Analyse kann der Stand vor, zurück und direkt gewechselt werden. Vor und Zurück gibt es nur in der Analyse.
 - **R-187** Die Analyse zeigt den Stand mit einem Fortschrittsbalken und Symboltasten für Anfang, Zurück, Vor und Ende. Ein Klick oder Ziehen auf dem Fortschrittsbalken wählt den Stand direkt.
-- **R-188** **Neue Partie mit diesem Stand** übernimmt den sichtbaren Stand einschließlich Variante, N, B, Besetzung, Vorräten, Plätzen und Phase. Die neue Partie erhält eine eigene Identität und einen leeren Verlauf.
+- **R-188** **Neue Partie mit diesem Stand** übernimmt den sichtbaren Stand einschließlich Variante, N, B, Kettensprungregel, Besetzung, Vorräten, Plätzen und Phase. Die neue Partie erhält eine eigene Identität und einen leeren Verlauf.
 - **R-189** Die gemeinsame Partienliste nennt je Partie Startzeitstempel, Besetzung, N, Zahl der Züge und Status. Die Analyse zählt dagegen Entscheidungen.
 - **R-190** Der Status zeigt die vergebenen Plätze in Kurzform, z. B. **1.2.** oder **1.2.3.4.**, ohne Platz **...**.
 - **R-191** Löschen einer gespeicherten Partie ist ein Symbolbutton.
@@ -237,8 +237,8 @@ Begriffe folgen dem Glossar der Spielanleitung: Spieler, Position, Zugfolge, Fig
 - **R-194** Exportieren speichert die Partienliste als Datei. Importieren übernimmt Partien aus einer Datei in die vorhandene Liste.
 - **R-195** Der Import überspringt doppelte Startzeitstempel und meldet beschädigte oder nicht unterstützte Einträge verständlich. Gültige Partien werden ergänzt. Eine kollidierende interne ID darf keine andere Partie ersetzen.
 - **R-196** Jede Entscheidung im Verlauf trägt den Zeitpunkt, zu dem sie gemacht wurde.
-- **R-197** Alle Varianten verwenden ausschließlich `tridor.games.v2` und `tridor.session.v2`. Alte Schlüssel bleiben ungelesen und unverändert. Es gibt keine Migration oder automatische Übernahme.
-- **R-198** Ein gemeinsamer Prüf- und Wiedergabepfad validiert den Startstand und die Entscheidungen mit den Spielregeln. Fehlende oder unbekannte Varianten sind ungültig. Aktuelle Einstellungen oder spätere Standardwerte ersetzen keine gespeicherten Daten.
+- **R-197** Alle Varianten verwenden ausschließlich `tridor.games.v3` und `tridor.session.v3`. Alte Schlüssel bleiben ungelesen und unverändert. Es gibt keine Migration oder automatische Übernahme.
+- **R-198** Ein gemeinsamer Prüf- und Wiedergabepfad validiert den Startstand und die Entscheidungen mit den Spielregeln. Variantenkennung und Kettensprungregel sind Pflichtangaben. Aktuelle Einstellungen oder spätere Standardwerte ersetzen keine gespeicherten Daten.
 - **R-199** Beim Wechsel zuerst den neuen Stand prüfen, dann die bisherige laufende Partie mit Verlauf erfolgreich archivieren, erst danach die Ansicht wechseln. Bei Speicherfehlern bleibt die bisherige Partie erhalten und der Fehler wird angezeigt.
 
 ---
@@ -276,9 +276,10 @@ Diese Anforderungen wurden wiederholt für Plan und Code gestellt:
 
 ## 15. Abnahme für alle Besetzungen
 
-- Dreieck: unveränderte Ergebnisse nach jeder Entscheidung einschließlich erweitertem Sprung, Aussetzen, Sieg und Fortsetzung.
+- Dreieck: bei aktivierten Kettensprüngen unveränderte Ergebnisse nach jeder Entscheidung einschließlich Sprung, Aussetzen, Sieg und Fortsetzung.
 - Einrichtung: alle Startpositionen, Farbwahl, zulässige N, Wechsel 3 → 4 → 2 → 3, eigene B-Werte, ungültige Eingaben, Abbrechen und Tastaturbedienung.
-- Quadrat zu zweit und zu viert: mittige Starts, Zielseiten, freie seitliche Sprünge auch am Rand, keine Kettensprünge, Aussetzen und Zielerreichung durch Sprung.
+- Quadrat zu zweit und zu viert: mittige Starts, Zielseiten, freie seitliche Sprünge auch am Rand, Aussetzen und Zielerreichung durch Sprung.
+- Zu dritt und zu viert: Kettensprünge nur bei aktivierter Option, freie und gesperrte Übergänge, kürzere Landungen und Wiedergabe mit gespeicherter Regel.
 - Barrikaden: beide Richtungen und beide Platzierungen an einer geteilten Kante, Gleichstand, Rand, Kreuzung, Überlappung, gemeinsame Wegprüfung und unveränderter Stand bei Ablehnung.
 - Fortsetzung: keine, eine oder zwei getrennte Wahlmöglichkeiten, offene Plätze bei Abbruch, automatische letzte Platzierung, korrekte Rangliste.
 - Verlauf: Rücknahme, Wiedergabe jedes Stands, Neustart vor und nach Fortsetzungen, gemischter Export und Import, Unterbrechung, Dubletten, beschädigte Daten und Speicherfehler.

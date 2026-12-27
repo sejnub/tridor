@@ -121,11 +121,11 @@ Wer mindestens eine legale Aktion hat, muss eine davon ausführen. Aussetzen ist
 
 Steht auf einem kantenbenachbarten Feld eine andere Figur, darf über sie gesprungen werden. Jede überquerte Kante muss frei sein, auch die zur Nachbarfigur. Das Landefeld muss frei sein, auf dem Brett liegen und darf nicht das Herkunftsfeld sein. Ohne gültige Landung gibt es keinen Sprung. Ein Sprung ist ein einziger Bewegungszug und kann das Ziel erreichen.
 
-**Dreieck:** Zur Wahl stehen die freien Nachbarfelder der erreichten Figur. Eine zweite, direkt an die erste angrenzende Figur erweitert die Auswahl um ihre freien Nachbarfelder, wenn auch der Übergang zwischen den Figuren frei ist. Die zweite Figur muss das Herkunftsfeld nicht berühren. Eine Figur in einer Ecke bietet keinen weiteren Ausgang.
+**Standard:** Der Sprung führt über genau eine Figur. Zur Wahl stehen alle über eine freie Kante erreichbaren freien Nachbarfelder dieser Figur. Auf dem Quadrat darf man seitlich abbiegen, auch wenn geradeaus frei ist. Eine Figur in einer Dreiecksecke bietet keinen weiteren Ausgang.
 
-**Quadrat zu zweit und zu viert:** Der Sprung führt über **genau eine** Nachbarfigur. **Jedes** freie Nachbarfeld dieser Figur ist über eine freie Kante als Landefeld erlaubt. Man darf seitlich abbiegen, auch wenn geradeaus frei ist. Eine weitere Figur bietet keine zusätzlichen Landungen: **keine Kettensprünge**.
+**Kettensprünge:** Mit dieser Option darf man zu dritt über zwei, zu viert über zwei oder drei Figuren springen. Jede weitere Figur muss direkt neben der vorigen stehen, ohne Barrikade dazwischen. Nach jeder übersprungenen Figur darf man landen. Erst die Landung beendet den Zug.
 
-Beispiele bei freien Übergängen auf dem Quadrat:
+Beispiele auf dem Quadrat ohne Kettensprünge:
 
 - Von E5 über eine Figur auf E4 sind D4, E3 und F4 gleichberechtigt. Ist E3 besetzt, bleiben D4 und F4; E2 kommt nicht hinzu.
 - Am Rand kann Blau zu zweit von E8 über Gelb auf E9 nach D9 oder F9 springen und damit gewinnen. Zu viert gilt dasselbe über Rot auf E9: Ist D9 besetzt, bleibt nur F9. Ist auch der Übergang E9–F9 gesperrt, entfällt dieser Sprung.
@@ -148,7 +148,7 @@ Wer weder ziehen noch springen noch eine zulässige Barrikade setzen kann, setzt
 Beispiel auf dem Quadrat: Blau steht auf A1 mit Ziel unten und hat keine Barrikaden mehr. Eine senkrechte Barrikade sperrt A1–B1 und A2–B2. Der Weg entlang Spalte A ist offen.
 
 - **Zu zweit** steht Gelb auf A2. Blau muss nicht aussetzen: Der Sprung nach A3 ist möglich. Allgemein sichert die Wegregel zu zweit mindestens einen Schritt oder Sprung, weil nur eine fremde Figur auf dem Weg stehen kann.
-- **Zu viert** stehen Rot auf A2 und Grün auf A3, Gelb weiter entfernt. Blau kann weder nach B1 noch über Rot auf das besetzte A3 springen. Ein Sprung über beide Figuren ist verboten. Blau setzt aus, obwohl die Wegregel erfüllt ist.
+- **Zu viert** stehen Rot auf A2 und Grün auf A3, Gelb weiter entfernt. Blau kann weder nach B1 noch über Rot auf das besetzte A3 springen. Ohne Kettensprünge setzt Blau aus. Mit Kettensprüngen kann Blau über beide Figuren nach A4 springen, wenn Feld und Übergang frei sind.
 
 ---
 
@@ -172,6 +172,7 @@ Direkt unter **Neue Partie**, vor **Kantenlänge N**, steht **Spielerzahl** mit 
 
 - **N:** Grenzen und Schrittweiten aus Abschnitt 2 gelten für Eingabe, Auf- und Ab-Tasten, Start und gespeicherte Partien. Ein beim Wechsel zum Quadrat ungültiges gerades N bleibt sichtbar. Die Tasten führen zum nächsten zulässigen Wert in der jeweiligen Richtung.
 - **B:** 0 bis 100 Barrikaden pro Spieler, unabhängig von N. Bei 0 wird nur gezogen und gesprungen. Standard auf dem Dreieck: **3 × 10**. Standard auf dem Quadrat: insgesamt 20, also **2 × 10** oder **4 × 5**. Bis zur ersten eigenen Eingabe folgt B der Spielerzahl. Auch die Eingabe von 0, des Standardwerts oder eine Änderung per Auf-/Ab-Taste zählt als eigene Eingabe.
+- **Kettensprünge:** beim Öffnen von **Neue Partie** ausgeschaltet. Die Option erscheint nur bei drei oder vier Spielern.
 - **Spielerzeilen:** Standard ist Blau oben, danach Gelb, Rot und Grün, soweit besetzt. Farbe und Position des 1. Spielers sind wählbar, die weiteren Positionen ergeben sich aus Abschnitt 4.1. Beim Wechsel gültige Eingaben behalten, nur unzulässige Zuordnungen ersetzen und entfernte Zeilen nicht auswerten.
 - **Entwurf:** Erst **Partie starten** übernimmt die geprüften Werte. Leere und ungültige Felder müssen korrigiert werden. Bei vorhandener Ansicht verwerfen Abbrechen, Escape oder ein Klick außerhalb nur den Entwurf, ohne die Partie oder den Analysestand zu ändern.
 
@@ -228,13 +229,13 @@ Direkt unter **Neue Partie**, vor **Kantenlänge N**, steht **Spielerzahl** mit 
 
 ## 8. Partieformat und Wiedergabe
 
-Eine Partie hat die Form `{ id, savedAt, startSnapshot, actions }`. Der Startstand enthält Variantenkennung, tatsächliche Werte von N und B, geordnete Besetzung und den nicht ableitbaren Spielzustand. Dazu gehören die Figurenpositionen, die gesetzten Barrikaden mit Platzierungskennung und Besitzer, die Reihenfolge der Zieleinläufe und die Spielphase. Den Restvorrat bestimmt die Anzahl eigener Barrikaden, nicht die Anzahl ihrer Kanten.
+Eine Partie hat die Form `{ id, savedAt, startSnapshot, actions }`. Der Startstand enthält Variantenkennung, tatsächliche Werte von N und B, die Kettensprungregel (`chainJumps`), geordnete Besetzung und den nicht ableitbaren Spielzustand. Dazu gehören die Figurenpositionen, die gesetzten Barrikaden mit Platzierungskennung und Besitzer, die Reihenfolge der Zieleinläufe und die Spielphase. Den Restvorrat bestimmt die Anzahl eigener Barrikaden, nicht die Anzahl ihrer Kanten.
 
 Jede Entscheidung trägt `playedAt`. Beim Setzen genügt neben Typ und Zeitpunkt die Platzierungskennung. Eine angenommene Fortsetzung wird als `continue` gespeichert. Automatisches Aussetzen ergibt sich aus den Regeln. Die Analyse zählt Entscheidungen, die Partienliste nur Züge.
 
 `js/store.js` prüft die äußere Datenform und speichert. `gameAt(record, k)` in `js/game.js` prüft den Startstand und spielt die ersten k Entscheidungen nach denselben Regeln wie im Spiel ab. Laden, Analyse und Neustart verwenden nur die gespeicherten Daten, keine aktuellen Dialogwerte oder späteren Vorgaben.
 
-Alle Varianten nutzen ausschließlich `tridor.games.v2` und `tridor.session.v2`. Alte Schlüssel bleiben unverändert und werden nicht gelesen. Frühere Partien und Sitzungen erscheinen nicht automatisch. Es gibt keinen Konverter, keinen zweiten Leser und keine Ersatzwerte für fehlende Kennungen.
+Alle Varianten nutzen ausschließlich `tridor.games.v3` und `tridor.session.v3`. Alte Schlüssel bleiben unverändert und werden nicht gelesen. Der Startstand muss die Variante und die Kettensprungregel ausdrücklich enthalten. Nur beim Erstellen einer neuen Partie gelten Standardwerte.
 
 ---
 

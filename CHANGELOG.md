@@ -2,16 +2,25 @@
 
 ## 2026-12-27
 
+### Optionale Kettensprünge
+
+- **Neue Partie** bietet zu dritt Kettensprünge über zwei Figuren und zu viert über zwei oder drei Figuren an. Die Option ist standardmäßig ausgeschaltet. Zu zweit bleibt sie ausgeblendet.
+- Die Figuren müssen unmittelbar aufeinanderfolgen. Die Kette darf abbiegen, aber keine Barrikade überqueren. Nach jeder übersprungenen Figur ist eine Landung auf einem freien Nachbarfeld mit freiem Übergang möglich. Der gesamte Sprung zählt als ein Zug.
+- Die Anleitung zeigt die gewählte Regel. Analyse, Rücknahme und **Neue Partie mit diesem Stand** behalten sie bei.
+- **Speicherformat v3:** Partien und Sitzungen verwenden `tridor.games.v3` und `tridor.session.v3`. Ältere Daten bleiben im Browser erhalten, werden aber nicht mehr geladen. Exportierte Partien ohne Kettensprungregel lassen sich nicht importieren.
+- Der Import meldet beschädigte oder nicht unterstützte Partien und schützt laufende und gespeicherte Partien bei gleichen internen IDs.
+- Fünf zusätzliche Tests prüfen Kettensprünge, gesperrte Übergänge, die gespeicherte Regel und ID-Konflikte beim Import.
+
 ### Tridor für zwei, drei und vier Spieler
 
-- **Neue Partie** bietet 2, 3 oder 4 Spieler an. Vorausgewählt bleibt das Dreieck für drei Spieler mit seinen bisherigen Regeln. Zu zweit und zu viert wird auf dem Quadrat gespielt.
+- **Neue Partie** bietet 2, 3 oder 4 Spieler an. Vorausgewählt bleibt das Dreieck für drei Spieler. Zu zweit und zu viert wird auf dem Quadrat gespielt.
 - Auf dem Quadrat stehen Blau, Gelb, Rot und Grün zur Wahl. Die vierte Farbe ist Grün statt Violett, damit sie sich besser von Blau unterscheidet. Beim Wechsel der Spielerzahl bleiben gültige Farbzuordnungen erhalten.
 - Auf dem Quadrat starten die Figuren mittig und spielen zur Gegenseite. Erlaubt sind die ungeraden Kantenlängen 3 bis 11. Standard sind 9 × 9 Felder und 20 Barrikaden, also 10 pro Spieler zu zweit oder 5 zu viert.
-- Ein Tridor-Sprung auf dem Quadrat führt über genau eine Nachbarfigur auf ein beliebiges über eine freie Kante erreichbares freies Nachbarfeld dieser Figur. Seitliches Abbiegen ist auch bei freiem Weg geradeaus erlaubt, Kettensprünge nicht.
+- Ein einfacher Tridor-Sprung auf dem Quadrat führt über eine Nachbarfigur auf ein beliebiges über eine freie Kante erreichbares freies Nachbarfeld dieser Figur. Seitliches Abbiegen ist auch bei freiem Weg geradeaus erlaubt.
 - Eine Quadratbarrikade sperrt zwei aufeinanderfolgende innere Kanten in gerader Linie. Sie darf keine andere kreuzen oder überlappen. Die Wegprüfung berücksichtigt beide Sperren zusammen. Bei zwei möglichen Platzierungen entscheidet die Nähe zur Barrikadenmitte. Bei Gleichstand wird keine gesetzt.
 - Zu zweit steht nach dem Sieg die Rangliste fest. Zu dritt bleibt die Wahl um Platz 2. Zu viert kann nach Platz 1 um Platz 2 und danach getrennt um Platz 3 weitergespielt werden.
 - Die gemeinsame Partienliste zeigt die Spielerzahl. **Neue Partie mit diesem Stand** übernimmt aus der Analyse auch die Brettform, die Zugreihenfolge und die verbleibenden Barrikaden.
-- **Neues Speicherformat:** Frühere Partien und Sitzungen bleiben im Browser unverändert, erscheinen aber nicht mehr in der neuen Liste. Alte Exportdateien lassen sich nicht übernehmen. Die neuen Speicherschlüssel sind `tridor.games.v2` und `tridor.session.v2`.
+- **Speicherformat v2:** Mit der Variantenwahl wurden `tridor.games.v2` und `tridor.session.v2` eingeführt. Die Kettensprungoption löst dieses Format durch v3 ab.
 - Zehn automatisierte Tests prüfen unter anderem Farbwahl, Wegregel, Rangfolge, Wiedergabe und Speicherfehler.
 
 ### Hinzugefügt
