@@ -285,6 +285,7 @@ Die erste Version enthält:
 - Die Oberfläche verwendet eine Serifenschrift für Marke, Dialogtitel, Am Zug und Podestzahlen und eine serifenlose Schrift für die übrige Bedienung. Fließtext, Knöpfe, Formulare und Kastenüberschriften teilen dieselbe Grundgröße.
 - Neben dem Namen **Tridor** steht dasselbe Icon wie im Browser-Tab: goldenes Dreieck mit den drei Figurenfarben.
 - Unter dem Namen **Tridor** steht **Quoridor 4 3**.
+- Rechts neben Marke und Untertitel stehen Datum und Uhrzeit des letzten Commits.
 
 ---
 

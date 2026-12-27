@@ -1652,6 +1652,31 @@
     );
   }
 
+  function showCommitStamp(iso) {
+    const stamp = document.getElementById("commit-stamp");
+    const date = new Date(iso);
+    if (!stamp || Number.isNaN(date.getTime())) return;
+    stamp.dateTime = date.toISOString();
+    stamp.textContent = formatSavedAt(date.getTime());
+    stamp.title = "Letzter Commit";
+    stamp.hidden = false;
+  }
+
+  function loadCommitStamp() {
+    fetch("https://api.github.com/repos/sejnub/tridor/commits?per_page=1")
+      .then(function (response) {
+        if (!response.ok) throw new Error("commit");
+        return response.json();
+      })
+      .then(function (commits) {
+        const latest = Array.isArray(commits) ? commits[0] : null;
+        const iso =
+          latest && latest.commit && latest.commit.committer && latest.commit.committer.date;
+        if (iso) showCommitStamp(iso);
+      })
+      .catch(function () {});
+  }
+
   function recordStatus(item) {
     const endGame = TridorGame.gameAt(item, item.actions.length);
     if (!endGame) return "";
@@ -2158,5 +2183,6 @@
     openSetup();
   }
 
+  loadCommitStamp();
   restoreSession();
 })();
