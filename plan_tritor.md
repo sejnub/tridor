@@ -130,19 +130,23 @@ Wer mindestens eine legale Aktion hat, muss eine davon ausführen. Aussetzen ist
 
 ### 4.4 Springen
 
-Steht auf einem kantenbenachbarten Feld eine andere Figur, darf über sie gesprungen werden.
+Steht auf einem kantenbenachbarten Feld eine andere Figur, darf über sie gesprungen werden. Der fremde Stein erweitert den Zug: die springende Figur darf auf ein freies Nachbarfeld dieser Figur landen.
+
+Berührt eine weitere Figur die zuerst berührte Figur direkt, erweitert auch dieser zweite Stein den Zug. Die springende Figur darf dann zusätzlich auf ein freies Nachbarfeld des zweiten Steins landen. Der zweite Stein muss die ziehende Figur selbst nicht berühren. Es reicht die Kette über gemeinsame Kanten.
 
 Bedingungen:
 
-- Zwischen eigener Figur und der anderen Figur liegt **keine Barrikade**.
-- Das Landefeld ist ein **freies Nachbarfeld** der übersprungenen Figur.
+- Zwischen eigener Figur und der ersten fremden Figur liegt **keine Barrikade**.
+- Zwischen der ersten und der zweiten fremden Figur liegt **keine Barrikade**, wenn der Sprung über die zweite Figur weitergeht.
+- Das Landefeld ist ein **freies Nachbarfeld** einer Figur, die auf diesem Weg erreicht wurde.
 - Das Landefeld ist nicht das Herkunftsfeld.
-- Zwischen übersprungener Figur und Landefeld liegt **keine Barrikade**.
+- Zwischen der berührten Figur und dem Landefeld liegt **keine Barrikade**.
 - Das Landefeld liegt auf dem Spielfeld.
+- Besetzte Felder sind keine Landefelder.
 
-Die übersprungene Figur hat neben dem Herkunftsfeld noch bis zu **zwei** weitere Nachbarfelder. Der Spieler wählt eines der erlaubten freien Landefelder.
+Eine Figur hat neben den besetzten Nachbarfeldern noch bis zu **zwei** weitere Nachbarfelder. Der Spieler wählt eines der erlaubten freien Landefelder.
 
-Ist kein solches Landefeld frei und unversperrt, ist der Sprung über diese Figur unmöglich. Steht die andere Figur in einer Ecke, gibt es kein Landefeld hinter ihr.
+Ist kein solches Landefeld frei und unversperrt, ist der Sprung unmöglich. Steht die erreichte Figur in einer Ecke, gibt es kein Landefeld hinter ihr.
 
 Ein Sprung zählt als der eine Bewegungszug. Mehrere Sprünge in einem Zug sind nicht erlaubt.
 
@@ -260,7 +264,7 @@ Die erste Version enthält:
 | Start in der Mitte der eigenen Seite | Start auf dem Eckdreieck |
 | Ziel: gegenüberliegende Seite | eigenes Zielfeld mit ganzer Kante zur Gegenseite betreten |
 | Zug um ein Feld orthogonal | Zug auf ein kantenbenachbartes freies Feld |
-| Springen über Nachbarfigur | Sprung auf ein freies Nachbarfeld der übersprungenen Figur |
+| Springen über Nachbarfigur | Sprung auf ein freies Nachbarfeld der erreichten Figur; ein zweiter direkt anliegender Stein erweitert die Landung weiter |
 | Mauer der Länge 2 | Barrikade der Kantenlänge 1 |
 | 10 bzw. 5 Mauern pro Spieler | Standard B = 10, vor dem Spiel änderbar |
 | Weg zum Ziel muss erhalten bleiben | für alle drei Spieler muss ein Weg zu einem eigenen Zielfeld bleiben |
@@ -278,7 +282,7 @@ Ohne Barrikaden braucht jeder Spieler bei N = 9 mindestens **16** eigene Züge b
 4. Sieg auf einem Zielfeld mit ganzer Kante zur Gegenseite; Spitzenkontakt zählt nicht
 5. Die beiden Ecken der Gegenseite sind Zielfelder
 6. Ein Feld fasst nur eine Figur
-7. Springen auf ein freies Nachbarfeld der übersprungenen Figur, außer zurück
+7. Springen auf ein freies Nachbarfeld der erreichten Figur, außer zurück; ein zweiter direkt anliegender Stein erweitert die Landung auf dessen freie Nachbarfelder
 8. Sprung auf ein eigenes Zielfeld gewinnt
 9. Figuren verlassen das Spielfeld nicht
 10. Barrikaden nur auf freien inneren Kanten, eine Barrikade pro Kante

@@ -105,6 +105,17 @@
     return this.hasPath(0, blocked) && this.hasPath(1, blocked) && this.hasPath(2, blocked);
   };
 
+  Game.prototype.addJumpLands = function (from, via, moves) {
+    const lands = this.board.neighbors[via];
+    for (let i = 0; i < lands.length; i += 1) {
+      const land = lands[i];
+      if (land === from) continue;
+      if (this.isBlocked(via, land)) continue;
+      if (this.playerAt(land) !== null) continue;
+      moves.add(land);
+    }
+  };
+
   Game.prototype.legalMoves = function (player) {
     if (this.winner !== null || this.stalemate) return [];
     const from = this.positions[player];
@@ -119,13 +130,16 @@
         moves.add(next);
         continue;
       }
-      const lands = this.board.neighbors[next];
-      for (let j = 0; j < lands.length; j += 1) {
-        const land = lands[j];
-        if (land === from) continue;
-        if (this.isBlocked(next, land)) continue;
-        if (this.playerAt(land) !== null) continue;
-        moves.add(land);
+
+      this.addJumpLands(from, next, moves);
+
+      const beyond = this.board.neighbors[next];
+      for (let j = 0; j < beyond.length; j += 1) {
+        const far = beyond[j];
+        if (far === from) continue;
+        if (this.isBlocked(next, far)) continue;
+        if (this.playerAt(far) === null) continue;
+        this.addJumpLands(from, far, moves);
       }
     }
 
