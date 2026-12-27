@@ -194,6 +194,7 @@ Das kann vorkommen, wenn alle offenen Nachbarfelder besetzt sind, kein Sprung m�
 - Ein Feld, das die Gegenseite nur mit der Spitze berührt, beendet die Partie nicht und vergibt keinen Platz.
 - Können nach dem 1. Platz die übrigen Spieler nicht mehr ziehen, endet die Partie. Der 2. Platz bleibt dann offen.
 - Nach dem Spielende bleibt der letzte Stand sichtbar und kann analysiert werden.
+- Ist die Partie beendet und wurde der 2. Platz ausgespielt, zeigt der Kasten **Am Zug** die volle Rangliste.
 - Eine Partie ist Startstand plus Verlauf der Entscheidungen. Eine gespeicherte Partie ist unveränderlich. Jede Entscheidung im Verlauf trägt den Zeitpunkt, zu dem sie gemacht wurde.
 - Endet die Spielsitzung, wird der Verlauf gespeichert, sofern mindestens eine Entscheidung gespielt wurde. Das gilt bei Spielende, beim Verlassen und beim erneuten Öffnen nach einer Unterbrechung.
 - Laden öffnet die gespeicherte Partie in der Analyse am letzten Stand. Vor und Zurück gibt es nur in der Analyse.
@@ -273,7 +274,7 @@ Die erste Version enthält:
 - Die drei Figuren stehen mittig auf ihrem Feld.
 - Zielseiten sind farblich den Spielern zugeordnet.
 - Zielfelder tragen die Farbe des Spielers, dessen Ziel sie sind. Ein Eckfeld, das zwei Spielern als Zielfeld dient, zeigt beide Farben.
-- Im Kasten **Am Zug** steht, der wievielte Zug der aktuelle gerade ist.
+- Im Kasten **Am Zug** steht, der wievielte Zug der aktuelle gerade ist. Ist die Partie beendet und wurde der 2. Platz ausgespielt, steht dort die volle Rangliste.
 
 ---
 

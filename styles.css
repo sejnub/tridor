@@ -183,6 +183,24 @@ select {
   font-family: Palatino, "Palatino Linotype", Georgia, serif;
 }
 
+.turn-box.is-ranking {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  font-size: 18px;
+}
+
+.turn-rank {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.turn-rank-place {
+  width: 1.3em;
+  color: var(--accent);
+}
+
 .swatch,
 .player-swatch {
   width: 16px;

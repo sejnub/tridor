@@ -583,29 +583,43 @@
     });
   }
 
-  function fillPodiumPlace(place, pieceId) {
-    const piece = document.getElementById(pieceId);
-    const player = playerForPlace(place);
-    const color = colorOf(player);
-    piece.style.background = color.color;
-    piece.setAttribute(
-      "aria-label",
-      place + ". Platz: " + color.name + ", " + turnName(player)
-    );
-  }
-
   function rankingComplete() {
     return Boolean(game && game.continuingForSecond && game.finishOrder.length >= 2);
   }
 
+  function rankingPlaces() {
+    if (!rankingComplete()) return [];
+    const places = [];
+    for (let place = 1; place <= 3; place += 1) {
+      const player = playerForPlace(place);
+      if (player === undefined) return [];
+      places.push({
+        place: place,
+        player: player,
+        color: colorOf(player),
+      });
+    }
+    return places;
+  }
+
+  function fillPodiumPlace(entry, pieceId) {
+    const piece = document.getElementById(pieceId);
+    piece.style.background = entry.color.color;
+    piece.setAttribute(
+      "aria-label",
+      entry.place + ". Platz: " + entry.color.name + ", " + turnName(entry.player)
+    );
+  }
+
   function renderPodium() {
-    const showPodium = rankingComplete();
+    const places = rankingPlaces();
+    const showPodium = places.length === 3;
     endPodium.hidden = !showPodium;
     endText.hidden = showPodium;
     if (!showPodium) return;
-    fillPodiumPlace(1, "podium-first-piece");
-    fillPodiumPlace(2, "podium-second-piece");
-    fillPodiumPlace(3, "podium-third-piece");
+    fillPodiumPlace(places[0], "podium-first-piece");
+    fillPodiumPlace(places[1], "podium-second-piece");
+    fillPodiumPlace(places[2], "podium-third-piece");
   }
 
   function winnerHeadline(player) {
@@ -651,7 +665,7 @@
         status: stalemateText(),
       };
     }
-    if (rankingComplete()) {
+    if (rankingPlaces().length === 3) {
       return {
         title: "Partie beendet",
         text: "",
@@ -731,7 +745,28 @@
     }).join("");
   }
 
+  function rankingMarkup(places) {
+    return places
+      .map(function (entry) {
+        return (
+          '<span class="turn-rank">' +
+          '<span class="turn-rank-place">' +
+          entry.place +
+          ".</span>" +
+          '<span class="swatch" style="background:' +
+          entry.color.color +
+          '"></span>' +
+          "<span>" +
+          turnName(entry.player) +
+          "</span>" +
+          "</span>"
+        );
+      })
+      .join("");
+  }
+
   function renderTurn() {
+    turnBox.classList.remove("is-ranking");
     if (!game.isOver()) {
       const color = colorOf(game.current);
       turnBox.innerHTML =
@@ -740,6 +775,12 @@
         '"></span><span>' +
         turnName(game.current) +
         "</span>";
+      return;
+    }
+    const places = rankingPlaces();
+    if (places.length === 3) {
+      turnBox.classList.add("is-ranking");
+      turnBox.innerHTML = rankingMarkup(places);
       return;
     }
     const first = game.firstFinisher();
@@ -1633,6 +1674,7 @@
       boardSvg.innerHTML = "";
       boardSvg.style.transform = "";
       turnBox.innerHTML = "";
+      turnBox.classList.remove("is-ranking");
       playerList.innerHTML = "";
       barricadeTray.innerHTML = "";
       statusLine.textContent = "";

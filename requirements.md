@@ -3,7 +3,7 @@
 Dieses Dokument sammelt alle bisher aufgetauchten Anforderungen an Tridor.
 Maßgeblich ist der aktuelle Stand. Frühere Fassungen, die später ersetzt wurden, stehen in Abschnitt 16.
 
-Begriffe folgen dem Glossar der Spielanleitung: Figur, Barrikade, Feld, Zug, Zielfeld, Partie, Partienliste, Startzeitstempel, Analyse, Stand.
+Begriffe folgen dem Glossar der Spielanleitung: Figur, Barrikade, Feld, Zug, Zielfeld, Partie, Partienliste, Startzeitstempel, Analyse, Stand, Rangliste.
 
 ---
 
@@ -184,6 +184,7 @@ Begriffe folgen dem Glossar der Spielanleitung: Figur, Barrikade, Feld, Zug, Zie
 - **R-162** Die Oberfläche hat keine Schatten, Verläufe und andere 3D-Effekte.
 - **R-163** Aktueller Spieler und verbleibende Barrikaden sind sichtbar.
 - **R-164** Im Kasten **Am Zug** steht, der wievielte Zug der aktuelle gerade ist. Gezählt werden nur Züge, nicht das Aussetzen und nicht die Wahl zum 2. Platz.
+- **R-165** Ist die Partie beendet und wurde der 2. Platz ausgespielt, zeigt der Kasten **Am Zug** die volle Rangliste mit 1., 2. und 3. Platz.
 
 ---
 
