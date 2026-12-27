@@ -137,11 +137,6 @@ select {
   padding: 9px 16px;
 }
 
-.top-actions .btn:hover {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
 .top-actions .btn:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
@@ -181,7 +176,6 @@ select {
   height: 100%;
   max-width: 100%;
   max-height: 100%;
-  user-select: none;
   transform-origin: center center;
 }
 
@@ -297,10 +291,6 @@ select {
   cursor: pointer;
 }
 
-.btn:hover {
-  border-color: var(--accent);
-}
-
 .btn-primary {
   background: var(--accent);
   color: #2a2116;
@@ -337,6 +327,14 @@ select {
 .barricade-token {
   cursor: grab;
   touch-action: none;
+  background: var(--barricade-color);
+}
+
+#board,
+.barricade-token {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .barricade-token:active,
@@ -435,11 +433,6 @@ body.is-dragging-barricade {
   pointer-events: none;
 }
 
-.icon-btn:hover {
-  border-color: var(--accent);
-  color: var(--ink);
-}
-
 .games-empty,
 .games-note,
 .analysis-step {
@@ -493,7 +486,6 @@ body.is-dragging-barricade {
   line-height: 1.3;
 }
 
-.game-load:hover,
 .game-load.is-current {
   border-color: var(--accent);
 }
@@ -825,7 +817,6 @@ body.is-dragging-barricade {
   border-top: 1px solid var(--line);
 }
 
-.stepper-btn:hover,
 .stepper-btn:focus-visible {
   color: var(--accent);
   outline: none;
@@ -931,7 +922,26 @@ body.is-dragging-barricade {
 .cell.is-legal {
   cursor: pointer;
 }
-.cell.is-legal:hover,
+@media (hover: hover) {
+  .btn:hover,
+  .icon-btn:hover,
+  .game-load:hover {
+    border-color: var(--accent);
+  }
+
+  .top-actions .btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .stepper-btn:hover { color: var(--accent); }
+  .icon-btn:hover { color: var(--ink); }
+
+  .cell.is-legal:hover {
+    fill: #f4ead4;
+  }
+}
+
 .cell.is-legal:focus {
   fill: #f4ead4;
   outline: none;
@@ -1054,3 +1064,160 @@ body.is-dragging-barricade {
     align-items: flex-start;
   }
 }
+
+/* Direct input: keep the tray beside the board, not above a long archive. */
+body.touch {
+  height: 100dvh;
+  overflow: auto;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+    env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+.touch .topbar {
+  flex-flow: row wrap;
+  align-items: center;
+  padding: 12px 16px 0;
+  gap: 8px;
+}
+
+.touch .layout {
+  flex: none;
+  padding: 12px 16px 16px;
+}
+
+.touch .board-panel {
+  display: grid;
+  height: auto;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-areas:
+    "turn action"
+    "board board"
+    "players games";
+  align-items: start;
+  gap: 12px;
+  padding: 12px;
+  -webkit-touch-callout: none;
+}
+
+.touch .board-hud,
+.touch .hud-left,
+.touch .hud-right {
+  position: static;
+  display: contents;
+}
+
+.touch .card {
+  padding: 12px;
+  -webkit-touch-callout: default;
+}
+
+.touch .card-turn { grid-area: turn; }
+.touch .card-action { grid-area: action; }
+.touch .card-players { grid-area: players; }
+.touch .card-games { grid-area: games; max-height: none; }
+.touch .game-list { max-height: 220px; }
+
+.touch #board {
+  grid-area: board;
+  justify-self: center;
+  height: auto;
+  max-height: calc(100dvh - 300px - var(--drag-offset) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  margin-bottom: var(--drag-offset);
+  touch-action: manipulation;
+}
+
+@media (orientation: landscape) and (min-width: 900px) {
+  .touch .board-panel {
+    grid-template-columns: 280px minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr auto;
+    grid-template-areas:
+      "turn board"
+      "action board"
+      "players board"
+      "games games";
+  }
+
+  .touch #board {
+    max-height: calc(100dvh - 112px - var(--drag-offset) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  }
+
+  .touch .card-games:has(.analysis-panel:not([hidden])) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 16px;
+  }
+
+  .touch .card-games > * { grid-column: 1; }
+  .touch .card-games .analysis-panel { grid-column: 2; grid-row: 1 / span 3; margin-top: 0; }
+}
+
+@media (max-width: 620px) {
+  .touch .board-panel {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "turn" "action" "board" "players" "games";
+  }
+
+  .touch #board { max-height: 65dvh; }
+}
+
+.touch .card-action {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px;
+  align-items: center;
+}
+
+.touch .card-action > :is(h2, .hint, .continue-choice) {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.touch .barricade-tray {
+  margin: 0;
+  min-height: 0;
+}
+
+.touch .barricade-tray:empty { display: none; }
+.touch .barricade-tray:has(.tray-empty),
+.touch .barricade-tray:not(:has(.barricade-token)) + #touch-undo { grid-column: 1 / -1; }
+.touch .tray-empty { margin: 0; }
+
+.touch .barricade-token {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: auto;
+  height: 44px;
+  padding: 0 10px;
+  background: var(--panel);
+  border-color: var(--line);
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.touch .barricade-token::before {
+  content: "";
+  width: 38px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--barricade-color);
+}
+
+.touch .btn,
+.touch .icon-btn,
+.touch .game-load,
+.touch .analysis-progress,
+.touch .stepper-btn,
+.touch .dialog :is(input, select) {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.touch .analysis-progress { height: 44px; --thumb-size: 20px; }
+.touch #touch-undo { padding: 4px 8px; }
+.touch .dialog :is(input, select) { font-size: 16px; }
+.touch .stepper-keys { width: auto; flex-direction: row; }
+.touch .stepper-btn + .stepper-btn { border-top: none; border-left: 1px solid var(--line); }
+.touch .overlay { padding: 12px; }
+.touch .dialog { max-height: calc(100dvh - 24px); }
+.touch button:not(.barricade-token) { touch-action: manipulation; }

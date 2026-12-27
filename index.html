@@ -2,7 +2,7 @@
 <html lang="de">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Tridor</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="favicon.png" type="image/png" sizes="32x32" />
@@ -30,23 +30,24 @@
         <svg id="board" viewBox="0 0 100 100" role="group" aria-label="Dreieckiges Spielfeld"></svg>
         <div class="board-hud">
           <div class="hud-left">
-            <section class="card">
+            <section class="card card-turn">
               <h2>Am Zug</h2>
               <div id="turn-box" class="turn-box"></div>
               <p id="status-line" class="status-line" aria-live="polite"></p>
             </section>
 
-            <section class="card">
+            <section class="card card-action">
               <h2>Aktion</h2>
-              <p class="hint" id="mode-hint">Klicke ein Feld mit Punkt oder setze eine Barrikade per Rechtsklick auf eine innere Kante.</p>
+              <p class="hint" id="mode-hint"></p>
 
               <div id="barricade-tray" class="barricade-tray" aria-label="Eigene Barrikaden"></div>
+              <button type="button" id="touch-undo" class="btn btn-ghost" hidden>Letzten Zug rückgängig machen</button>
               <button type="button" id="btn-continue" class="btn btn-primary continue-choice" hidden>Um den 2. Platz weiterspielen</button>
             </section>
           </div>
 
           <aside class="hud-right" aria-label="Spieler">
-            <section class="card">
+            <section class="card card-players">
               <h2>Spieler</h2>
               <ul id="player-list" class="player-list"></ul>
             </section>
@@ -105,7 +106,7 @@
         <label>
           Kantenlänge N
           <span class="stepper">
-            <input id="input-n" type="number" min="3" max="12" value="9" />
+            <input id="input-n" type="number" inputmode="numeric" min="3" max="12" value="9" />
             <span class="stepper-keys">
               <button type="button" class="stepper-btn stepper-up" data-target="input-n" aria-label="N erhöhen"></button>
               <button type="button" class="stepper-btn stepper-down" data-target="input-n" aria-label="N verringern"></button>
@@ -115,7 +116,7 @@
         <label>
           Barrikaden B pro Spieler
           <span class="stepper">
-            <input id="input-b" type="number" min="0" max="100" value="10" />
+            <input id="input-b" type="number" inputmode="numeric" min="0" max="100" value="10" />
             <span class="stepper-keys">
               <button type="button" class="stepper-btn stepper-up" data-target="input-b" aria-label="B erhöhen"></button>
               <button type="button" class="stepper-btn stepper-down" data-target="input-b" aria-label="B verringern"></button>
@@ -388,12 +389,13 @@
           <h3>Bedienung</h3>
           <ul>
             <li>Am Zug: Der Kasten nennt den aktuellen Spieler und den wievielten Zug. Ist die Partie beendet und wurde der 2. Platz ausgespielt, steht dort die volle Rangliste.</li>
-            <li>Ziehen: Feld mit Punkt anklicken oder mit Tab wählen und Enter drücken.</li>
-            <li>Barrikade: Rechtsklick auf eine innere Kante, eine eigene Barrikade dorthin ziehen oder antippen und dann die Kante anklicken. Am Treffpunkt der Kanten bleibt ein Abstand, dort lässt sich keine Barrikade setzen.</li>
-            <li>Rückgängig: Rechtsklick auf die freie Fläche um das Spielfeld öffnet „Letzten Zug rückgängig machen“. Nur der letzte Zug lässt sich zurücknehmen.</li>
+            <li>Ziehen: Feld mit Punkt antippen, anklicken oder mit Tab wählen und Enter oder die Leertaste drücken.</li>
+            <li>Barrikade: Eine innere Kante lange drücken oder mit der rechten Maustaste anklicken. Alternativ eine eigene Barrikade auswählen und dann die Kante antippen oder anklicken. Am Treffpunkt der Kanten lässt sich keine Barrikade setzen.</li>
+            <li>Ziehen einer Barrikade: Eine Barrikade aus „Aktion“ auf die gewünschte Kante ziehen. Bei Finger oder Stift liegt die Vorschau oberhalb der Berührung. Zum Setzen auf der markierten Kante loslassen. Eine gestrichelte Vorschau bedeutet, dass die Kante nicht erlaubt ist.</li>
+            <li>Rückgängig: Die freie Fläche um das Spielfeld lange drücken oder mit der rechten Maustaste anklicken und „Letzten Zug rückgängig machen“ wählen. Bei Berührung gibt es den Knopf auch unter „Aktion“. Nur der letzte Zug lässt sich zurücknehmen.</li>
             <li>Anleitung: jederzeit über den Knopf Anleitung öffnen.</li>
             <li>Neue Partie: Einstellungen für N, B, Farbe und Position erneut wählen. Abbrechen kehrt zur aktuellen Ansicht zurück.</li>
-            <li>Partien: gespeicherte Partien stehen unter Spieler. Ein Klick lädt die Partie in die Analyse. Exportieren speichert die Partienliste als Datei. Importieren übernimmt die übrigen Partien und lässt Partien mit demselben Startzeitstempel aus.</li>
+            <li>Partien: Eine gespeicherte Partie antippen oder anklicken, um sie in der Analyse zu öffnen. Exportieren speichert die Partienliste als Datei. Importieren übernimmt die übrigen Partien und lässt Partien mit demselben Startzeitstempel aus.</li>
             <li>Analyse: Anfang, Zurück, Vor und Ende wechseln den Stand. Ein Klick oder Ziehen auf dem Fortschrittsbalken wählt den Stand direkt. Vor und Zurück gibt es nur in der Analyse.</li>
             <li>Neue Partie mit diesem Stand: beginnt eine neue Partie mit dem sichtbaren Stand der Analyse.</li>
           </ul>

@@ -3,6 +3,7 @@
   const boardPanel = boardSvg.parentElement;
   const boardMenu = document.getElementById("board-menu");
   const btnUndo = document.getElementById("btn-undo");
+  const touchUndo = document.getElementById("touch-undo");
   const turnBox = document.getElementById("turn-box");
   const statusLine = document.getElementById("status-line");
   const playerList = document.getElementById("player-list");
@@ -56,20 +57,26 @@
   const RIGHT_CLICK_RADIUS = 0.12;
   const EDGE_END_GAP = 0.2;
   const DRAG_THRESHOLD = 5;
+  const TOUCH_THRESHOLD = 10;
+  const HOLD_MS = 500;
+  const TOUCH_EDGE_RADIUS = 0.18;
+  const TOUCH_OFFSET = 64;
   const GOAL_STROKE = 0.16;
   const CELL_STROKE = 0.026;
   const PAD = 0.24;
-  const DEFAULT_HINT =
-    "Klicke ein Feld mit Punkt oder setze eine Barrikade per Rechtsklick auf eine innere Kante.";
+  document.documentElement.style.setProperty("--drag-offset", TOUCH_OFFSET + "px");
 
   let record = null;
   let ply = 0;
   let live = false;
   let game = null;
   let archive = [];
-  let drag = null;
+  let gesture = null;
+  let touchMode = window.matchMedia("(pointer: coarse)").matches;
+  let directInput = touchMode;
+  let consumed = false;
+  document.body.classList.toggle("touch", touchMode);
   let selectedBarricade = false;
-  let ignoreBoardClick = false;
   let lastFocus = null;
   let endDismissed = false;
   let undoFloor = 0;
@@ -132,8 +139,8 @@
   }
 
   function openRules() {
-    cancelDrag();
-    clearBarricadeSelection();
+    cancelGesture();
+    setBarricadeSelection(false);
     hideBoardMenu();
     lastFocus = document.activeElement;
     show(rulesOverlay);
@@ -336,12 +343,12 @@
   }
 
   function aimingBarricade() {
-    return Boolean(drag) || selectedBarricade;
+    return selectedBarricade || Boolean(gesture && gesture.token && (!gesture.direct || gesture.moved));
   }
 
-  function clearBarricadeSelection() {
-    if (!selectedBarricade) return;
-    selectedBarricade = false;
+  function setBarricadeSelection(selected) {
+    if (selectedBarricade === selected) return;
+    selectedBarricade = selected;
     if (game) {
       renderTray();
       updateHint();
@@ -350,8 +357,12 @@
   }
 
   function updateHint() {
+    const moveHint = touchMode ? "Tippe auf ein Feld mit Punkt." : "Klicke ein Feld mit Punkt.";
+    const placeHint = touchMode
+      ? "Drücke lange auf eine innere Kante oder ziehe eine Barrikade dorthin."
+      : "Setze eine Barrikade per Rechtsklick auf eine innere Kante.";
     if (!game) {
-      modeHint.textContent = DEFAULT_HINT;
+      modeHint.textContent = "";
       return;
     }
     if (canAnalyze()) {
@@ -367,22 +378,22 @@
       return;
     }
     if (selectedBarricade) {
-      modeHint.textContent = "Klicke eine innere Kante, um die Barrikade zu setzen.";
+      modeHint.textContent = touchMode
+        ? "Tippe auf eine innere Kante. Zum Abwählen tippe erneut auf die Barrikade."
+        : "Klicke eine innere Kante, um die Barrikade zu setzen.";
       return;
     }
     const canMove = game.legalMoves(currentPlayer()).length > 0;
     const canBarricade = canUseBarricade();
     const hasBarricades = game.barricadesLeft[currentPlayer()] > 0;
     if (canMove && canBarricade) {
-      modeHint.textContent = DEFAULT_HINT;
-    } else if (canMove && hasBarricades) {
-      modeHint.textContent =
-        "Klicke ein Feld mit Punkt. Derzeit ist keine Barrikade setzbar.";
+      modeHint.textContent = touchMode
+        ? "Tippe auf ein Feld mit Punkt oder drücke lange auf eine innere Kante."
+        : "Klicke ein Feld mit Punkt oder setze eine Barrikade per Rechtsklick auf eine innere Kante.";
     } else if (canMove) {
-      modeHint.textContent = "Klicke ein Feld mit Punkt.";
+      modeHint.textContent = moveHint + (hasBarricades ? " Derzeit ist keine Barrikade setzbar." : "");
     } else if (canBarricade) {
-      modeHint.textContent =
-        "Setze eine Barrikade per Rechtsklick auf eine innere Kante.";
+      modeHint.textContent = placeHint;
     } else {
       modeHint.textContent = "Keine legale Aktion.";
     }
@@ -537,7 +548,7 @@
   }
 
   function startRecord(startSnapshot) {
-    cancelDrag();
+    cancelGesture();
     selectedBarricade = false;
     endDismissed = false;
     record = {
@@ -569,20 +580,14 @@
   function startFromSettings(settings) {
     endSession();
     const started = TridorGame.create(settings);
-    if (!startRecord(started.snapshot())) {
-      show(setupOverlay);
-      inputN.focus();
-    }
+    if (!startRecord(started.snapshot())) openSetup();
   }
 
   function startFromStand() {
     if (!canAnalyze() || !game) return;
     const snapshot = game.snapshot();
     endSession();
-    if (!startRecord(snapshot)) {
-      show(setupOverlay);
-      inputN.focus();
-    }
+    if (!startRecord(snapshot)) openSetup();
   }
 
   function playerForPlace(place) {
@@ -816,6 +821,8 @@
 
   function renderTray() {
     barricadeTray.innerHTML = "";
+    touchUndo.hidden = !touchMode || !canPlay();
+    touchUndo.disabled = !canUndoLastZug();
     if (!game || !canPlayMove()) {
       continueChoice.hidden = !(game && canPlay() && game.canContinueForSecond() && endDismissed);
       return;
@@ -831,21 +838,20 @@
     }
     const color = mutedBarricadeColor(colorOf(currentPlayer()).color);
     const canPlace = canUseBarricade();
-    for (let i = 0; i < left; i += 1) {
+    const count = touchMode ? 1 : left;
+    for (let i = 0; i < count; i += 1) {
       const token = document.createElement("button");
       token.type = "button";
       token.className = "barricade-token" + (selectedBarricade ? " is-selected" : "");
-      token.style.background = color;
+      token.style.setProperty("--barricade-color", color);
+      if (touchMode) token.textContent = "× " + left;
       token.disabled = !canPlace;
       token.setAttribute(
         "aria-label",
-        canPlace ? "Barrikade setzen" : "Derzeit keine Barrikade setzbar"
+        (canPlace ? "Barrikade setzen" : "Derzeit keine Barrikade setzbar") +
+          (touchMode ? ", verbleibend: " + left : "")
       );
       token.setAttribute("aria-pressed", selectedBarricade ? "true" : "false");
-      if (canPlace) {
-        token.addEventListener("pointerdown", onBarricadePointerDown);
-        token.addEventListener("keydown", onBarricadeKeyDown);
-      }
       barricadeTray.appendChild(token);
     }
   }
@@ -869,7 +875,7 @@
     };
   }
 
-  function nearestInnerEdge(svgPt, radius) {
+  function nearestInnerEdge(svgPt, radius = DROP_RADIUS) {
     if (!game || !svgPt) return null;
     let best = null;
     let bestDist = Infinity;
@@ -883,8 +889,7 @@
         best = edge;
       }
     });
-    const limit = radius == null ? DROP_RADIUS : radius;
-    return bestDist <= limit ? best : null;
+    return bestDist <= radius ? best : null;
   }
 
   function clearDragPreview() {
@@ -898,7 +903,7 @@
     if (!edge || !game) return;
     const a = svgPoint(edge.points[0], game.board);
     const b = svgPoint(edge.points[1], game.board);
-    const preview = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    const preview = svgEl("line");
     preview.setAttribute("x1", a.x);
     preview.setAttribute("y1", a.y);
     preview.setAttribute("x2", b.x);
@@ -915,61 +920,103 @@
     boardSvg.appendChild(preview);
   }
 
-  function moveGhost(clientX, clientY) {
-    dragGhost.style.left = clientX + "px";
-    dragGhost.style.top = clientY + "px";
+  function isDirect(event) {
+    return event.pointerType === "touch" || event.pointerType === "pen";
   }
 
-  function cancelDrag() {
-    if (!drag) return;
-    drag = null;
-    document.body.classList.remove("is-dragging-barricade");
-    hide(dragGhost);
-    clearDragPreview();
-    if (game) renderBoard();
-  }
-
-  function suppressNextBoardClick() {
-    ignoreBoardClick = true;
-    window.requestAnimationFrame(function () {
-      ignoreBoardClick = false;
-    });
-  }
-
-  function onBarricadePointerDown(event) {
-    if (!canUseBarricade() || event.button !== 0) return;
-    event.preventDefault();
-    drag = {
-      pointerId: event.pointerId,
-      startX: event.clientX,
-      startY: event.clientY,
-      moved: false,
-    };
-    document.body.classList.add("is-dragging-barricade");
-    dragGhost.style.background = mutedBarricadeColor(colorOf(currentPlayer()).color);
-    moveGhost(event.clientX, event.clientY);
-    show(dragGhost);
-    renderBoard();
-    event.currentTarget.setPointerCapture(event.pointerId);
-  }
-
-  function onBarricadeKeyDown(event) {
-    if (event.key !== "Enter" && event.key !== " ") return;
-    event.preventDefault();
-    if (!canUseBarricade()) return;
-    selectedBarricade = !selectedBarricade;
+  // A change of input must not move the board under an active pointer.
+  function syncInputMode() {
+    if (gesture || choosingStand() || directInput === touchMode) return;
+    touchMode = directInput;
+    document.body.classList.toggle("touch", touchMode);
     renderTray();
     updateHint();
+    requestAnimationFrame(fitBoardToHud);
+  }
+
+  function finishGesture() {
+    const current = gesture;
+    gesture = null;
+    clearTimeout(current.timer);
+    if (current.token) {
+      if (current.token.hasPointerCapture(current.id)) current.token.releasePointerCapture(current.id);
+      document.body.classList.remove("is-dragging-barricade");
+      hide(dragGhost);
+      clearDragPreview();
+    }
+    return current;
+  }
+
+  function cancelGesture() {
+    if (!gesture) return;
+    consumed = true;
+    const current = finishGesture();
+    if (current.token && game) renderBoard();
+  }
+
+  function showDrag(event) {
+    const x = event.clientX;
+    const y = event.clientY - (gesture.direct ? TOUCH_OFFSET : 0);
+    dragGhost.style.left = x + "px";
+    dragGhost.style.top = y + "px";
+    const edge = nearestInnerEdge(clientToSvg(x, y));
+    if (edge !== gesture.edge) {
+      gesture.edge = edge;
+      showDropPreview(edge);
+    }
+    // On touch the snapped line itself is the preview, including illegal edges.
+    dragGhost.hidden = gesture.direct && Boolean(edge);
+  }
+
+  function startDrag(event) {
+    document.body.classList.add("is-dragging-barricade");
+    dragGhost.style.background = mutedBarricadeColor(colorOf(currentPlayer()).color);
     renderBoard();
+    showDrag(event);
+  }
+
+  function onBoardPointerDown(event) {
+    if (gesture || !event.isPrimary || event.button !== 0 || topOverlay() || !canPlay()) return;
+    const token = event.target.closest(".barricade-token");
+    const direct = isDirect(event);
+    if (token) {
+      if (token.disabled || !canUseBarricade()) return;
+    } else if (!direct || isOnHudCard(event.clientX, event.clientY, event.target)) {
+      return;
+    }
+    gesture = {
+      id: event.pointerId, direct, token,
+      x: event.clientX, y: event.clientY,
+      moved: false, edge: null,
+    };
+    if (token) {
+      event.preventDefault();
+      token.setPointerCapture(event.pointerId);
+      if (!direct) startDrag(event);
+    } else {
+      gesture.timer = window.setTimeout(function () {
+        consumed = true;
+        const press = finishGesture();
+        if (canPlay() && !topOverlay()) secondaryAction(press.x, press.y, TOUCH_EDGE_RADIUS);
+      }, HOLD_MS);
+    }
   }
 
   function onPointerMove(event) {
-    if (!drag || event.pointerId !== drag.pointerId) return;
-    const dx = event.clientX - drag.startX;
-    const dy = event.clientY - drag.startY;
-    if (Math.hypot(dx, dy) >= DRAG_THRESHOLD) drag.moved = true;
-    moveGhost(event.clientX, event.clientY);
-    showDropPreview(nearestInnerEdge(clientToSvg(event.clientX, event.clientY)));
+    if (!gesture || event.pointerId !== gesture.id) return;
+    const distance = Math.hypot(event.clientX - gesture.x, event.clientY - gesture.y);
+    if (!gesture.moved && distance >= (gesture.direct ? TOUCH_THRESHOLD : DRAG_THRESHOLD)) {
+      if (!gesture.token) {
+        cancelGesture();
+        return;
+      }
+      gesture.moved = true;
+      if (gesture.direct) {
+        startDrag(event);
+        return;
+      }
+    }
+    if (gesture.token && (!gesture.direct || gesture.moved)) showDrag(event);
   }
 
   function rejectBarricade(edgeKey) {
@@ -986,11 +1033,8 @@
   }
 
   function tryPlaceEdge(edgeKey) {
-    if (!game || !canPlayMove() || drag) return false;
-    if (applyDecision({ type: "barricade", edgeKey: edgeKey })) {
-      selectedBarricade = false;
-      return true;
-    }
+    if (!canPlayMove() || gesture) return false;
+    if (applyDecision({ type: "barricade", edgeKey })) return true;
     rejectBarricade(edgeKey);
     renderBoard();
     return false;
@@ -1007,35 +1051,22 @@
   }
 
   function onPointerUp(event) {
-    if (!drag || event.pointerId !== drag.pointerId) return;
-    const moved = drag.moved;
-    const edge = nearestInnerEdge(clientToSvg(event.clientX, event.clientY));
-    drag = null;
-    document.body.classList.remove("is-dragging-barricade");
-    hide(dragGhost);
-    clearDragPreview();
-    suppressNextBoardClick();
+    if (!gesture || event.pointerId !== gesture.id) return;
+    const current = finishGesture();
+    if (!current.token) return; // A short press is handled by the ordinary click.
+    consumed = true;
+    const edge = current.direct ? current.edge : nearestInnerEdge(clientToSvg(event.clientX, event.clientY));
     if (edge) {
       tryPlaceEdge(edge.key);
-      return;
+    } else if (!current.moved) {
+      setBarricadeSelection(!selectedBarricade);
+    } else {
+      renderBoard();
     }
-    if (!moved) {
-      selectedBarricade = !selectedBarricade;
-      renderTray();
-      updateHint();
-    }
-    renderBoard();
-  }
-
-  function consumeIgnoredBoardClick() {
-    if (!ignoreBoardClick) return false;
-    ignoreBoardClick = false;
-    return true;
   }
 
   function onBoardClick(event) {
-    if (consumeIgnoredBoardClick() || drag || !canPlayMove()) return;
-    if (!selectedBarricade) return;
+    if (gesture || !canPlayMove() || !selectedBarricade) return;
     tryPlaceAt(event.clientX, event.clientY);
   }
 
@@ -1199,7 +1230,7 @@
 
   function undoLastZug() {
     if (!canUndoLastZug()) return false;
-    cancelDrag();
+    cancelGesture();
     selectedBarricade = false;
     const next = cloneRecord(record);
     next.actions.pop();
@@ -1218,28 +1249,32 @@
   }
 
   function onBoardContextMenu(event) {
+    if (event.target.closest(".board-hud .card") && !event.target.closest(".barricade-token")) return;
+    if (!directInput && !boardSvg.contains(event.target)) return;
     event.preventDefault();
-    if (drag) return;
-    if (isOnHudCard(event.clientX, event.clientY, event.target)) return;
-    if (isOnPlayingField(event.clientX, event.clientY)) {
+    if (gesture || directInput || isDirect(event) || topOverlay()) return;
+    secondaryAction(event.clientX, event.clientY, RIGHT_CLICK_RADIUS);
+    if (touchMode) requestAnimationFrame(syncInputMode);
+  }
+
+  function secondaryAction(x, y, radius) {
+    if (isOnHudCard(x, y)) return;
+    if (isOnPlayingField(x, y)) {
       if (!canPlayMove()) return;
-      if (!canUseBarricade() && game.barricadesLeft[currentPlayer()] <= 0) {
+      if (game.barricadesLeft[currentPlayer()] <= 0) {
         statusLine.textContent = "Du hast keine Barrikaden mehr.";
         return;
       }
-      const edge = nearestInnerEdge(
-        clientToSvg(event.clientX, event.clientY),
-        RIGHT_CLICK_RADIUS
-      );
+      const edge = nearestInnerEdge(clientToSvg(x, y), radius);
       if (!edge) return;
       tryPlaceEdge(edge.key);
       return;
     }
-    showBoardMenu(event.clientX, event.clientY);
+    showBoardMenu(x, y);
   }
 
   function tryMove(cellId) {
-    if (consumeIgnoredBoardClick() || drag || !canPlayMove() || selectedBarricade) return;
+    if (gesture || !canPlayMove() || selectedBarricade) return;
     applyDecision({ type: "move", cellId: cellId });
   }
 
@@ -1550,7 +1585,7 @@
   }
 
   function fitBoardToHud() {
-    if (!game || !boardSvg.parentElement) return;
+    if (!game || gesture) return;
     boardSvg.style.transform = "";
     if (getComputedStyle(boardPanel.querySelector(".board-hud")).position !== "absolute") return;
     const corners = triangleCorners();
@@ -1687,7 +1722,8 @@
       playerList.innerHTML = "";
       barricadeTray.innerHTML = "";
       statusLine.textContent = "";
-      modeHint.textContent = DEFAULT_HINT;
+      touchUndo.hidden = true;
+      updateHint();
       return;
     }
     renderTurn();
@@ -1742,7 +1778,7 @@
     });
     if (!item || !playableRecord(item)) return;
     endSession();
-    cancelDrag();
+    cancelGesture();
     selectedBarricade = false;
     endDismissed = false;
     hideBoardMenu();
@@ -1760,7 +1796,7 @@
   }
 
   function clearStand() {
-    cancelDrag();
+    cancelGesture();
     selectedBarricade = false;
     hideBoardMenu();
     hide(endOverlay);
@@ -1778,9 +1814,7 @@
     if (record && record.id === id) {
       clearStand();
       render();
-      setupCancel.hidden = true;
-      show(setupOverlay);
-      inputN.focus();
+      openSetup();
       return;
     }
     renderGames();
@@ -1796,13 +1830,14 @@
   }
 
   function openSetup() {
-    cancelDrag();
+    cancelGesture();
     selectedBarricade = false;
     hideBoardMenu();
     hide(endOverlay);
     setupCancel.hidden = !game;
     show(setupOverlay);
-    inputN.focus();
+    // Leave the on-screen keyboard closed until a number field is tapped.
+    if (!directInput) inputN.focus();
   }
 
   function closeTopOverlay() {
@@ -1893,23 +1928,54 @@
     if (remove) deleteSaved(remove.getAttribute("data-id"));
   });
 
+  boardPanel.addEventListener("pointerdown", onBoardPointerDown);
+  boardPanel.addEventListener("contextmenu", onBoardContextMenu);
   boardSvg.addEventListener("click", onBoardClick);
-  boardSvg.addEventListener("contextmenu", onBoardContextMenu);
-  btnUndo.addEventListener("click", function () {
-    undoLastZug();
+  barricadeTray.addEventListener("click", function (event) {
+    if (event.target.closest(".barricade-token:enabled")) setBarricadeSelection(!selectedBarricade);
   });
+  btnUndo.addEventListener("click", undoLastZug);
+  touchUndo.addEventListener("click", undoLastZug);
   document.addEventListener("pointerdown", function (event) {
-    if (boardMenu.hidden || boardMenu.contains(event.target)) return;
-    hideBoardMenu();
-  });
+    if (gesture || !event.isPrimary) {
+      cancelGesture();
+      consumed = true;
+      event.stopPropagation();
+      return;
+    }
+    consumed = false;
+    directInput = isDirect(event);
+    if (!boardMenu.hidden && !boardMenu.contains(event.target)) hideBoardMenu();
+  }, true);
+  // A delayed compatibility click belongs to this gesture until the next
+  // pointerdown. Keyboard and assistive clicks have no pointer click count.
+  document.addEventListener("click", function (event) {
+    if (consumed && (event.detail !== 0 || isDirect(event))) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    if (directInput !== touchMode) requestAnimationFrame(syncInputMode);
+  }, true);
   window.addEventListener("resize", function () {
+    cancelGesture();
+    hideBoardMenu();
     requestAnimationFrame(fitBoardToHud);
   });
+  window.addEventListener("blur", cancelGesture);
+  window.addEventListener("scroll", function () {
+    cancelGesture();
+    hideBoardMenu();
+  }, true);
   document.addEventListener("pointermove", onPointerMove);
-  document.addEventListener("pointerup", onPointerUp);
-  document.addEventListener("pointercancel", function (event) {
-    if (drag && event.pointerId === drag.pointerId) cancelDrag();
+  document.addEventListener("pointerup", function (event) {
+    onPointerUp(event);
+    if (consumed) syncInputMode();
   });
+  function onPointerLost(event) {
+    if (gesture && gesture.id === event.pointerId) cancelGesture();
+  }
+  document.addEventListener("pointercancel", onPointerLost);
+  document.addEventListener("lostpointercapture", onPointerLost);
 
   function syncStepper(input) {
     const wrap = input.closest(".stepper");
@@ -1937,7 +2003,7 @@
       const input = document.getElementById(button.getAttribute("data-target"));
       if (!input) return;
       stepInput(input, button.classList.contains("stepper-up") ? 1 : -1);
-      input.focus();
+      if (!directInput) input.focus();
     });
   });
 
@@ -1990,8 +2056,8 @@
   document.addEventListener("keydown", function (event) {
     if (event.key === "Escape") {
       if (closeTopOverlay()) return;
-      cancelDrag();
-      clearBarricadeSelection();
+      cancelGesture();
+      setBarricadeSelection(false);
       return;
     }
     if (!topOverlay() && canAnalyze()) {
@@ -2069,8 +2135,7 @@
       return;
     }
     render();
-    show(setupOverlay);
-    inputN.focus();
+    openSetup();
   }
 
   restoreSession();
