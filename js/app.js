@@ -233,10 +233,6 @@
     persistSession();
   }
 
-  function leaveLive() {
-    if (live) endSession();
-  }
-
   function aimingBarricade() {
     return Boolean(drag) || selectedBarricade;
   }
@@ -449,6 +445,8 @@
       record = null;
       live = false;
       game = null;
+      persistSession();
+      render();
       return false;
     }
     hide(setupOverlay);
@@ -460,16 +458,22 @@
   }
 
   function startFromSettings(settings) {
-    leaveLive();
+    endSession();
     const started = TridorGame.create(settings);
-    return startRecord(started.snapshot());
+    if (!startRecord(started.snapshot())) {
+      show(setupOverlay);
+      inputN.focus();
+    }
   }
 
   function startFromStand() {
     if (!canAnalyze() || !game) return;
     const snapshot = game.snapshot();
-    leaveLive();
-    startRecord(snapshot);
+    endSession();
+    if (!startRecord(snapshot)) {
+      show(setupOverlay);
+      inputN.focus();
+    }
   }
 
   function playerForPlace(place) {
@@ -1542,9 +1546,14 @@
     if (!canAnalyze()) return;
     const target = Math.max(0, Math.min(record.actions.length, next));
     if (target === ply) return;
+    const previous = ply;
     ply = target;
     endDismissed = false;
-    if (!syncView()) return;
+    if (!syncView()) {
+      ply = previous;
+      syncView();
+      return;
+    }
     persistSession();
     presentStand("");
   }
@@ -1554,7 +1563,7 @@
       return entry.id === id;
     });
     if (!item || !TridorGame.gameAt(item, item.actions.length)) return;
-    leaveLive();
+    endSession();
     cancelDrag();
     selectedBarricade = false;
     endDismissed = false;
@@ -1562,7 +1571,11 @@
     record = cloneRecord(item);
     ply = record.actions.length;
     live = false;
-    if (!syncView()) return;
+    if (!syncView()) {
+      clearStand();
+      render();
+      return;
+    }
     hide(setupOverlay);
     persistSession();
     presentStand("");
@@ -1835,6 +1848,7 @@
         record = null;
         game = null;
         live = false;
+        TridorStore.saveSession(null);
       } else if (live) {
         if (!record.actions.length) {
           record = null;
@@ -1848,6 +1862,8 @@
           endSession();
         }
       }
+    } else if (session) {
+      TridorStore.saveSession(null);
     }
     if (game) {
       hide(setupOverlay);
@@ -1855,7 +1871,7 @@
       presentStand("");
       return;
     }
-    renderGames();
+    render();
     show(setupOverlay);
     inputN.focus();
   }

@@ -63,7 +63,11 @@
 
   function loadSession() {
     const parsed = readJson(SESSION_KEY);
-    if (!parsed.ok || !isSessionShape(parsed.value)) return null;
+    if (parsed.value === null && parsed.ok) return null;
+    if (!parsed.ok || !isSessionShape(parsed.value)) {
+      saveSession(null);
+      return null;
+    }
     return parsed.value;
   }
 
