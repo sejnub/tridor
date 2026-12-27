@@ -132,6 +132,22 @@ select {
   gap: 8px;
 }
 
+.top-actions .btn {
+  background: #3c3228;
+  border-color: #5c4c3a;
+  padding: 9px 16px;
+}
+
+.top-actions .btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.top-actions .btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
 .layout {
   display: flex;
   flex-direction: column;
