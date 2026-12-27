@@ -263,6 +263,7 @@ Die erste Version enthält:
 - Barrikaden liegen sichtbar auf der gesperrten Kante und tragen die abgeschwächte Farbe des Spielers, der sie gesetzt hat.
 - Die drei Figuren stehen mittig auf ihrem Feld.
 - Zielseiten sind farblich den Spielern zugeordnet.
+- Zielfelder tragen die Farbe des Spielers, dessen Ziel sie sind. Ein Eckfeld, das zwei Spielern als Zielfeld dient, zeigt beide Farben.
 
 ---
 

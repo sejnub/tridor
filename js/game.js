@@ -169,19 +169,12 @@
     });
   };
 
-  Game.prototype.goalSideForCell = function (cell) {
-    if (!cell || !cell.outerSides.length) return null;
-    if (cell.outerSides.length === 1) return cell.outerSides[0];
-    return this.board.sides.find(function (side) {
-      return cell.outerSides.indexOf(side) === -1;
-    }) || null;
-  };
-
-  Game.prototype.goalPlayerForCell = function (cell) {
-    const side = this.goalSideForCell(cell);
-    if (!side) return null;
-    const player = this.playerForGoalSide(side);
-    return player === -1 ? null : player;
+  Game.prototype.goalPlayersForCell = function (cellId) {
+    return PLAYERS.map(function (_player, index) {
+      return index;
+    }).filter(function (player) {
+      return this.isGoal(player, cellId);
+    }, this);
   };
 
   Game.prototype.hasPath = function (player, blocked) {

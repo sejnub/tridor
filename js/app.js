@@ -867,6 +867,9 @@
     boardSvg.style.aspectRatio = width + " / " + height;
     boardSvg.innerHTML = "";
 
+    const defs = document.createElementNS("http://www.w3.org/2000/svg", "defs");
+    boardSvg.appendChild(defs);
+
     const legalMoves = gameOver() || selectedBarricade ? [] : game.legalMoves(game.current);
     const legalWalls = aimingBarricade() && canUseBarricade()
       ? new Set(game.legalBarricades())
@@ -878,10 +881,33 @@
       polygon.setAttribute("class", "cell");
       polygon.dataset.cell = String(cell.id);
 
-      const goalPlayer = game.goalPlayerForCell(cell);
-      if (goalPlayer !== null) {
+      const owners = game.goalPlayersForCell(cell.id);
+      if (owners.length === 1) {
         polygon.classList.add("is-goal");
-        polygon.style.setProperty("--goal-fill", colorOf(goalPlayer).goalFill);
+        polygon.style.setProperty("--goal-fill", colorOf(owners[0]).goalFill);
+      } else if (owners.length === 2 && cell.outerEdges.length === 2) {
+        const from = svgPoint(cell.outerEdges[0].mid, board);
+        const to = svgPoint(cell.outerEdges[1].mid, board);
+        const gradient = document.createElementNS("http://www.w3.org/2000/svg", "linearGradient");
+        const id = "goal-split-" + cell.id;
+        gradient.setAttribute("id", id);
+        gradient.setAttribute("gradientUnits", "userSpaceOnUse");
+        gradient.setAttribute("x1", from.x);
+        gradient.setAttribute("y1", from.y);
+        gradient.setAttribute("x2", to.x);
+        gradient.setAttribute("y2", to.y);
+        [
+          colorOf(game.playerForGoalSide(cell.outerEdges[0].side)).goalFill,
+          colorOf(game.playerForGoalSide(cell.outerEdges[1].side)).goalFill,
+        ].forEach(function (fill, index) {
+          const stop = document.createElementNS("http://www.w3.org/2000/svg", "stop");
+          stop.setAttribute("offset", index === 0 ? "0%" : "100%");
+          stop.setAttribute("stop-color", fill);
+          gradient.appendChild(stop);
+        });
+        defs.appendChild(gradient);
+        polygon.classList.add("is-goal");
+        polygon.style.setProperty("--goal-fill", "url(#" + id + ")");
       }
 
       if (legalMoves.indexOf(cell.id) !== -1) {

@@ -64,6 +64,7 @@
         points: points,
         center: centroid(points),
         outerSides: [],
+        outerEdges: [],
       });
 
       for (let e = 0; e < 3; e += 1) {
@@ -132,6 +133,7 @@
       }
       edge.side = side;
       cells[edge.cells[0]].outerSides.push(side);
+      cells[edge.cells[0]].outerEdges.push(edge);
       outerEdges.push(edge);
     });
 
