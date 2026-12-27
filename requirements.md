@@ -130,7 +130,7 @@ Begriffe folgen dem Glossar der Spielanleitung: Figur, Barrikade, Feld, Zug, Zie
 - **R-113** Wird weitergespielt, belegt der Sieger den 1. Platz. Seine Figur bleibt auf dem Zielfeld stehen und ist nicht mehr am Zug.
 - **R-114** Die beiden anderen spielen danach weiter. Der nächste Spieler auf einem eigenen Zielfeld belegt den 2. Platz. Der übrige Spieler belegt den 3. Platz. Danach endet die Partie.
 - **R-115** Nach dem Spiel um den 2. Platz zeigt das Endfenster ein Siegerpodest mit den Farbkreisen der Spieler.
-- **R-116** Nach **Brett ansehen** bleibt die Wahl zum 2. Platz in der Aktionskarte erreichbar.
+- **R-116** Nach **Brett ansehen** bleibt die Wahl zum 2. Platz in der Aktionskarte erreichbar. Ein Klick oder Tippen außerhalb des Sieg- oder Endfensters wirkt wie **Brett ansehen**.
 - **R-117** Ein Feld, das die Gegenseite nur mit der Spitze berührt, beendet die Partie nicht und vergibt keinen Platz.
 - **R-118** Können nach dem 1. Platz die übrigen Spieler nicht mehr ziehen, endet die Partie. Der 2. Platz bleibt dann offen.
 - **R-119** Nach dem Spielende bleibt der letzte Stand sichtbar und kann analysiert werden.

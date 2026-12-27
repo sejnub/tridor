@@ -706,6 +706,13 @@
     if (canContinue) endContinue.focus();
   }
 
+  function dismissEnd() {
+    hide(endOverlay);
+    endDismissed = true;
+    renderTray();
+    updateHint();
+  }
+
   function presentStand(notes) {
     if (!game) return;
     render();
@@ -1880,11 +1887,9 @@
   endContinue.addEventListener("click", continueForSecond);
   continueChoice.addEventListener("click", continueForSecond);
   setupCancel.addEventListener("click", closeSetup);
-  document.getElementById("end-board").addEventListener("click", function () {
-    hide(endOverlay);
-    endDismissed = true;
-    renderTray();
-    updateHint();
+  document.getElementById("end-board").addEventListener("click", dismissEnd);
+  endOverlay.addEventListener("click", function (event) {
+    if (event.target === endOverlay) dismissEnd();
   });
   btnFirst.addEventListener("click", function () {
     setPly(0);

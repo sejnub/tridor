@@ -190,7 +190,7 @@ Das kann vorkommen, wenn alle offenen Nachbarfelder besetzt sind, kein Sprung m�
 
 - Die Partie endet zunächst, sobald ein Spieler ein eigenes Zielfeld betritt oder darauf springt. Dieser Spieler gewinnt.
 - Nach dem ersten Sieg kann gewählt werden, **um den 2. Platz weiterzuspielen**. Dann belegt der Sieger den 1. Platz. Seine Figur bleibt auf dem Zielfeld stehen und ist nicht mehr am Zug.
-- Die beiden anderen spielen danach weiter. Der nächste Spieler auf einem eigenen Zielfeld belegt den 2. Platz. Der übrige Spieler belegt den 3. Platz. Danach endet die Partie. Das Endfenster zeigt ein Siegerpodest mit den Farbkreisen der Spieler.
+- Die beiden anderen spielen danach weiter. Der nächste Spieler auf einem eigenen Zielfeld belegt den 2. Platz. Der übrige Spieler belegt den 3. Platz. Danach endet die Partie. Das Endfenster zeigt ein Siegerpodest mit den Farbkreisen der Spieler. **Brett ansehen** oder ein Klick außerhalb des Fensters schließt das Sieg- oder Endfenster und lässt den letzten Stand sichtbar.
 - Ein Feld, das die Gegenseite nur mit der Spitze berührt, beendet die Partie nicht und vergibt keinen Platz.
 - Können nach dem 1. Platz die übrigen Spieler nicht mehr ziehen, endet die Partie. Der 2. Platz bleibt dann offen.
 - Nach dem Spielende bleibt der letzte Stand sichtbar und kann analysiert werden.
