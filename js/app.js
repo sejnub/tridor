@@ -1855,6 +1855,10 @@
       closeSetup();
       return true;
     }
+    if (overlayOpen(endOverlay)) {
+      dismissEnd();
+      return true;
+    }
     if (!boardMenu.hidden) {
       hideBoardMenu();
       return true;

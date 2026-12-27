@@ -35,6 +35,7 @@
 
 ### Geändert
 
+- Escape schließt das Fenster **Partie beendet** und wirkt wie **Brett ansehen**.
 - Ein Klick oder Tippen außerhalb des Fensters **Neue Partie** wirkt wie **Abbrechen**.
 - Ein Klick oder Tippen außerhalb des Fensters **Partie beendet** wirkt wie **Brett ansehen**.
 - Die Auf- und Ab-Tasten der Zahlenfelder im Einstellungsdialog stehen nebeneinander und sind größer.
