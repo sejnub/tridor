@@ -21,7 +21,10 @@
 - Die drei Infokästen haben dieselbe eigene Farbe und keinen gemeinsamen Extra-Rahmen.
 - Oberfläche ohne Schatten, Verläufe und andere 3D-Effekte.
 - Eckfelder haben dieselbe Farbe wie die gegenüberliegenden Randfelder.
-- Springen: ein zweiter direkt anliegender Stein erweitert die Landung auf dessen freie Nachbarfelder.
+- Springen: eine zweite direkt anliegende Figur erweitert die Landung auf deren freie Nachbarfelder.
 - Die Zahlenfelder im Einstellungsdialog haben eigene Auf- und Ab-Tasten im Stil der Oberfläche.
 - Der 1. Spieler ist derjenige, der zuerst zieht. Farbe und Position werden vor der Partie gewählt. Gespielt wird immer im Uhrzeigersinn.
 - Standard ist 1. Spieler Blau und oben, 2. Spieler Gelb.
+- Anleitung und Glossar verwenden durchgängig den Begriff Figur.
+- Die Figur des Spielers, der am Zug ist, pulsiert um ihren normalen Radius.
+- Die Obergrenze für B ist 100.
