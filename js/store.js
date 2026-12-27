@@ -1,0 +1,105 @@
+(function (global) {
+  const ARCHIVE_KEY = "tridor.games";
+  const SESSION_KEY = "tridor.session";
+
+  function readJson(key) {
+    try {
+      const raw = global.localStorage.getItem(key);
+      if (raw === null || raw === "") return { ok: true, value: null };
+      return { ok: true, value: JSON.parse(raw) };
+    } catch (error) {
+      return { ok: false, value: null, error: error };
+    }
+  }
+
+  function writeJson(key, value) {
+    try {
+      global.localStorage.setItem(key, JSON.stringify(value));
+      return { ok: true };
+    } catch (error) {
+      return { ok: false, error: error };
+    }
+  }
+
+  function isRecordShape(record) {
+    return Boolean(
+      record &&
+        typeof record === "object" &&
+        typeof record.id === "string" &&
+        record.id &&
+        typeof record.savedAt === "number" &&
+        record.startSnapshot &&
+        typeof record.startSnapshot === "object" &&
+        Array.isArray(record.actions)
+    );
+  }
+
+  function isSessionShape(session) {
+    return Boolean(
+      session &&
+        typeof session === "object" &&
+        isRecordShape(session.record) &&
+        Number.isInteger(session.k) &&
+        session.k >= 0 &&
+        typeof session.live === "boolean"
+    );
+  }
+
+  function loadArchive() {
+    const parsed = readJson(ARCHIVE_KEY);
+    if (!parsed.ok) return { ok: false, records: [], storedCount: 0 };
+    if (parsed.value === null) return { ok: true, records: [], storedCount: 0 };
+    if (!Array.isArray(parsed.value)) return { ok: false, records: [], storedCount: 0 };
+    return {
+      ok: true,
+      records: parsed.value.filter(isRecordShape),
+      storedCount: parsed.value.length,
+    };
+  }
+
+  function saveArchive(records) {
+    return writeJson(ARCHIVE_KEY, records);
+  }
+
+  function loadSession() {
+    const parsed = readJson(SESSION_KEY);
+    if (!parsed.ok || !isSessionShape(parsed.value)) return null;
+    return parsed.value;
+  }
+
+  function saveSession(session) {
+    if (session === null) {
+      try {
+        global.localStorage.removeItem(SESSION_KEY);
+        return { ok: true };
+      } catch (error) {
+        return { ok: false, error: error };
+      }
+    }
+    if (!isSessionShape(session)) return { ok: false };
+    return writeJson(SESSION_KEY, session);
+  }
+
+  function upsertGame(records, record) {
+    const next = records.filter(function (item) {
+      return item.id !== record.id;
+    });
+    next.unshift(record);
+    return next;
+  }
+
+  function removeGame(records, id) {
+    return records.filter(function (item) {
+      return item.id !== id;
+    });
+  }
+
+  global.TridorStore = {
+    loadArchive: loadArchive,
+    saveArchive: saveArchive,
+    loadSession: loadSession,
+    saveSession: saveSession,
+    upsertGame: upsertGame,
+    removeGame: removeGame,
+  };
+})(window);

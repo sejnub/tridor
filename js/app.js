@@ -1,5 +1,7 @@
 (function () {
   const boardSvg = document.getElementById("board");
+  const boardMenu = document.getElementById("board-menu");
+  const btnUndo = document.getElementById("btn-undo");
   const turnBox = document.getElementById("turn-box");
   const statusLine = document.getElementById("status-line");
   const playerList = document.getElementById("player-list");
@@ -26,6 +28,18 @@
   const setupThirdSeat = document.getElementById("setup-third-seat");
   const endContinue = document.getElementById("end-continue");
   const endNew = document.getElementById("end-new");
+  const continueChoice = document.getElementById("btn-continue");
+  const gamesEmpty = document.getElementById("games-empty");
+  const gameList = document.getElementById("game-list");
+  const analysisPanel = document.getElementById("analysis-panel");
+  const analysisStep = document.getElementById("analysis-step");
+  const analysisProgress = document.getElementById("analysis-progress");
+  const analysisProgressFill = document.getElementById("analysis-progress-fill");
+  const btnFirst = document.getElementById("btn-first");
+  const btnPrev = document.getElementById("btn-prev");
+  const btnNext = document.getElementById("btn-next");
+  const btnLast = document.getElementById("btn-last");
+  const btnFork = document.getElementById("btn-fork");
   const PLAYERS = TridorGame.PLAYERS;
   const COLORS = TridorGame.COLORS;
   const NEXT = TridorGame.NEXT;
@@ -33,6 +47,7 @@
   const LIMITS = TridorGame.LIMITS;
   const DROP_RADIUS = 0.36;
   const RIGHT_CLICK_RADIUS = 0.12;
+  const EDGE_END_GAP = 0.2;
   const DRAG_THRESHOLD = 5;
   const GOAL_STROKE = 0.16;
   const CELL_STROKE = 0.026;
@@ -40,11 +55,17 @@
   const DEFAULT_HINT =
     "Klicke ein Feld mit Punkt oder setze eine Barrikade per Rechtsklick auf eine innere Kante.";
 
+  let record = null;
+  let ply = 0;
+  let live = false;
   let game = null;
+  let archive = [];
   let drag = null;
   let selectedBarricade = false;
   let ignoreBoardClick = false;
   let lastFocus = null;
+  let endDismissed = false;
+  let undoFloor = 0;
 
   function hexToRgb(hex) {
     const value = hex.replace("#", "");
@@ -104,6 +125,7 @@
   function openRules() {
     cancelDrag();
     clearBarricadeSelection();
+    hideBoardMenu();
     lastFocus = document.activeElement;
     show(rulesOverlay);
     rulesClose.focus();
@@ -130,16 +152,89 @@
       .join(" ");
   }
 
-  function gameOver() {
-    return !game || game.isOver();
-  }
-
   function currentPlayer() {
     return game.current;
   }
 
+  function atEnd() {
+    return Boolean(record && ply === record.actions.length);
+  }
+
+  function canPlay() {
+    return Boolean(live && game && atEnd() && game.awaitingDecision());
+  }
+
+  function canPlayMove() {
+    return canPlay() && !game.canContinueForSecond();
+  }
+
+  function canAnalyze() {
+    return Boolean(record && game && !canPlay());
+  }
+
   function canUseBarricade() {
-    return !gameOver() && game.hasLegalBarricade(currentPlayer());
+    return canPlayMove() && game.hasLegalBarricade(currentPlayer());
+  }
+
+  function newId() {
+    return String(Date.now()) + "-" + Math.random().toString(16).slice(2);
+  }
+
+  function cloneRecord(source) {
+    return {
+      id: source.id,
+      savedAt: source.savedAt,
+      startSnapshot: JSON.parse(JSON.stringify(source.startSnapshot)),
+      actions: source.actions.map(function (action) {
+        return TridorGame.cloneAction(action);
+      }),
+    };
+  }
+
+  function syncView() {
+    game = record ? TridorGame.gameAt(record, ply) : null;
+    return Boolean(game);
+  }
+
+  function persistSession() {
+    if (!record) {
+      TridorStore.saveSession(null);
+      return;
+    }
+    const result = TridorStore.saveSession({
+      record: record,
+      k: ply,
+      live: live,
+    });
+    if (!result.ok) {
+      statusLine.textContent = "Die Partie konnte nicht gespeichert werden.";
+    }
+  }
+
+  function persistArchive() {
+    const result = TridorStore.saveArchive(archive);
+    if (!result.ok) {
+      statusLine.textContent = "Die Partienliste konnte nicht gespeichert werden.";
+    }
+  }
+
+  function archiveRecord(source) {
+    if (!source || !source.actions.length) return;
+    const stored = cloneRecord(source);
+    stored.savedAt = Date.now();
+    archive = TridorStore.upsertGame(archive, stored);
+    persistArchive();
+  }
+
+  function endSession() {
+    if (!live) return;
+    archiveRecord(record);
+    live = false;
+    persistSession();
+  }
+
+  function leaveLive() {
+    if (live) endSession();
   }
 
   function aimingBarricade() {
@@ -161,7 +256,15 @@
       modeHint.textContent = DEFAULT_HINT;
       return;
     }
-    if (game.isOver()) {
+    if (canAnalyze()) {
+      modeHint.textContent = "Analyse: Der Stand kann betrachtet, aber nicht gespielt werden.";
+      return;
+    }
+    if (game.canContinueForSecond()) {
+      modeHint.textContent = "Wähle, ob um den 2. Platz weitergespielt wird.";
+      return;
+    }
+    if (!game.awaitingDecision()) {
       modeHint.textContent = "Die Partie ist beendet.";
       return;
     }
@@ -258,47 +361,75 @@
   }
 
   function setTurnStatus() {
-    if (!game || game.isOver()) return;
+    if (!game) return;
+    if (canAnalyze()) {
+      statusLine.textContent =
+        "Analyse · Stand " + ply + " von " + record.actions.length + ".";
+      return;
+    }
+    if (game.canContinueForSecond()) {
+      statusLine.textContent = winnerHeadline(game.firstFinisher()) + ".";
+      return;
+    }
+    if (!game.awaitingDecision()) return;
     if (game.lastAction && game.lastAction.type === "pass") return;
     statusLine.textContent =
       "N = " + game.n + " · " + turnName(game.current) + " ist am Zug.";
   }
 
-  function startGame(n, b, first, firstColor, secondColor) {
-    cancelDrag();
-    selectedBarricade = false;
-    game = new TridorGame({
-      n: n,
-      b: b,
-      first: first,
-      firstColor: firstColor,
-      secondColor: secondColor,
+  function passNotes(result) {
+    if (!result || !result.passes.length) return "";
+    const notes = result.passes.map(function (player, index) {
+      let text =
+        turnName(player) + " konnte weder ziehen noch eine Barrikade setzen und setzt aus.";
+      if (!(result.stalemate && index === result.passes.length - 1)) {
+        text += " " + turnName(game.current) + " ist am Zug.";
+      }
+      return text;
     });
-    hide(setupOverlay);
-    hide(endOverlay);
-    maybePass();
-    setTurnStatus();
-    render();
+    if (result.stalemate) notes.push(stalemateText());
+    return notes.join(" ");
   }
 
-  function maybePass() {
-    if (!game || game.isOver()) return;
-    const notes = [];
-    let guard = 0;
-    while (guard < PLAYERS.length && game.passIfStuck()) {
-      const passer = turnName(game.lastAction.player);
-      notes.push(passer + " konnte weder ziehen noch eine Barrikade setzen und setzt aus.");
-      if (!game.stalemate) {
-        notes[notes.length - 1] += " " + turnName(game.current) + " ist am Zug.";
-      }
-      guard += 1;
+  function startRecord(startSnapshot) {
+    cancelDrag();
+    selectedBarricade = false;
+    endDismissed = false;
+    record = {
+      id: newId(),
+      savedAt: Date.now(),
+      startSnapshot: startSnapshot,
+      actions: [],
+    };
+    ply = 0;
+    live = true;
+    undoFloor = 0;
+    hideBoardMenu();
+    if (!syncView()) {
+      record = null;
+      live = false;
+      game = null;
+      return false;
     }
-    if (game.stalemate) {
-      notes.push(stalemateText());
-    }
-    if (notes.length) {
-      statusLine.textContent = notes.join(" ");
-    }
+    hide(setupOverlay);
+    hide(endOverlay);
+    persistSession();
+    if (!game.awaitingDecision()) endSession();
+    presentStand("");
+    return true;
+  }
+
+  function startFromSettings(settings) {
+    leaveLive();
+    const started = TridorGame.create(settings);
+    return startRecord(started.snapshot());
+  }
+
+  function startFromStand() {
+    if (!canAnalyze() || !game) return;
+    const snapshot = game.snapshot();
+    leaveLive();
+    startRecord(snapshot);
   }
 
   function playerForPlace(place) {
@@ -389,8 +520,9 @@
   }
 
   function showEnd() {
+    hideBoardMenu();
     const view = endPresentation();
-    const canContinue = game.canContinueForSecond();
+    const canContinue = canPlay() && game.canContinueForSecond();
     endTitle.textContent = view.title;
     endText.textContent = view.text;
     renderPodium();
@@ -399,6 +531,22 @@
     endNew.classList.toggle("btn-ghost", canContinue);
     show(endOverlay);
     if (canContinue) endContinue.focus();
+  }
+
+  function presentStand(notes) {
+    if (!game) return;
+    render();
+    if (notes) statusLine.textContent = notes;
+    else setTurnStatus();
+    const showContinue = canPlay() && game.canContinueForSecond();
+    const showFinished = atEnd() && !game.awaitingDecision();
+    if ((showContinue || showFinished) && !endDismissed && !overlayOpen(setupOverlay) && !overlayOpen(rulesOverlay)) {
+      const view = endPresentation();
+      if (!notes) statusLine.textContent = view.status;
+      showEnd();
+    } else if (!showContinue && !showFinished) {
+      hide(endOverlay);
+    }
   }
 
   function renderPlayers() {
@@ -465,9 +613,11 @@
 
   function renderTray() {
     barricadeTray.innerHTML = "";
-    if (!game || gameOver()) {
+    if (!game || !canPlayMove()) {
+      continueChoice.hidden = !(game && canPlay() && game.canContinueForSecond() && endDismissed);
       return;
     }
+    continueChoice.hidden = true;
     const left = game.barricadesLeft[currentPlayer()];
     if (left <= 0) {
       const empty = document.createElement("p");
@@ -506,32 +656,34 @@
     return point.matrixTransform(matrix.inverse());
   }
 
-  function distToSegment(point, a, b) {
+  function edgeHit(point, a, b) {
     const dx = b.x - a.x;
     const dy = b.y - a.y;
     const length2 = dx * dx + dy * dy;
-    if (length2 === 0) {
-      return Math.hypot(point.x - a.x, point.y - a.y);
-    }
+    if (length2 === 0) return null;
     let t = ((point.x - a.x) * dx + (point.y - a.y) * dy) / length2;
     t = Math.max(0, Math.min(1, t));
-    return Math.hypot(point.x - (a.x + t * dx), point.y - (a.y + t * dy));
+    return {
+      t: t,
+      dist: Math.hypot(point.x - (a.x + t * dx), point.y - (a.y + t * dy)),
+    };
   }
 
   function nearestInnerEdge(svgPt, radius) {
     if (!game || !svgPt) return null;
-    const limit = radius === undefined ? DROP_RADIUS : radius;
     let best = null;
     let bestDist = Infinity;
     game.board.innerEdges.forEach(function (edge) {
       const a = svgPoint(edge.points[0], game.board);
       const b = svgPoint(edge.points[1], game.board);
-      const dist = distToSegment(svgPt, a, b);
-      if (dist < bestDist) {
-        bestDist = dist;
+      const hit = edgeHit(svgPt, a, b);
+      if (!hit || hit.t < EDGE_END_GAP || hit.t > 1 - EDGE_END_GAP) return;
+      if (hit.dist < bestDist) {
+        bestDist = hit.dist;
         best = edge;
       }
     });
+    const limit = radius == null ? DROP_RADIUS : radius;
     return bestDist <= limit ? best : null;
   }
 
@@ -634,10 +786,9 @@
   }
 
   function tryPlaceEdge(edgeKey) {
-    if (!game || gameOver() || drag) return false;
-    if (game.placeBarricade(edgeKey)) {
+    if (!game || !canPlayMove() || drag) return false;
+    if (applyDecision({ type: "barricade", edgeKey: edgeKey })) {
       selectedBarricade = false;
-      afterAction();
       return true;
     }
     rejectBarricade(edgeKey);
@@ -645,8 +796,8 @@
     return false;
   }
 
-  function tryPlaceAt(clientX, clientY, radius) {
-    const edge = nearestInnerEdge(clientToSvg(clientX, clientY), radius);
+  function tryPlaceAt(clientX, clientY) {
+    const edge = nearestInnerEdge(clientToSvg(clientX, clientY));
     if (!edge) {
       statusLine.textContent = "Bitte eine innere Kante wählen.";
       renderBoard();
@@ -683,31 +834,234 @@
   }
 
   function onBoardClick(event) {
-    if (consumeIgnoredBoardClick() || drag || gameOver()) return;
+    if (consumeIgnoredBoardClick() || drag || !canPlayMove()) return;
     if (!selectedBarricade) return;
     tryPlaceAt(event.clientX, event.clientY);
   }
 
-  function onBoardContextMenu(event) {
-    event.preventDefault();
-    if (consumeIgnoredBoardClick() || drag || gameOver()) return;
-    if (!canUseBarricade() && game.barricadesLeft[currentPlayer()] <= 0) {
-      statusLine.textContent = "Du hast keine Barrikaden mehr.";
+  function isZug(action) {
+    return Boolean(action && (action.type === "move" || action.type === "barricade"));
+  }
+
+  function canUndoLastZug() {
+    if (!canPlay() || record.actions.length <= undoFloor) return false;
+    return isZug(record.actions[record.actions.length - 1]);
+  }
+
+  function hideBoardMenu() {
+    hide(boardMenu);
+  }
+
+  function hudCardRects() {
+    const cards = boardSvg.parentElement.querySelectorAll(".hud-left .card, .hud-right .card");
+    const rects = [];
+    for (let i = 0; i < cards.length; i += 1) {
+      const box = cards[i].getBoundingClientRect();
+      rects.push({
+        left: box.left,
+        top: box.top,
+        right: box.right,
+        bottom: box.bottom,
+      });
+    }
+    return rects;
+  }
+
+  function rectsOverlap(a, b) {
+    return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+  }
+
+  function pointInRect(point, rect) {
+    return (
+      point.x >= rect.left &&
+      point.x <= rect.right &&
+      point.y >= rect.top &&
+      point.y <= rect.bottom
+    );
+  }
+
+  function playingFieldMarginPx() {
+    const matrix = boardSvg.getScreenCTM();
+    if (!matrix) return 10;
+    return GOAL_STROKE * Math.hypot(matrix.a, matrix.b) + 4;
+  }
+
+  function isOnPlayingField(clientX, clientY) {
+    const triangle = triangleCorners();
+    if (!triangle) return false;
+    const point = { x: clientX, y: clientY };
+    if (pointInTriangle(point, triangle[0], triangle[1], triangle[2])) return true;
+    const margin = playingFieldMarginPx();
+    const sides = [
+      [triangle[0], triangle[1]],
+      [triangle[1], triangle[2]],
+      [triangle[2], triangle[0]],
+    ];
+    for (let i = 0; i < sides.length; i += 1) {
+      const hit = edgeHit(point, sides[i][0], sides[i][1]);
+      if (hit && hit.dist <= margin) return true;
+    }
+    return false;
+  }
+
+  function isOnHudCard(clientX, clientY, target) {
+    if (target && target.closest && target.closest(".board-hud .card")) return true;
+    const point = { x: clientX, y: clientY };
+    const cards = hudCardRects();
+    for (let i = 0; i < cards.length; i += 1) {
+      if (pointInRect(point, cards[i])) return true;
+    }
+    return false;
+  }
+
+  function clampMenuPosition(left, top, width, height) {
+    const margin = 8;
+    return {
+      left: Math.max(margin, Math.min(left, window.innerWidth - width - margin)),
+      top: Math.max(margin, Math.min(top, window.innerHeight - height - margin)),
+    };
+  }
+
+  function boardMenuFits(left, top, width, height) {
+    const margin = 8;
+    if (left < margin || top < margin) return false;
+    if (left + width > window.innerWidth - margin) return false;
+    if (top + height > window.innerHeight - margin) return false;
+    const rect = {
+      left: left,
+      top: top,
+      right: left + width,
+      bottom: top + height,
+    };
+    const triangle = triangleCorners();
+    const fieldPad = playingFieldMarginPx();
+    if (
+      triangle &&
+      rectHitsTriangle(
+        {
+          left: rect.left - fieldPad,
+          top: rect.top - fieldPad,
+          right: rect.right + fieldPad,
+          bottom: rect.bottom + fieldPad,
+        },
+        triangle
+      )
+    ) {
+      return false;
+    }
+    const cards = hudCardRects();
+    const cardGap = 8;
+    for (let i = 0; i < cards.length; i += 1) {
+      if (
+        rectsOverlap(rect, {
+          left: cards[i].left - cardGap,
+          top: cards[i].top - cardGap,
+          right: cards[i].right + cardGap,
+          bottom: cards[i].bottom + cardGap,
+        })
+      ) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function setBoardMenuPosition(left, top) {
+    boardMenu.style.left = left + "px";
+    boardMenu.style.top = top + "px";
+  }
+
+  function placeBoardMenu(clientX, clientY) {
+    const box = boardMenu.getBoundingClientRect();
+    const width = box.width;
+    const height = box.height;
+    const candidates = [
+      { left: clientX, top: clientY },
+      { left: clientX - width, top: clientY },
+      { left: clientX, top: clientY - height },
+      { left: clientX - width, top: clientY - height },
+    ];
+    for (let i = 0; i < candidates.length; i += 1) {
+      const clamped = clampMenuPosition(candidates[i].left, candidates[i].top, width, height);
+      if (boardMenuFits(clamped.left, clamped.top, width, height)) {
+        setBoardMenuPosition(clamped.left, clamped.top);
+        return;
+      }
+    }
+    let best = null;
+    let bestDist = Infinity;
+    const step = 12;
+    const maxTop = window.innerHeight - height - 8;
+    const maxLeft = window.innerWidth - width - 8;
+    for (let top = 8; top <= maxTop; top += step) {
+      for (let left = 8; left <= maxLeft; left += step) {
+        if (!boardMenuFits(left, top, width, height)) continue;
+        const dist = (left - clientX) * (left - clientX) + (top - clientY) * (top - clientY);
+        if (dist < bestDist) {
+          bestDist = dist;
+          best = { left: left, top: top };
+        }
+      }
+    }
+    if (best) {
+      setBoardMenuPosition(best.left, best.top);
       return;
     }
-    const edge = nearestInnerEdge(
-      clientToSvg(event.clientX, event.clientY),
-      RIGHT_CLICK_RADIUS
-    );
-    if (!edge) return;
-    tryPlaceEdge(edge.key);
+    const fallback = clampMenuPosition(clientX, clientY, width, height);
+    setBoardMenuPosition(fallback.left, fallback.top);
+  }
+
+  function showBoardMenu(clientX, clientY) {
+    btnUndo.disabled = !canUndoLastZug();
+    show(boardMenu);
+    placeBoardMenu(clientX, clientY);
+    if (!btnUndo.disabled) btnUndo.focus();
+  }
+
+  function undoLastZug() {
+    if (!canUndoLastZug()) return false;
+    cancelDrag();
+    selectedBarricade = false;
+    const next = cloneRecord(record);
+    next.actions.pop();
+    const nextGame = TridorGame.gameAt(next, next.actions.length);
+    if (!nextGame) return false;
+    record = next;
+    ply = record.actions.length;
+    game = nextGame;
+    undoFloor = record.actions.length;
+    endDismissed = false;
+    hide(endOverlay);
+    hideBoardMenu();
+    persistSession();
+    presentStand("");
+    return true;
+  }
+
+  function onBoardContextMenu(event) {
+    event.preventDefault();
+    if (drag) return;
+    if (isOnHudCard(event.clientX, event.clientY, event.target)) return;
+    if (isOnPlayingField(event.clientX, event.clientY)) {
+      if (!canPlayMove()) return;
+      if (!canUseBarricade() && game.barricadesLeft[currentPlayer()] <= 0) {
+        statusLine.textContent = "Du hast keine Barrikaden mehr.";
+        return;
+      }
+      const edge = nearestInnerEdge(
+        clientToSvg(event.clientX, event.clientY),
+        RIGHT_CLICK_RADIUS
+      );
+      if (!edge) return;
+      tryPlaceEdge(edge.key);
+      return;
+    }
+    showBoardMenu(event.clientX, event.clientY);
   }
 
   function tryMove(cellId) {
-    if (consumeIgnoredBoardClick() || drag || gameOver() || selectedBarricade) return;
-    if (game.moveTo(cellId)) {
-      afterAction();
-    }
+    if (consumeIgnoredBoardClick() || drag || !canPlayMove() || selectedBarricade) return;
+    applyDecision({ type: "move", cellId: cellId });
   }
 
   function svgEl(name) {
@@ -757,7 +1111,7 @@
     const defs = svgEl("defs");
     boardSvg.appendChild(defs);
 
-    const legalMoves = gameOver() || selectedBarricade ? [] : game.legalMoves(currentPlayer());
+    const legalMoves = !canPlayMove() || selectedBarricade ? [] : game.legalMoves(currentPlayer());
     const legalBarricades = aimingBarricade() && canUseBarricade()
       ? new Set(game.legalBarricades(currentPlayer()))
       : new Set();
@@ -841,10 +1195,10 @@
         boardSvg.appendChild(barricade);
       } else if (legalBarricades.has(edge.key)) {
         const mark = svgEl("line");
-        mark.setAttribute("x1", a.x);
-        mark.setAttribute("y1", a.y);
-        mark.setAttribute("x2", b.x);
-        mark.setAttribute("y2", b.y);
+        mark.setAttribute("x1", a.x + (b.x - a.x) * EDGE_END_GAP);
+        mark.setAttribute("y1", a.y + (b.y - a.y) * EDGE_END_GAP);
+        mark.setAttribute("x2", a.x + (b.x - a.x) * (1 - EDGE_END_GAP));
+        mark.setAttribute("y2", a.y + (b.y - a.y) * (1 - EDGE_END_GAP));
         mark.setAttribute("class", "edge-legal");
         boardSvg.appendChild(mark);
       }
@@ -866,38 +1220,38 @@
     });
   }
 
-  function showGameEnd() {
-    const view = endPresentation();
-    statusLine.textContent = view.status;
-    render();
-    showEnd();
+  function applyDecision(action) {
+    if (!canPlay()) return false;
+    const next = cloneRecord(record);
+    const cloned = TridorGame.cloneAction(action);
+    if (!cloned) return false;
+    next.actions.push(cloned);
+    const nextGame = TridorGame.gameAt(next, next.actions.length);
+    if (!nextGame) return false;
+    const previousContinue = game.canContinueForSecond();
+    record = next;
+    ply = record.actions.length;
+    game = nextGame;
+    selectedBarricade = false;
+    endDismissed = false;
+    persistSession();
+    if (!game.awaitingDecision()) endSession();
+    let notes = "";
+    if (previousContinue) {
+      notes = firstPlaceText();
+      if (game.lastSettle && game.lastSettle.passes.length) {
+        notes += " " + passNotes(game.lastSettle);
+      }
+    } else if (game.lastSettle && game.lastSettle.passes.length) {
+      notes = passNotes(game.lastSettle);
+    }
+    presentStand(notes);
+    return true;
   }
 
   function continueForSecond() {
-    if (!game || !game.continueForSecond()) return;
     hide(endOverlay);
-    maybePass();
-    if (game.isOver()) {
-      showGameEnd();
-      return;
-    }
-    if (game.lastAction && game.lastAction.type === "pass") {
-      statusLine.textContent = firstPlaceText() + " " + statusLine.textContent;
-    } else {
-      statusLine.textContent = firstPlaceText();
-    }
-    render();
-  }
-
-  function afterAction() {
-    selectedBarricade = false;
-    maybePass();
-    if (game.isOver()) {
-      showGameEnd();
-      return;
-    }
-    setTurnStatus();
-    render();
+    applyDecision({ type: "continue" });
   }
 
   function svgPointToClient(point) {
@@ -1027,13 +1381,142 @@
     boardSvg.style.transform = "scale(" + best + ")";
   }
 
+  function pad2(value) {
+    return String(value).padStart(2, "0");
+  }
+
+  function formatSavedAt(value) {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "";
+    return (
+      date.getFullYear() +
+      "-" +
+      pad2(date.getMonth() + 1) +
+      "-" +
+      pad2(date.getDate()) +
+      ", " +
+      pad2(date.getHours()) +
+      ":" +
+      pad2(date.getMinutes())
+    );
+  }
+
+  function zugCount(item) {
+    return item.actions.filter(isZug).length;
+  }
+
+  function recordStatus(item) {
+    const endGame = TridorGame.gameAt(item, item.actions.length);
+    if (!endGame) return "";
+    if (endGame.continuingForSecond && endGame.finishOrder.length >= 2) return "1.2.3.";
+    if (endGame.awaitingDecision() && !endGame.canContinueForSecond()) return "...";
+    if (endGame.firstFinisher() !== null) return "1.";
+    return "ohne Sieger";
+  }
+
+  function renderGames() {
+    const playable = archive.filter(function (item) {
+      return Boolean(TridorGame.gameAt(item, item.actions.length));
+    });
+    gamesEmpty.hidden = playable.length > 0;
+    gameList.hidden = playable.length === 0;
+    gameList.innerHTML = playable
+      .map(function (item) {
+        const current = record && record.id === item.id ? " is-current" : "";
+        const zuege = zugCount(item);
+        const status = recordStatus(item);
+        return (
+          "<li>" +
+          '<button type="button" class="game-load' +
+          current +
+          '" data-id="' +
+          item.id +
+          '"><strong>' +
+          formatSavedAt(item.savedAt) +
+          "</strong><small>N = " +
+          item.startSnapshot.n +
+          " · " +
+          zuege +
+          (zuege === 1 ? " Zug" : " Züge") +
+          (status ? " · " + status : "") +
+          "</small></button>" +
+          '<button type="button" class="game-delete" data-id="' +
+          item.id +
+          '" aria-label="Partie löschen" title="Partie löschen">' +
+          '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"></path></svg>' +
+          "</button>" +
+          "</li>"
+        );
+      })
+      .join("");
+  }
+
+  function renderAnalysis() {
+    const analyzing = canAnalyze();
+    analysisPanel.hidden = !analyzing;
+    if (!analyzing) return;
+    const total = record.actions.length;
+    analysisStep.textContent = "Stand " + ply + " von " + total;
+    analysisProgress.setAttribute("aria-valuemax", String(total));
+    analysisProgress.setAttribute("aria-valuenow", String(ply));
+    analysisProgressFill.style.width = (total === 0 ? 0 : (ply / total) * 100) + "%";
+    btnFirst.disabled = ply <= 0;
+    btnPrev.disabled = ply <= 0;
+    btnNext.disabled = ply >= total;
+    btnLast.disabled = ply >= total;
+  }
+
   function render() {
-    if (!game) return;
+    renderGames();
+    if (!game) {
+      analysisPanel.hidden = true;
+      continueChoice.hidden = true;
+      return;
+    }
     renderTurn();
     renderPlayers();
     renderTray();
+    renderAnalysis();
     updateHint();
     renderBoard();
+    requestAnimationFrame(fitBoardToHud);
+  }
+
+  function setPly(next) {
+    if (!canAnalyze()) return;
+    const target = Math.max(0, Math.min(record.actions.length, next));
+    if (target === ply) return;
+    ply = target;
+    endDismissed = false;
+    if (!syncView()) return;
+    persistSession();
+    presentStand("");
+  }
+
+  function loadSaved(id) {
+    const item = archive.find(function (entry) {
+      return entry.id === id;
+    });
+    if (!item || !TridorGame.gameAt(item, item.actions.length)) return;
+    leaveLive();
+    cancelDrag();
+    selectedBarricade = false;
+    endDismissed = false;
+    hideBoardMenu();
+    record = cloneRecord(item);
+    ply = record.actions.length;
+    live = false;
+    if (!syncView()) return;
+    hide(setupOverlay);
+    persistSession();
+    presentStand("");
+  }
+
+  function deleteSaved(id) {
+    if (!window.confirm("Diese gespeicherte Partie löschen?")) return;
+    archive = TridorStore.removeGame(archive, id);
+    persistArchive();
+    renderGames();
     requestAnimationFrame(fitBoardToHud);
   }
 
@@ -1042,14 +1525,13 @@
     hide(setupOverlay);
     setupError.hidden = true;
     setupError.textContent = "";
-    if (game.isOver()) {
-      showGameEnd();
-    }
+    presentStand("");
   }
 
   function openSetup() {
     cancelDrag();
     selectedBarricade = false;
+    hideBoardMenu();
     hide(endOverlay);
     setupCancel.hidden = !game;
     show(setupOverlay);
@@ -1063,6 +1545,10 @@
     }
     if (overlayOpen(setupOverlay)) {
       closeSetup();
+      return true;
+    }
+    if (!boardMenu.hidden) {
+      hideBoardMenu();
       return true;
     }
     return false;
@@ -1091,13 +1577,43 @@
   document.getElementById("btn-new").addEventListener("click", openSetup);
   endNew.addEventListener("click", openSetup);
   endContinue.addEventListener("click", continueForSecond);
+  continueChoice.addEventListener("click", continueForSecond);
   setupCancel.addEventListener("click", closeSetup);
   document.getElementById("end-board").addEventListener("click", function () {
     hide(endOverlay);
+    endDismissed = true;
+    renderTray();
+    updateHint();
+  });
+  btnFirst.addEventListener("click", function () {
+    setPly(0);
+  });
+  btnPrev.addEventListener("click", function () {
+    setPly(ply - 1);
+  });
+  btnNext.addEventListener("click", function () {
+    setPly(ply + 1);
+  });
+  btnLast.addEventListener("click", function () {
+    setPly(record ? record.actions.length : 0);
+  });
+  btnFork.addEventListener("click", startFromStand);
+  gameList.addEventListener("click", function (event) {
+    const load = event.target.closest(".game-load");
+    const remove = event.target.closest(".game-delete");
+    if (load) loadSaved(load.getAttribute("data-id"));
+    if (remove) deleteSaved(remove.getAttribute("data-id"));
   });
 
   boardSvg.addEventListener("click", onBoardClick);
   boardSvg.addEventListener("contextmenu", onBoardContextMenu);
+  btnUndo.addEventListener("click", function () {
+    undoLastZug();
+  });
+  document.addEventListener("pointerdown", function (event) {
+    if (boardMenu.hidden || boardMenu.contains(event.target)) return;
+    hideBoardMenu();
+  });
   window.addEventListener("resize", function () {
     requestAnimationFrame(fitBoardToHud);
   });
@@ -1176,13 +1692,7 @@
     }
     setupError.hidden = true;
     setupError.textContent = "";
-    startGame(
-      parsed.settings.n,
-      parsed.settings.b,
-      parsed.settings.first,
-      parsed.settings.firstColor,
-      parsed.settings.secondColor
-    );
+    startFromSettings(parsed.settings);
   });
 
   rulesOverlay.addEventListener("click", function (event) {
@@ -1195,6 +1705,28 @@
       cancelDrag();
       clearBarricadeSelection();
       return;
+    }
+    if (!topOverlay() && canAnalyze()) {
+      if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        setPly(ply - 1);
+        return;
+      }
+      if (event.key === "ArrowRight") {
+        event.preventDefault();
+        setPly(ply + 1);
+        return;
+      }
+      if (event.key === "Home") {
+        event.preventDefault();
+        setPly(0);
+        return;
+      }
+      if (event.key === "End") {
+        event.preventDefault();
+        setPly(record.actions.length);
+        return;
+      }
     }
     if (event.key !== "Tab") return;
     const overlay = topOverlay();
@@ -1212,6 +1744,45 @@
     }
   });
 
-  show(setupOverlay);
-  inputN.focus();
+  function restoreSession() {
+    const loaded = TridorStore.loadArchive();
+    archive = loaded.records.filter(function (item) {
+      return Boolean(TridorGame.gameAt(item, item.actions.length));
+    });
+    if (loaded.ok && archive.length !== loaded.storedCount) persistArchive();
+    const session = TridorStore.loadSession();
+    if (session && TridorGame.gameAt(session.record, session.record.actions.length)) {
+      record = cloneRecord(session.record);
+      ply = Math.max(0, Math.min(session.k, record.actions.length));
+      live = Boolean(session.live);
+      if (!syncView()) {
+        record = null;
+        game = null;
+        live = false;
+      } else if (live) {
+        if (!record.actions.length) {
+          record = null;
+          game = null;
+          live = false;
+          ply = 0;
+          TridorStore.saveSession(null);
+        } else {
+          ply = record.actions.length;
+          syncView();
+          endSession();
+        }
+      }
+    }
+    if (game) {
+      hide(setupOverlay);
+      persistSession();
+      presentStand("");
+      return;
+    }
+    renderGames();
+    show(setupOverlay);
+    inputN.focus();
+  }
+
+  restoreSession();
 })();

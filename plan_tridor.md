@@ -189,11 +189,15 @@ Das kann vorkommen, wenn alle offenen Nachbarfelder besetzt sind, kein Sprung m�
 ## 5. Spielende
 
 - Die Partie endet zunächst, sobald ein Spieler ein eigenes Zielfeld betritt oder darauf springt. Dieser Spieler gewinnt.
-- Im Siegfenster kann gewählt werden, **um den 2. Platz weiterzuspielen**. Dann belegt der Sieger den 1. Platz. Seine Figur bleibt auf dem Zielfeld stehen und ist nicht mehr am Zug.
+- Nach dem ersten Sieg kann gewählt werden, **um den 2. Platz weiterzuspielen**. Dann belegt der Sieger den 1. Platz. Seine Figur bleibt auf dem Zielfeld stehen und ist nicht mehr am Zug.
 - Die beiden anderen spielen danach weiter. Der nächste Spieler auf einem eigenen Zielfeld belegt den 2. Platz. Der übrige Spieler belegt den 3. Platz. Danach endet die Partie. Das Endfenster zeigt ein Siegerpodest mit den Farbkreisen der Spieler.
 - Ein Feld, das die Gegenseite nur mit der Spitze berührt, beendet die Partie nicht und vergibt keinen Platz.
 - Können nach dem 1. Platz die übrigen Spieler nicht mehr ziehen, endet die Partie. Der 2. Platz bleibt dann offen.
-- Nach dem Spielende bleibt das Brett stehen, bis eine neue Partie gestartet wird.
+- Nach dem Spielende bleibt der letzte Stand sichtbar und kann analysiert werden.
+- Eine Partie ist Startstand plus Verlauf der Entscheidungen. Eine gespeicherte Partie ist unveränderlich.
+- Endet die Spielsitzung, wird der Verlauf gespeichert, sofern mindestens eine Entscheidung gespielt wurde. Das gilt bei Spielende, beim Verlassen und beim erneuten Öffnen nach einer Unterbrechung.
+- Laden öffnet die gespeicherte Partie in der Analyse am letzten Stand. Vor und Zurück gibt es nur in der Analyse.
+- **Neue Partie mit diesem Stand** beginnt eine neue Partie mit dem sichtbaren Analysestand.
 
 ---
 
@@ -245,16 +249,20 @@ Die erste Version enthält:
 - Siegerkennung einschließlich Sprung auf ein Zielfeld
 - Neustart einer Partie
 - Abrufbare Spielanleitung über den Knopf **Anleitung**, auch vor der Partie, während des Spiels und nach dem Sieg
+- Speichern, Laden und Analyse von Partien sowie **Neue Partie mit diesem Stand**
 
 ### 7.4 Bedienung
 
 - Ist ein Spieler am Zug, sind alle legalen **Zugfelder** mit einem kleinen Punkt markiert, also freie Nachbarfelder und erlaubte Sprunglandungen. Klick auf ein solches Feld zieht oder springt.
-- Alternativ nimmt der Spieler eine seiner Barrikaden und legt sie per Drag-and-drop auf eine innere Kante. Eine Barrikade lässt sich auch antippen und danach auf eine innere Kante setzen. Ein Rechtsklick auf eine innere Kante setzt ebenfalls eine Barrikade.
+- Alternativ setzt der Spieler eine Barrikade per Rechtsklick auf eine innere Kante, oder er nimmt eine seiner Barrikaden und legt sie per Drag-and-drop auf eine innere Kante. Eine Barrikade lässt sich auch antippen und danach auf eine innere Kante setzen. Am Treffpunkt der Kanten bleibt ein Abstand, dort lässt sich keine Barrikade setzen.
+- Rechtsklick auf die freie Fläche um das Spielfeld öffnet **Letzten Zug rückgängig machen**. Nur der letzte Zug lässt sich zurücknehmen. Der Verlauf der laufenden Partie wird dabei um diesen Zug gekürzt.
 - Ungültige Barrikaden, die einem Spieler den Weg zu allen eigenen Zielfeldern nehmen, werden abgelehnt.
 - Die eigenen Zielfelder jedes Spielers sind an der jeweiligen Außenseite erkennbar, getrennt von den markierten Zugfeldern.
 - Hat der aktive Spieler keine legale Aktion, erscheint ein Hinweis und der Zug geht weiter.
 - Die Spielanleitung beginnt mit einem Glossar und erklärt danach Ziel, Ziehen, Springen, Barrikaden, Wegregel, Aussetzen und Bedienung.
-- Neue Partie öffnet den Einstellungsdialog erneut. Ist bereits eine Partie geladen, kann der Dialog mit Abbrechen oder Escape geschlossen werden, ohne die laufende Partie zu verwerfen. Leere oder ungültige Werte für N und B werden abgelehnt.
+- Neue Partie öffnet den Einstellungsdialog erneut. Ist bereits eine Ansicht vorhanden, kann der Dialog mit Abbrechen oder Escape geschlossen werden, ohne die aktuelle Ansicht zu verwerfen. Leere oder ungültige Werte für N und B werden abgelehnt.
+- Unter **Spieler** stehen die gespeicherten Partien. Ein Klick lädt die Partie in die Analyse. In der Analyse wechseln Anfang, Zurück, Vor und Ende den Stand.
+- Aus jedem Analysestand beginnt **Neue Partie mit diesem Stand** eine neue laufende Partie.
 
 ### 7.5 Darstellung
 
@@ -306,6 +314,7 @@ Ohne Barrikaden braucht jeder Spieler bei N = 9 mindestens **16** eigene Züge b
 16. HTML, CSS und JavaScript ohne Framework
 17. Erste Version: Kernspiel plus Einstellung von N, B, Farbe und Position
 18. Abrufbare Spielanleitung im Spiel
+19. Partien speichern, laden, analysieren und von einem Stand neu beginnen
 
 ---
 
@@ -321,5 +330,6 @@ Die erste Browser-Version ist umgesetzt:
 6. Barrikaden mit Wegprüfung zu den Zielfeldern
 7. Zielerreichung und Sieganzeige
 8. Abrufbare Spielanleitung mit Glossar
+9. Partien speichern, laden, analysieren und von einem Stand neu beginnen
 
 Zum Start `index.html` im Browser öffnen.

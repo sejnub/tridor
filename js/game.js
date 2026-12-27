@@ -106,6 +106,7 @@
     this.continuingForSecond = false;
     this.stalemate = false;
     this.lastAction = null;
+    this.lastSettle = { passes: [], stalemate: false };
   }
 
   Game.prototype.firstFinisher = function () {
@@ -126,8 +127,13 @@
   Game.prototype.continueForSecond = function () {
     if (!this.canContinueForSecond()) return false;
     this.continuingForSecond = true;
+    this.lastAction = { type: "continue", player: this.current };
     this.advance();
     return true;
+  };
+
+  Game.prototype.awaitingDecision = function () {
+    return !this.isOver() || this.canContinueForSecond();
   };
 
   Game.prototype.isFinished = function (player) {
@@ -346,6 +352,189 @@
     return true;
   };
 
+  Game.prototype.settle = function () {
+    const passes = [];
+    let guard = 0;
+    while (guard < PLAYERS.length && this.passIfStuck()) {
+      passes.push(this.lastAction.player);
+      guard += 1;
+    }
+    this.lastSettle = {
+      passes: passes,
+      stalemate: this.stalemate,
+    };
+    return this.lastSettle;
+  };
+
+  Game.prototype.applyDecision = function (action) {
+    if (!action || !this.awaitingDecision()) return null;
+    if (action.type === "continue") {
+      if (!this.continueForSecond()) return null;
+    } else if (action.type === "move") {
+      if (!this.moveTo(action.cellId)) return null;
+    } else if (action.type === "barricade") {
+      if (!this.placeBarricade(action.edgeKey)) return null;
+    } else {
+      return null;
+    }
+    return this.settle();
+  };
+
+  Game.prototype.snapshot = function () {
+    return {
+      n: this.n,
+      b: this.b,
+      colors: this.colors.slice(),
+      order: this.order.slice(),
+      positions: this.positions.slice(),
+      blocked: Array.from(this.blocked),
+      barricadeOwner: Array.from(this.barricadeOwner.entries()),
+      barricadesLeft: this.barricadesLeft.slice(),
+      current: this.current,
+      finishOrder: this.finishOrder.slice(),
+      places: this.places.slice(),
+      continuingForSecond: this.continuingForSecond,
+      stalemate: this.stalemate,
+      lastAction: this.lastAction
+        ? {
+            type: this.lastAction.type,
+            player: this.lastAction.player,
+            cellId: this.lastAction.cellId,
+            edgeKey: this.lastAction.edgeKey,
+          }
+        : null,
+    };
+  };
+
+  function isPlayerIndex(value) {
+    return isIndex(value, PLAYERS);
+  }
+
+  function snapshotError(snapshot) {
+    if (!snapshot || typeof snapshot !== "object") return "Startstand fehlt.";
+    if (!Number.isInteger(snapshot.n) || snapshot.n < LIMITS.nMin || snapshot.n > LIMITS.nMax) {
+      return "Startstand hat ein ungültiges N.";
+    }
+    if (!Number.isInteger(snapshot.b) || snapshot.b < LIMITS.bMin || snapshot.b > LIMITS.bMax) {
+      return "Startstand hat ein ungültiges B.";
+    }
+    if (!Array.isArray(snapshot.colors) || snapshot.colors.length !== PLAYERS.length) {
+      return "Startstand hat ungültige Farben.";
+    }
+    if (!Array.isArray(snapshot.order) || snapshot.order.length !== PLAYERS.length) {
+      return "Startstand hat eine ungültige Reihenfolge.";
+    }
+    if (!Array.isArray(snapshot.positions) || snapshot.positions.length !== PLAYERS.length) {
+      return "Startstand hat ungültige Figuren.";
+    }
+    if (!Array.isArray(snapshot.blocked) || !Array.isArray(snapshot.barricadeOwner)) {
+      return "Startstand hat ungültige Barrikaden.";
+    }
+    if (!Array.isArray(snapshot.barricadesLeft) || snapshot.barricadesLeft.length !== PLAYERS.length) {
+      return "Startstand hat ungültige Restbarrikaden.";
+    }
+    if (!Array.isArray(snapshot.finishOrder) || !Array.isArray(snapshot.places) || snapshot.places.length !== PLAYERS.length) {
+      return "Startstand hat ungültige Plätze.";
+    }
+    if (!isPlayerIndex(snapshot.current)) return "Startstand hat keinen gültigen Spieler am Zug.";
+    const seenColors = {};
+    const seenOrder = {};
+    const cellCount = snapshot.n * snapshot.n;
+    for (let i = 0; i < PLAYERS.length; i += 1) {
+      if (!isIndex(snapshot.colors[i], COLORS) || seenColors[snapshot.colors[i]]) {
+        return "Startstand hat ungültige Farben.";
+      }
+      seenColors[snapshot.colors[i]] = true;
+      if (!isPlayerIndex(snapshot.order[i]) || seenOrder[snapshot.order[i]]) {
+        return "Startstand hat eine ungültige Reihenfolge.";
+      }
+      seenOrder[snapshot.order[i]] = true;
+      if (!Number.isInteger(snapshot.positions[i]) || snapshot.positions[i] < 0 || snapshot.positions[i] >= cellCount) {
+        return "Startstand hat ungültige Figuren.";
+      }
+      if (!Number.isInteger(snapshot.barricadesLeft[i]) || snapshot.barricadesLeft[i] < 0 || snapshot.barricadesLeft[i] > snapshot.b) {
+        return "Startstand hat ungültige Restbarrikaden.";
+      }
+      if (snapshot.places[i] !== null && (!Number.isInteger(snapshot.places[i]) || snapshot.places[i] < 1 || snapshot.places[i] > 3)) {
+        return "Startstand hat ungültige Plätze.";
+      }
+    }
+    return null;
+  }
+
+  function cloneAction(action) {
+    if (!action || typeof action !== "object") return null;
+    if (action.type === "move" && Number.isInteger(action.cellId)) {
+      return { type: "move", cellId: action.cellId };
+    }
+    if (action.type === "barricade" && typeof action.edgeKey === "string") {
+      return { type: "barricade", edgeKey: action.edgeKey };
+    }
+    if (action.type === "continue") return { type: "continue" };
+    return null;
+  }
+
+  Game.create = function (settings) {
+    const game = new Game(settings);
+    game.settle();
+    return game;
+  };
+
+  Game.fromSnapshot = function (snapshot) {
+    if (snapshotError(snapshot)) return null;
+    const game = Object.create(Game.prototype);
+    game.n = snapshot.n;
+    game.b = snapshot.b;
+    game.board = global.TridorBoard.generateBoard(game.n);
+    game.colors = snapshot.colors.slice();
+    game.order = snapshot.order.slice();
+    game.positions = snapshot.positions.slice();
+    game.blocked = new Set(snapshot.blocked);
+    game.barricadeOwner = new Map(snapshot.barricadeOwner);
+    game.barricadesLeft = snapshot.barricadesLeft.slice();
+    game.current = snapshot.current;
+    game.finishOrder = snapshot.finishOrder.slice();
+    game.places = snapshot.places.slice();
+    game.continuingForSecond = Boolean(snapshot.continuingForSecond);
+    game.stalemate = Boolean(snapshot.stalemate);
+    game.lastSettle = { passes: [], stalemate: game.stalemate };
+    game.lastAction = snapshot.lastAction
+      ? {
+          type: snapshot.lastAction.type,
+          player: snapshot.lastAction.player,
+          cellId: snapshot.lastAction.cellId,
+          edgeKey: snapshot.lastAction.edgeKey,
+        }
+      : null;
+    if (game.blocked.size !== snapshot.blocked.length) return null;
+    if (game.barricadeOwner.size !== snapshot.barricadeOwner.length) return null;
+    const ownersValid = snapshot.barricadeOwner.every(function (entry) {
+      return Array.isArray(entry) && game.blocked.has(entry[0]) && isPlayerIndex(entry[1]);
+    });
+    if (!ownersValid) return null;
+    if (!snapshot.blocked.every(function (key) {
+      return game.isInnerEdge(key);
+    })) {
+      return null;
+    }
+    return game;
+  };
+
+  Game.gameAt = function (record, k) {
+    if (!record || !record.startSnapshot || !Array.isArray(record.actions)) return null;
+    const game = Game.fromSnapshot(record.startSnapshot);
+    if (!game) return null;
+    game.settle();
+    const limit = Math.max(0, Math.min(Number(k) || 0, record.actions.length));
+    for (let i = 0; i < limit; i += 1) {
+      const action = cloneAction(record.actions[i]);
+      if (!action || !game.applyDecision(action)) return null;
+    }
+    return game;
+  };
+
+  Game.cloneAction = cloneAction;
+  Game.snapshotError = snapshotError;
   Game.PLAYERS = PLAYERS;
   Game.COLORS = COLORS;
   Game.NEXT = NEXT;

@@ -4,6 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Tridor</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="favicon.png" type="image/png" sizes="32x32" />
+    <link rel="shortcut icon" href="favicon.ico" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
@@ -37,6 +41,7 @@
               <p class="hint" id="mode-hint">Klicke ein Feld mit Punkt oder setze eine Barrikade per Rechtsklick auf eine innere Kante.</p>
 
               <div id="barricade-tray" class="barricade-tray" aria-label="Eigene Barrikaden"></div>
+              <button type="button" id="btn-continue" class="btn btn-primary continue-choice" hidden>Um den 2. Platz weiterspielen</button>
             </section>
           </div>
 
@@ -44,6 +49,32 @@
             <section class="card">
               <h2>Spieler</h2>
               <ul id="player-list" class="player-list"></ul>
+            </section>
+            <section class="card card-games">
+              <h2>Partien</h2>
+              <p id="games-empty" class="games-empty">Noch keine gespeicherten Partien.</p>
+              <ul id="game-list" class="game-list" hidden></ul>
+              <div id="analysis-panel" class="analysis-panel" hidden>
+                <p id="analysis-step" class="analysis-step"></p>
+                <div id="analysis-progress" class="analysis-progress" role="progressbar" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-label="Fortschritt der Analyse">
+                  <span id="analysis-progress-fill" class="analysis-progress-fill"></span>
+                </div>
+                <div class="analysis-nav">
+                  <button type="button" id="btn-first" class="btn btn-ghost analysis-btn" aria-label="Anfang" title="Anfang">
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="2" height="10"></rect><polygon points="13,3 6,8 13,13"></polygon></svg>
+                  </button>
+                  <button type="button" id="btn-prev" class="btn btn-ghost analysis-btn" aria-label="Zurück" title="Zurück">
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><polygon points="12,3 4,8 12,13"></polygon></svg>
+                  </button>
+                  <button type="button" id="btn-next" class="btn btn-ghost analysis-btn" aria-label="Vor" title="Vor">
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><polygon points="4,3 12,8 4,13"></polygon></svg>
+                  </button>
+                  <button type="button" id="btn-last" class="btn btn-ghost analysis-btn" aria-label="Ende" title="Ende">
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><polygon points="3,3 10,8 3,13"></polygon><rect x="12" y="3" width="2" height="10"></rect></svg>
+                  </button>
+                </div>
+                <button type="button" id="btn-fork" class="btn btn-primary">Neue Partie mit diesem Stand</button>
+              </div>
             </section>
           </aside>
         </div>
@@ -199,7 +230,27 @@
             </div>
             <div>
               <dt>2. Platz</dt>
-              <dd>Nach dem ersten Sieg kann im Siegfenster gewählt werden, dass die beiden anderen um den 2. Platz weiterspielen.</dd>
+              <dd>Nach dem ersten Sieg kann gewählt werden, dass die beiden anderen um den 2. Platz weiterspielen.</dd>
+            </div>
+            <div>
+              <dt>Partie</dt>
+              <dd>Startstand und Verlauf der Entscheidungen.</dd>
+            </div>
+            <div>
+              <dt>Verlauf</dt>
+              <dd>Die Folge der Entscheidungen einer Partie.</dd>
+            </div>
+            <div>
+              <dt>Entscheidung</dt>
+              <dd>Ein Zug oder die Wahl, um den 2. Platz weiterzuspielen.</dd>
+            </div>
+            <div>
+              <dt>Analyse</dt>
+              <dd>Betrachten einer gespeicherten Partie, Entscheidung um Entscheidung vor und zurück.</dd>
+            </div>
+            <div>
+              <dt>Stand</dt>
+              <dd>Stellung nach einer bestimmten Zahl von Entscheidungen.</dd>
             </div>
             <div>
               <dt>Am selben Gerät</dt>
@@ -304,9 +355,13 @@
           <h3>Bedienung</h3>
           <ul>
             <li>Ziehen: Feld mit Punkt anklicken oder mit Tab wählen und Enter drücken.</li>
-            <li>Barrikade: Rechtsklick auf eine innere Kante, eine eigene Barrikade dorthin ziehen oder antippen und dann die Kante anklicken.</li>
+            <li>Barrikade: Rechtsklick auf eine innere Kante, eine eigene Barrikade dorthin ziehen oder antippen und dann die Kante anklicken. Am Treffpunkt der Kanten bleibt ein Abstand, dort lässt sich keine Barrikade setzen.</li>
+            <li>Rückgängig: Rechtsklick auf die freie Fläche um das Spielfeld öffnet „Letzten Zug rückgängig machen“. Nur der letzte Zug lässt sich zurücknehmen.</li>
             <li>Anleitung: jederzeit über den Knopf Anleitung öffnen.</li>
-            <li>Neue Partie: Einstellungen für N, B, Farbe und Position erneut wählen. Abbrechen kehrt zur laufenden Partie zurück.</li>
+            <li>Neue Partie: Einstellungen für N, B, Farbe und Position erneut wählen. Abbrechen kehrt zur aktuellen Ansicht zurück.</li>
+            <li>Partien: gespeicherte Partien stehen unter Spieler. Ein Klick lädt die Partie in die Analyse.</li>
+            <li>Analyse: Anfang, Zurück, Vor und Ende wechseln den Stand. Vor und Zurück gibt es nur in der Analyse.</li>
+            <li>Neue Partie mit diesem Stand: beginnt eine neue Partie mit dem sichtbaren Stand der Analyse.</li>
           </ul>
         </div>
       </article>
@@ -340,9 +395,13 @@
     </div>
 
     <div id="drag-ghost" class="barricade-ghost" hidden aria-hidden="true"></div>
+    <div id="board-menu" class="board-menu" hidden>
+      <button type="button" id="btn-undo" class="btn btn-ghost">Letzten Zug rückgängig machen</button>
+    </div>
 
     <script src="js/board.js"></script>
     <script src="js/game.js"></script>
+    <script src="js/store.js"></script>
     <script src="js/app.js"></script>
   </body>
 </html>
