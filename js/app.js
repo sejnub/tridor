@@ -401,7 +401,10 @@
       return;
     }
     if (!game.awaitingDecision()) return;
-    if (game.lastAction && game.lastAction.type === "pass") return;
+    if (game.lastSettle && game.lastSettle.passes.length) {
+      statusLine.textContent = passNotes(game.lastSettle);
+      return;
+    }
     statusLine.textContent =
       "N = " +
       game.n +
