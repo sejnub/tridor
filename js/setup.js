@@ -1,11 +1,12 @@
 (function () {
-  const { counts, colors, seatNames, config, playersFor } = window.TridorVariants;
+  const { counts, colors, seatNames, config, playersFor, supportsChainJumps } = window.TridorVariants;
   const overlay = document.getElementById("setup-overlay");
   const fields = overlay.querySelector(".setup-fields");
   const countGroup = document.getElementById("player-count");
   const sizeHint = document.getElementById("board-size-hint");
   const inputN = document.getElementById("input-n");
   const inputB = document.getElementById("input-b");
+  const chainJumps = document.getElementById("input-chain-jumps");
   const rows = document.getElementById("setup-players");
   const rules = document.querySelector("#rules-overlay .rules-body");
   const edited = new Set();
@@ -97,10 +98,19 @@
     }
   }
 
+  function showForCount(root, count) {
+    for (const item of root.querySelectorAll("[data-count]")) {
+      item.hidden = !item.dataset.count.split(" ").includes(String(count));
+    }
+  }
+
   function setCount(count) {
     const options = config(count);
     configureN(options.nMin, options.nMax, options.nStep, options.n);
     configureB(options.bMin, options.bMax, 1, options.b);
+    chainJumps.disabled = !supportsChainJumps(count);
+    if (chainJumps.disabled) chainJumps.checked = false;
+    showForCount(fields, count);
     const shape = options.variant === "square" ? "Quadrat, ungerade" : "Dreieck";
     sizeHint.textContent = `(${shape}, ${options.nMin}–${options.nMax})`;
     renderPlayers(count, players[0]?.seat, players.map(p => p.color));
@@ -122,6 +132,7 @@
   function open() {
     edited.clear();
     players = [];
+    chainJumps.checked = false;
     const active = countGroup.querySelector('input[value="3"]');
     active.checked = true;
     setCount(Number(active.value));
@@ -130,27 +141,26 @@
   }
 
   function read() {
-    const settings = {
+    return {
       variant: config(players.length).variant,
       n: inputN.valueAsNumber,
       b: inputB.valueAsNumber,
+      chainJumps: chainJumps.checked,
       players,
     };
-    return { settings, error: window.TridorGame.settingsError(settings) };
   }
 
   function showRules(game) {
-    const count = overlay.hidden ? game.players.length : players.length;
-    const options = config(count);
-    const variant = overlay.hidden ? game.variant : options.variant;
+    const settings = overlay.hidden ? game : read();
+    const count = settings.players.length;
     rules.querySelector("#rules-count").textContent = count;
-    rules.querySelector("#rules-b").textContent = options.b;
+    rules.querySelector("#rules-b").textContent = config(count).b;
+    rules.querySelector("#rules-chain-status").textContent = settings.chainJumps ? "erlaubt" : "nicht erlaubt";
+    rules.querySelector("#rules-chain-jumps").hidden = !settings.chainJumps;
     for (const item of rules.querySelectorAll("[data-variant]")) {
-      item.hidden = item.dataset.variant !== variant;
+      item.hidden = item.dataset.variant !== settings.variant;
     }
-    for (const item of rules.querySelectorAll("[data-count]")) {
-      item.hidden = !item.dataset.count.split(" ").includes(String(count));
-    }
+    showForCount(rules, count);
     rules.scrollTop = 0;
   }
 

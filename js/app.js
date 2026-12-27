@@ -183,15 +183,6 @@
     return canPlayMove() && game.hasLegalBarricade(currentPlayer());
   }
 
-  function newId() {
-    return String(Date.now()) + "-" + Math.random().toString(16).slice(2);
-  }
-
-  function syncView() {
-    game = record ? TridorGame.gameAt(record, ply) : null;
-    return Boolean(game);
-  }
-
   function storageError(text) {
     if (overlayOpen(setupOverlay)) {
       setupError.textContent = text;
@@ -233,13 +224,21 @@
     return result;
   }
 
+  function recordedAction(action, playedAt) {
+    const type = action?.type;
+    if (type === "move") return { type, cellId: action.cellId, playedAt };
+    if (type === "barricade") return { type, placement: action.placement, playedAt };
+    if (type === "continue") return { type, playedAt };
+    return null;
+  }
+
   function importRecord(item) {
     if (!TridorStore.isRecordShape(item)) return null;
     const start = TridorGame.fromSnapshot(item.startSnapshot);
     if (!start) return null;
     const copy = {
       id: item.id, savedAt: item.savedAt, startSnapshot: start.snapshot(),
-      actions: item.actions.map(TridorGame.cloneAction),
+      actions: item.actions.map(action => recordedAction(action, action?.playedAt)),
     };
     return summary(copy) ? copy : null;
   }
@@ -276,21 +275,13 @@
   }
 
   function mergeImported(incoming) {
-    const usable = incoming.map(importRecord).filter(item => item && item.savedAt !== record?.savedAt);
-    const merged = TridorStore.mergeGames(archive, usable);
-    const added = merged.added;
-    const ids = new Set(archive.map(item => item.id));
-    if (record) ids.add(record.id);
-    for (const item of added) {
-      while (ids.has(item.id)) item.id = newId();
-      ids.add(item.id);
-    }
-    if (added.length && !saveArchive(merged.records)) return;
+    const usable = incoming.map(importRecord).filter(Boolean);
+    const { records, added } = TridorStore.mergeGames(archive, usable, record);
+    if (added.length && !saveArchive(records)) return;
 
     requestAnimationFrame(fitBoardToHud);
-    const unsupported = incoming.some(item => !["triangle", "square"].includes(item?.startSnapshot?.variant));
     setGamesNote(importMessage(added.length, incoming.length - added.length) +
-      (unsupported ? " Einträge ohne bekannte Spielvariante werden nicht unterstützt." : ""));
+      (usable.length < incoming.length ? " Beschädigte oder nicht unterstützte Partien wurden ausgelassen." : ""));
   }
 
   function importGames(file) {
@@ -460,7 +451,7 @@
   }
 
   function startRecord(startSnapshot) {
-    const next = { id: newId(), savedAt: Date.now(), startSnapshot, actions: [] };
+    const next = { id: TridorStore.newId(), savedAt: Date.now(), startSnapshot, actions: [] };
     switchRecord(next, 0, true);
   }
 
@@ -1195,9 +1186,9 @@
   function applyDecision(action) {
     if (!canPlay()) return;
     if (!game.applyDecision(action)) return;
-    const next = { ...record, actions: [...record.actions, { ...action, playedAt: Date.now() }] };
+    const next = { ...record, actions: [...record.actions, recordedAction(action, Date.now())] };
     if (!saveSession(next, next.actions.length, true)) {
-      syncView();
+      game = TridorGame.gameAt(record, ply);
       render();
       return;
     }
@@ -1439,14 +1430,11 @@
     if (!canAnalyze()) return;
     const target = Math.max(0, Math.min(record.actions.length, next));
     if (target === ply) return;
-    const previous = ply;
+    const state = TridorGame.gameAt(record, target);
+    if (!state) return;
+    game = state;
     ply = target;
     endDismissed = false;
-    if (!syncView()) {
-      ply = previous;
-      syncView();
-      return;
-    }
     if (!choosingStand()) saveSession(record, ply, live);
     presentStand();
   }
@@ -1639,15 +1627,17 @@
 
   setupForm.addEventListener("submit", function (event) {
     event.preventDefault();
-    const parsed = TridorSetup.read();
-    if (parsed.error) {
-      setupError.hidden = false;
-      setupError.textContent = parsed.error;
+    let start;
+    try {
+      start = TridorGame.create(TridorSetup.read());
+    } catch (error) {
+      if (!(error instanceof RangeError)) throw error;
+      setupError.textContent = error.message;
+      show(setupError);
       return;
     }
-    setupError.hidden = true;
-    setupError.textContent = "";
-    startRecord(TridorGame.create(parsed.settings).snapshot());
+    hide(setupError);
+    startRecord(start.snapshot());
   });
 
   rulesOverlay.addEventListener("click", function (event) {

@@ -20,7 +20,7 @@
             <p>Für 2, 3 oder 4 Spieler</p>
           </div>
         </div>
-        <time id="commit-stamp" class="commit-stamp" datetime="2026-12-27T18:06:02+01:00" title="Zuletzt geändert">2026-12-27, 18:06</time>
+        <time id="commit-stamp" class="commit-stamp" datetime="2026-12-27T18:26:02+01:00" title="Zuletzt geändert">2026-12-27, 18:26</time>
       </div>
       <div class="top-actions">
         <button type="button" id="btn-rules" class="btn btn-ghost">Anleitung</button>
@@ -126,6 +126,10 @@
               <button type="button" class="stepper-btn stepper-down" aria-label="B verringern"></button>
             </div>
           </div>
+          <label class="setup-check">
+            <input id="input-chain-jumps" type="checkbox" />
+            <span>Kettensprünge über 2<span data-count="4"> oder 3</span> Figuren erlauben</span>
+          </label>
           <div id="setup-players"></div>
         </div>
         <p id="setup-error" class="setup-error" role="alert" hidden></p>
@@ -227,7 +231,12 @@
             </div>
             <div>
               <dt>Springen</dt>
-              <dd>Zug über <span data-variant="triangle">eine oder zwei direkt benachbarte Figuren</span><span data-variant="square">genau eine benachbarte Figur</span> auf ein freies Landefeld.</dd>
+              <dd>Zug über eine benachbarte Figur auf ein freies Landefeld.</dd>
+            </div>
+            <div data-count="3 4">
+              <dt>Kettensprung</dt>
+              <dd>Ein Sprung über zwei<span data-count="4"> oder drei</span> direkt aufeinanderfolgende Figuren.
+                In dieser Partie <strong id="rules-chain-status"></strong>.</dd>
             </div>
             <div>
               <dt>Landefeld</dt>
@@ -323,18 +332,14 @@
             übersprungenen Figur und dem Landefeld darf ebenfalls keine Barrikade
             liegen.
           </p>
-          <p data-variant="triangle">
-            Berührt eine zweite Figur die zuerst erreichte Figur direkt und
-            liegt zwischen beiden keine Barrikade, erweitert auch diese Figur
-            den Zug. Die springende Figur darf dann zusätzlich auf einem freien
-            Nachbarfeld der zweiten Figur landen. Die zweite Figur muss die
-            ziehende Figur selbst nicht berühren.
+          <p id="rules-chain-jumps">
+            Bei einem Kettensprung darfst du über eine zweite<span data-count="4"> und auch eine dritte</span>
+            Figur weiterspringen. Jede muss direkt neben der vorigen stehen.
+            Du darfst nach jeder übersprungenen Figur auf einem freien Nachbarfeld
+            landen. Alle Übergänge müssen frei sein, auch zwischen den Figuren.
           </p>
           <p data-variant="square">
-            Du darfst über genau eine Figur springen. Jedes ihrer freien Nachbarfelder
-            mit freiem Übergang ist erlaubt, außer deinem Ausgangsfeld. Du darfst
-            also auch seitlich abbiegen, wenn geradeaus frei ist. Kettensprünge
-            sind nicht erlaubt.
+            Du darfst auch seitlich abbiegen, wenn geradeaus frei ist.
           </p>
           <p data-variant="square">
             Beispiel am Rand: Direkt über dir steht eine Figur in der obersten Reihe.
@@ -367,11 +372,6 @@
             oder eine Barrikade setzen. Kann niemand mehr spielen, endet die Partie.
             Noch umkämpfte Plätze bleiben offen.
           </p>
-          <p data-count="2">
-            Beispiel: Du hast keine Barrikaden mehr. Am einzigen offenen Übergang
-            steht die andere Figur und hinter ihr und neben ihr ist kein Übergang
-            frei. Dann ist die andere Person erneut am Zug, sofern sie spielen kann.
-          </p>
           <p data-count="3 4">
             Beispiel: Deine letzte Barrikade ist verbraucht, alle erreichbaren
             Nachbarfelder sind besetzt und kein Sprung ist möglich. Dann geht
@@ -401,7 +401,7 @@
             <li>Ziehen einer Barrikade: Ziehe sie aus „Aktion“ auf das Brett. Nur beim Ziehen mit Finger oder Stift liegt der Zielpunkt 180 Pixel weiter rechts. Loslassen setzt die durchgehend markierte Barrikade. Eine gestrichelte Vorschau bedeutet, dass diese Platzierung nicht erlaubt ist.</li>
             <li>Rückgängig: Die freie Fläche um das Spielfeld lange drücken oder mit der rechten Maustaste anklicken und „Letzten Zug rückgängig machen“ wählen. Bei Berührung gibt es den Knopf auch unter „Aktion“. Nur die letzte Entscheidung lässt sich zurücknehmen und nur, wenn sie ein Zug war. Danach ist das erst wieder nach einem neuen Zug möglich.</li>
             <li>Anleitung: jederzeit über den Knopf Anleitung öffnen.</li>
-            <li>Neue Partie: Die Spielerzahl bestimmt die Brettform. Wähle N, B, Farben und Startposition. Erst „Partie starten“ übernimmt die Auswahl. Abbrechen, Escape oder ein Klick außerhalb kehrt zur vorherigen Partie oder Analyse zurück.</li>
+            <li>Neue Partie: Die Spielerzahl bestimmt die Brettform. Wähle N, B, Farben und Startposition. <span data-count="3 4">Kettensprünge sind standardmäßig ausgeschaltet.</span> Erst „Partie starten“ übernimmt die Auswahl. Abbrechen, Escape oder ein Klick außerhalb kehrt zur vorherigen Partie oder Analyse zurück.</li>
             <li>Partien: Öffne eine gespeicherte Partie zur Analyse. Exportieren speichert die Liste als Datei. Beim Import werden unbekannte Formate und Partien mit bereits vorhandenem Startzeitstempel ausgelassen.</li>
             <li>Analyse: Anfang, Zurück, Vor und Ende wechseln den Stand. Ein Klick oder Ziehen auf dem Fortschrittsbalken wählt den Stand direkt. Die Analyse zählt Entscheidungen, die Partienliste nur Züge.</li>
             <li>Neue Partie mit diesem Stand: beginnt eine neue Partie mit dem sichtbaren Stand der Analyse.</li>

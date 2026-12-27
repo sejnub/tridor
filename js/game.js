@@ -1,30 +1,17 @@
 (function (global) {
-  const { config, settingsError } = global.TridorVariants;
+  const { settingsError } = global.TridorVariants;
 
   function isIndex(i, list) {
     return Number.isInteger(i) && i >= 0 && i < list.length;
   }
 
-  function cloneAction(action) {
-    if (!action || typeof action !== "object") return null;
-    let copy;
-    if (action.type === "move" && Number.isInteger(action.cellId)) {
-      copy = { type: "move", cellId: action.cellId };
-    } else if (action.type === "barricade" && typeof action.placement === "string") {
-      copy = { type: "barricade", placement: action.placement };
-    } else if (action.type === "continue") {
-      copy = { type: "continue" };
-    } else return null;
-    if (Number.isFinite(action.playedAt)) copy.playedAt = action.playedAt;
-    return copy;
-  }
-
   class Game {
-    constructor({ variant, players, n, b }) {
+    constructor({ variant, players, n, b, chainJumps }) {
       this.variant = variant;
       this.players = players.map(({ seat, color }) => ({ seat, color }));
       this.n = n;
       this.b = b;
+      this.chainJumps = chainJumps;
       this.board = global.TridorBoard.generateBoard(this);
       this.positions = this.board.starts.slice();
       this.current = 0;
@@ -36,9 +23,10 @@
     }
 
     static create(settings) {
-      const error = settingsError(settings);
-      if (error) throw new Error(error);
-      return new Game(settings);
+      const options = { chainJumps: false, ...settings };
+      const error = settingsError(options);
+      if (error) throw new RangeError(error);
+      return new Game(options);
     }
 
     get ranking() {
@@ -98,17 +86,16 @@
     legalMoves(player) {
       if (this.isFinished(player)) return [];
       const moves = new Set();
-      const visited = new Set();
-      const explore = (cell, remaining) => {
-        visited.add(cell);
+      const start = this.positions[player];
+      // Only occupied cells extend a jump. Each reachable figure is visited once.
+      const reachable = new Set([start]);
+      for (const cell of reachable) {
         for (const [next, key] of this.board.links[cell]) {
-          if (visited.has(next) || this.blocked.has(key)) continue;
+          if (this.blocked.has(key)) continue;
           if (!this.positions.includes(next)) moves.add(next);
-          else if (remaining) explore(next, remaining - 1);
+          else if (cell === start || this.chainJumps) reachable.add(next);
         }
-        visited.delete(cell);
-      };
-      explore(this.positions[player], config(this.players.length).jumpDepth);
+      }
       return [...moves];
     }
 
@@ -192,7 +179,8 @@
 
     snapshot() {
       return {
-        variant: this.variant, n: this.n, b: this.b, players: this.players.map(p => ({ ...p })),
+        variant: this.variant, n: this.n, b: this.b, chainJumps: this.chainJumps,
+        players: this.players.map(p => ({ ...p })),
         positions: this.positions.slice(), current: this.current, finishOrder: this.finishOrder.slice(),
         barricades: [...this.barricades],
       };
@@ -229,14 +217,12 @@
       const game = Game.fromSnapshot(record.startSnapshot);
       if (!game) return null;
       for (let i = 0; i < k; i++) {
-        const action = cloneAction(record.actions[i]);
-        if (!action || !Number.isFinite(action.playedAt) || !game.applyDecision(action)) return null;
+        const action = record.actions[i];
+        if (!Number.isFinite(action?.playedAt) || !game.applyDecision(action)) return null;
       }
       return game;
     }
   }
 
-  Game.cloneAction = cloneAction;
-  Game.settingsError = settingsError;
   global.TridorGame = Game;
 })(window);

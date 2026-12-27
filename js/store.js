@@ -1,23 +1,29 @@
 (function (global) {
-  const ARCHIVE_KEY = "tridor.games.v2";
-  const SESSION_KEY = "tridor.session.v2";
+  const VERSION = "v3";
+  const ARCHIVE_KEY = `tridor.games.${VERSION}`;
+  const SESSION_KEY = `tridor.session.${VERSION}`;
+
+  function newId() {
+    return Date.now() + "-" + Math.random().toString(16).slice(2);
+  }
 
   function readJson(key) {
     try {
       const raw = global.localStorage.getItem(key);
       if (raw === null || raw === "") return { ok: true, value: null };
       return { ok: true, value: JSON.parse(raw) };
-    } catch (error) {
-      return { ok: false, value: null, error: error };
+    } catch {
+      return { ok: false, value: null };
     }
   }
 
   function writeJson(key, value) {
     try {
-      global.localStorage.setItem(key, JSON.stringify(value));
+      if (value === null) global.localStorage.removeItem(key);
+      else global.localStorage.setItem(key, JSON.stringify(value));
       return { ok: true };
-    } catch (error) {
-      return { ok: false, error: error };
+    } catch {
+      return { ok: false };
     }
   }
 
@@ -41,14 +47,13 @@
         isRecordShape(session.record) &&
         Number.isInteger(session.k) &&
         session.k >= 0 && session.k <= session.record.actions.length &&
-        typeof session.live === "boolean"
+        typeof session.live === "boolean" &&
+        (!session.live || session.k === session.record.actions.length)
     );
   }
 
   function newestFirst(records) {
-    return records.slice().sort(function (a, b) {
-      return b.savedAt - a.savedAt;
-    });
+    return records.slice().sort((a, b) => b.savedAt - a.savedAt);
   }
 
   function loadArchive() {
@@ -68,64 +73,44 @@
   }
 
   function loadSession() {
-    const parsed = readJson(SESSION_KEY);
-    if (parsed.value === null && parsed.ok) return null;
-    if (!parsed.ok || !isSessionShape(parsed.value)) {
-      saveSession(null);
-      return null;
-    }
-    return parsed.value;
+    const { value } = readJson(SESSION_KEY);
+    return isSessionShape(value) ? value : null;
   }
 
   function saveSession(session) {
-    if (session === null) {
-      try {
-        global.localStorage.removeItem(SESSION_KEY);
-        return { ok: true };
-      } catch (error) {
-        return { ok: false, error: error };
-      }
-    }
-    if (!isSessionShape(session)) return { ok: false };
+    if (session !== null && !isSessionShape(session)) return { ok: false };
     return writeJson(SESSION_KEY, session);
   }
 
   function upsertGame(records, record) {
-    const next = records.filter(function (item) {
-      return item.id !== record.id;
-    });
-    next.push(record);
-    return newestFirst(next);
+    return newestFirst([...removeGame(records, record.id), record]);
   }
 
   function removeGame(records, id) {
-    return records.filter(function (item) {
-      return item.id !== id;
-    });
+    return records.filter(item => item.id !== id);
   }
 
-  function mergeGames(records, incoming) {
+  function mergeGames(records, incoming, current) {
     const seen = new Set(records.map(item => item.savedAt));
+    const ids = new Set(records.map(item => item.id));
+    if (current) {
+      seen.add(current.savedAt);
+      ids.add(current.id);
+    }
     const added = [];
-    incoming.forEach(function (item) {
-      if (!isRecordShape(item) || seen.has(item.savedAt)) return;
+    for (const item of incoming) {
+      if (!isRecordShape(item) || seen.has(item.savedAt)) continue;
+      let id = item.id;
+      while (ids.has(id)) id = newId();
+      ids.add(id);
       seen.add(item.savedAt);
-      added.push(item);
-    });
-    return {
-      records: newestFirst(added.concat(records)),
-      added: added,
-    };
+      added.push(id === item.id ? item : { ...item, id });
+    }
+    return { records: newestFirst(added.concat(records)), added };
   }
 
   global.TridorStore = {
-    isRecordShape: isRecordShape,
-    loadArchive: loadArchive,
-    saveArchive: saveArchive,
-    loadSession: loadSession,
-    saveSession: saveSession,
-    upsertGame: upsertGame,
-    removeGame: removeGame,
-    mergeGames: mergeGames,
+    newId, isRecordShape, loadArchive, saveArchive, loadSession, saveSession,
+    upsertGame, removeGame, mergeGames,
   };
 })(window);
