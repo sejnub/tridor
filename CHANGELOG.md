@@ -33,3 +33,4 @@
 - Im Einstellungsdialog hat jeder Spieler eine Zeile mit Farbe und Position. Wählbar sind Farbe und Position des 1. Spielers und die Farbe des 2. Spielers.
 - Das Spiel heißt Tridor.
 - Das Siegfenster nennt den Sieger mit seiner Farbe.
+- Eckfelder, die zwei Spielern als Zielfeld dienen, zeigen beide Zielfarben.
