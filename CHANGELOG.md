@@ -2,6 +2,18 @@
 
 ## 2026-12-27
 
+### Tridor für zwei, drei und vier Spieler
+
+- **Neue Partie** bietet 2, 3 oder 4 Spieler an. Vorausgewählt bleibt das Dreieck für drei Spieler mit seinen bisherigen Regeln. Zu zweit und zu viert wird auf dem Quadrat gespielt.
+- Auf dem Quadrat stehen Blau, Gelb, Rot und Grün zur Wahl. Die vierte Farbe ist Grün statt Violett, damit sie sich besser von Blau unterscheidet. Beim Wechsel der Spielerzahl bleiben gültige Farbzuordnungen erhalten.
+- Auf dem Quadrat starten die Figuren mittig und spielen zur Gegenseite. Erlaubt sind die ungeraden Kantenlängen 3 bis 11. Standard sind 9 × 9 Felder und 20 Barrikaden, also 10 pro Spieler zu zweit oder 5 zu viert.
+- Ein Tridor-Sprung auf dem Quadrat führt über genau eine Nachbarfigur auf ein beliebiges über eine freie Kante erreichbares freies Nachbarfeld dieser Figur. Seitliches Abbiegen ist auch bei freiem Weg geradeaus erlaubt, Kettensprünge nicht.
+- Eine Quadratbarrikade sperrt zwei aufeinanderfolgende innere Kanten in gerader Linie. Sie darf keine andere kreuzen oder überlappen. Die Wegprüfung berücksichtigt beide Sperren zusammen. Bei zwei möglichen Platzierungen entscheidet die Nähe zur Barrikadenmitte. Bei Gleichstand wird keine gesetzt.
+- Zu zweit steht nach dem Sieg die Rangliste fest. Zu dritt bleibt die Wahl um Platz 2. Zu viert kann nach Platz 1 um Platz 2 und danach getrennt um Platz 3 weitergespielt werden.
+- Die gemeinsame Partienliste zeigt die Spielerzahl. **Neue Partie mit diesem Stand** übernimmt aus der Analyse auch die Brettform, die Zugreihenfolge und die verbleibenden Barrikaden.
+- **Neues Speicherformat:** Frühere Partien und Sitzungen bleiben im Browser unverändert, erscheinen aber nicht mehr in der neuen Liste. Alte Exportdateien lassen sich nicht übernehmen. Die neuen Speicherschlüssel sind `tridor.games.v2` und `tridor.session.v2`.
+- Zehn automatisierte Tests prüfen unter anderem Farbwahl, Wegregel, Rangfolge, Wiedergabe und Speicherfehler.
+
 ### Hinzugefügt
 
 - Vor jedem Commit setzt ein Hook die Zeit neben der Marke auf die aktuelle lokale Zeit.

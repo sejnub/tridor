@@ -1,18 +1,14 @@
 # Plan: Tridor
 
-Browser-Spiel nach dem Vorbild von Quoridor, für **3 Personen**, auf einem **dreieckigen Spielfeld**.
-
-Dieses Dokument ist die verbindliche Regel- und Umsetzungsgrundlage für die erste Version.
+Dieses Dokument ist die verbindliche Regel- und Umsetzungsgrundlage für Tridor mit **zwei, drei oder vier Spielern**.
 
 ---
 
 ## 1. Ziel des Projekts
 
-Ein lokales Browserspiel, in dem drei Spieler auf einem gleichseitigen Dreieck gegeneinander antreten.
+Tridor ist ein lokales Browserspiel am selben Gerät. Zu dritt bleibt das Dreieck unverändert. Zu zweit und zu viert gilt dieselbe eigenständige Quadratvariante mit freien Tridor-Sprüngen. Die Spielerzahl bestimmt die Brettform.
 
-Jeder Spieler startet in einer Ecke und muss ein Zielfeld der gegenüberliegenden Seite erreichen. Unterwegs darf man ziehen oder Barrikaden setzen.
-
-Die erste Version ist ein Spiel am selben Gerät im Browser: drei Personen spielen nacheinander.
+Alle Varianten teilen einen Spielkern, eine Oberfläche und eine Partienliste. Wer zuerst ein Zielfeld der gegenüberliegenden Seite erreicht, gewinnt.
 
 ---
 
@@ -20,38 +16,26 @@ Die erste Version ist ein Spiel am selben Gerät im Browser: drei Personen spiel
 
 ### 2.1 Form und Größe
 
-- Das Spielfeld ist ein **gleichseitiges Dreieck** mit Spitze nach oben.
-- Die **Kantenlänge** des großen Dreiecks ist **N**.
-- Standardwert: **N = 9**.
-- Erlaubt ist **N von 3 bis 12**.
-- N ist vor dem Spiel einstellbar.
+- **N** ist die Zahl der Felder entlang einer Außenseite. Sie ist vor der Partie einstellbar, Standard **N = 9**.
+- **Dreieck:** gleichseitig mit Spitze nach oben, jedes ganzzahlige N von **3 bis 12**.
+- **Quadrat:** nur **3, 5, 7, 9 oder 11**. Jede Seite hat so ein eindeutiges mittleres Feld.
 
 ### 2.2 Unterteilung
 
-Das große Dreieck ist in **kleine gleichseitige Dreiecke** der Kantenlänge 1 unterteilt.
-
-Dabei entstehen **N² kleine Dreiecke**. Bei N = 9 sind das **81 Felder**.
-
-Die kleinen Dreiecke haben zwei Ausrichtungen:
-
-- Spitze nach oben
-- Spitze nach unten
-
-Ein kleines Dreieck ist ein **Feld**. Auf diesen Feldern stehen die Figuren.
+Beide Formen haben **N² Felder**, bei N = 9 also **81**. Auf dem Dreieck sind es kleine gleichseitige Dreiecke mit Spitze nach oben oder unten, auf dem Quadrat N Reihen mit jeweils N quadratischen Feldern.
 
 ### 2.3 Nachbarschaft
 
 Zwei Felder sind benachbart, wenn sie **eine gemeinsame Kante** haben.
 
-Von einem Feld aus gibt es höchstens **drei** Nachbarfelder. Am Rand sind es weniger, in einer Ecke genau **eins**.
+Punktkontakt reicht nicht. Auf dem Quadrat sind also nur Felder direkt oberhalb, unterhalb, links oder rechts benachbart.
 
-Die Bewegung erfolgt über Kanten. Zwei Dreiecke, die sich nur an einem Punkt berühren, sind keine Nachbarn.
-
-Innere Kanten: **3 N (N − 1) / 2**. Bei N = 9 sind das **108 innere Kanten**.
+- Dreieck: höchstens drei Nachbarn, in einer Ecke einer. **3 N (N − 1) / 2** innere Kanten, bei N = 9 sind es 108.
+- Quadrat: vier Nachbarn im Inneren, drei am Rand, zwei in einer Ecke. **2 N (N − 1)** innere Kanten, bei N = 9 sind es 144.
 
 ### 2.4 Rand
 
-Die äußeren Kanten des großen Dreiecks sind geschlossen. Figuren bleiben immer auf dem Spielfeld.
+Die äußeren Kanten sind geschlossen. Figuren bleiben immer auf dem Spielfeld.
 
 ---
 
@@ -59,13 +43,16 @@ Die äußeren Kanten des großen Dreiecks sind geschlossen. Figuren bleiben imme
 
 ### 3.1 Spieler
 
-- Es spielen **genau 3 Personen**.
 - Jeder Spieler hat **eine Figur** in einer eigenen Farbe.
 - Jeder Spieler hat **B Barrikaden**.
 - Jedes Feld fasst nur **eine Figur**.
-- **1. Spieler**, **2. Spieler** und **3. Spieler** bezeichnen nur die Zugfolge. Der 1. Spieler ist derjenige, der zuerst am Zug ist.
+- Die Spielernummer bezeichnet die **Zugfolge**. Die **Position** legt Start und Ziel fest. Die **Platzierung** ergibt sich erst im Spiel.
+- Der 1. Spieler wählt Farbe und Position. Die übrigen wählen in Zugfolge aus den noch freien Farben. Bleibt nur eine, steht sie fest. Es wird nicht gelost.
+- Auf dem Dreieck stehen Blau, Gelb und Rot zur Wahl. Auf dem Quadrat kommt Grün hinzu, auch zu zweit.
 
-Feste Zuordnung der Positionen, Blick auf das Dreieck mit Spitze nach oben:
+### 3.2 Start
+
+**Dreieck:** Jede Figur startet auf dem kleinen Eckdreieck ihrer Position mit genau einem Ausgang ins Innere.
 
 | Position | Startecke | Zielseite |
 |----------|-----------|-----------|
@@ -73,27 +60,25 @@ Feste Zuordnung der Positionen, Blick auf das Dreieck mit Spitze nach oben:
 | rechts | untere rechte Ecke | linke Seite |
 | oben | obere Ecke | untere Seite |
 
-Die drei Farben sind Rot, Gelb und Blau.
+**Quadrat:** Jede Figur startet auf dem mittleren Feld ihrer Seite. Zu zweit liegen die Startseiten einander gegenüber. Zu viert ist jede Seite einmal besetzt. Oben spielt nach unten, rechts nach links und jeweils umgekehrt.
 
-Vor der Partie werden Farbe und Position des 1. Spielers gewählt, außerdem die Farbe des 2. Spielers. Die Position des 2. Spielers ist die nächste Ecke im Uhrzeigersinn. Der 3. Spieler erhält die übrige Farbe und die übrige Position.
+Beispiele für die Standardbesetzung bei N = 9, mit Spalten A–I von links nach rechts und Reihen 1–9 von oben nach unten:
 
-Standard: 1. Spieler Blau und oben, 2. Spieler Gelb. Daraus folgt: 2. Spieler sitzt rechts, 3. Spieler ist Rot und sitzt links.
+- **Zu zweit:** Blau startet oben auf E1 und spielt auf die gesamte Reihe 9. Gelb startet unten auf E9 und spielt auf Reihe 1. Beginnt stattdessen der 1. Spieler rechts auf I5, startet der 2. Spieler links auf A5.
+- **Zu dritt:** Blau oben, Gelb rechts, Rot links auf den drei Eckdreiecken.
+- **Zu viert:** Blau startet auf E1 mit Ziel Reihe 9, Gelb auf I5 mit Ziel Spalte A, Rot auf E9 mit Ziel Reihe 1 und Grün auf A5 mit Ziel Spalte I.
 
-### 3.2 Start
-
-- Jeder Spieler startet auf dem **eindeutigen kleinen Eckdreieck** seiner Ecke.
-- Dieses Eckdreieck hat genau einen Ausgang ins Innere.
-- Kein Startfeld ist ein Zielfeld des eigenen Spielers.
+Kein Startfeld ist ein eigenes Zielfeld. Ein besetztes Startfeld ist wie jedes besetzte Feld kein Landefeld.
 
 ### 3.3 Zielfelder
 
-Ein **Zielfeld** ist ein kleines Dreieck, das mit der eigenen Gegenseite eine **ganze Kante** teilt. Hinter dieser Kante liegt die Ziellinie.
+Ein **Zielfeld** teilt mit der eigenen Gegenseite eine **ganze Kante**. Hinter dieser Kante liegt die Ziellinie.
 
-- An jeder Außenseite gibt es genau **N Zielfelder**.
-- Ein Feld, das die Gegenseite nur mit einer **Spitze** berührt, ist **kein** Zielfeld. Davon gibt es je Seite **N − 1**.
+- An jeder Zielseite gibt es genau **N Zielfelder**, einschließlich beider Ecken.
+- Auf dem Dreieck berühren weitere **N − 1** Felder die Gegenseite nur mit einer **Spitze**. Sie zählen nicht.
 - Ein Spieler hat das Ziel erreicht, sobald seine Figur ein eigenes Zielfeld betritt, auch durch einen Sprung. Der erste Spieler auf einem eigenen Zielfeld gewinnt.
 
-Jede Ecke teilt Kanten mit zwei Außenseiten. Deshalb gehören die beiden Ecken der Gegenseite zu den Zielfeldern:
+Auf dem Dreieck ergeben sich folgende Eckziele:
 
 - Wer links startet, gewinnt auf jedem Feld mit ganzer Kante zur rechten Seite, also auch auf der oberen Ecke und auf der unteren rechten Ecke.
 - Wer rechts startet, gewinnt auf jedem Feld mit ganzer Kante zur linken Seite, also auch auf der oberen Ecke und auf der unteren linken Ecke.
@@ -101,7 +86,7 @@ Jede Ecke teilt Kanten mit zwei Außenseiten. Deshalb gehören die beiden Ecken 
 
 Die obere Ecke ist damit Zielfeld für die Spieler links und rechts. Die untere linke Ecke ist Zielfeld für die Spieler rechts und oben. Die untere rechte Ecke ist Zielfeld für die Spieler links und oben.
 
-Steht eine Figur noch auf ihrem Start, ist dieses Eckfeld für die anderen besetzt und kann von ihnen nicht betreten werden.
+Auf dem Quadrat zu viert gehört beispielsweise A9 zu den Zielen von Blau und Gelb in der Standardbesetzung. Zu zweit gehört A9 dann nur zum Ziel von Blau. Die beiden Seiten ohne Ziel bleiben neutral.
 
 ---
 
@@ -111,11 +96,10 @@ Steht eine Figur noch auf ihrem Start, ist dieses Eckfeld für die anderen beset
 
 Die Partie beginnt mit dem **1. Spieler**. Gespielt wird immer **im Uhrzeigersinn**. Die Richtung ist nicht änderbar.
 
-Folge:
+Die Spielerzeilen geben die Reihenfolge vor. Nach der letzten Zeile folgt wieder die erste. Bereits platzierte Spieler werden übersprungen.
 
-**1. Spieler → 2. Spieler → 3. Spieler → 1. Spieler → …**
-
-Im Uhrzeigersinn folgen die Positionen so aufeinander: **links → oben → rechts → links**.
+- Dreieck: **links → oben → rechts → links**.
+- Quadrat: **oben → rechts → unten → links → oben**. Zu zweit entfallen die beiden unbesetzten Seiten.
 
 ### 4.2 Wahl der Aktion
 
@@ -124,7 +108,7 @@ In einem Zug führt der aktive Spieler **genau eine** Aktion aus:
 1. Figur bewegen, einschließlich Sprung, oder
 2. eine Barrikade setzen.
 
-Wer mindestens eine legale Aktion hat, muss eine davon ausführen. Aussetzen ist dann nicht erlaubt.
+Wer mindestens eine legale Aktion hat, muss eine davon ausführen. Aussetzen ist dann nicht erlaubt. Jeder Zug ist eine **Entscheidung**. Auch die angenommene Fortsetzung zählt als Entscheidung, aber nicht als Zug.
 
 ### 4.3 Bewegen
 
@@ -135,90 +119,61 @@ Wer mindestens eine legale Aktion hat, muss eine davon ausführen. Aussetzen ist
 
 ### 4.4 Springen
 
-Steht auf einem kantenbenachbarten Feld eine andere Figur, darf über sie gesprungen werden. Die fremde Figur erweitert den Zug: die springende Figur darf auf ein freies Nachbarfeld dieser Figur landen.
+Steht auf einem kantenbenachbarten Feld eine andere Figur, darf über sie gesprungen werden. Jede überquerte Kante muss frei sein, auch die zur Nachbarfigur. Das Landefeld muss frei sein, auf dem Brett liegen und darf nicht das Herkunftsfeld sein. Ohne gültige Landung gibt es keinen Sprung. Ein Sprung ist ein einziger Bewegungszug und kann das Ziel erreichen.
 
-Berührt eine weitere Figur die zuerst berührte Figur direkt, erweitert auch diese zweite Figur den Zug. Die springende Figur darf dann zusätzlich auf ein freies Nachbarfeld der zweiten Figur landen. Die zweite Figur muss die ziehende Figur selbst nicht berühren. Es reicht die Kette über gemeinsame Kanten.
+**Dreieck:** Zur Wahl stehen die freien Nachbarfelder der erreichten Figur. Eine zweite, direkt an die erste angrenzende Figur erweitert die Auswahl um ihre freien Nachbarfelder, wenn auch der Übergang zwischen den Figuren frei ist. Die zweite Figur muss das Herkunftsfeld nicht berühren. Eine Figur in einer Ecke bietet keinen weiteren Ausgang.
 
-Bedingungen:
+**Quadrat zu zweit und zu viert:** Der Sprung führt über **genau eine** Nachbarfigur. **Jedes** freie Nachbarfeld dieser Figur ist über eine freie Kante als Landefeld erlaubt. Man darf seitlich abbiegen, auch wenn geradeaus frei ist. Eine weitere Figur bietet keine zusätzlichen Landungen: **keine Kettensprünge**.
 
-- Zwischen eigener Figur und der ersten fremden Figur liegt **keine Barrikade**.
-- Zwischen der ersten und der zweiten fremden Figur liegt **keine Barrikade**, wenn der Sprung über die zweite Figur weitergeht.
-- Das Landefeld ist ein **freies Nachbarfeld** einer Figur, die auf diesem Weg erreicht wurde.
-- Das Landefeld ist nicht das Herkunftsfeld.
-- Zwischen der berührten Figur und dem Landefeld liegt **keine Barrikade**.
-- Das Landefeld liegt auf dem Spielfeld.
-- Besetzte Felder sind keine Landefelder.
+Beispiele bei freien Übergängen auf dem Quadrat:
 
-Eine Figur hat neben den besetzten Nachbarfeldern noch bis zu **zwei** weitere Nachbarfelder. Der Spieler wählt eines der erlaubten freien Landefelder.
-
-Ist kein solches Landefeld frei und unversperrt, ist der Sprung unmöglich. Steht die erreichte Figur in einer Ecke, gibt es kein Landefeld hinter ihr.
-
-Ein Sprung zählt als der eine Bewegungszug. Mehrere Sprünge in einem Zug sind nicht erlaubt.
-
-Ein Sprung auf ein eigenes Zielfeld erreicht das Ziel. Der erste solche Sprung gewinnt die Partie.
+- Von E5 über eine Figur auf E4 sind D4, E3 und F4 gleichberechtigt. Ist E3 besetzt, bleiben D4 und F4; E2 kommt nicht hinzu.
+- Am Rand kann Blau zu zweit von E8 über Gelb auf E9 nach D9 oder F9 springen und damit gewinnen. Zu viert gilt dasselbe über Rot auf E9: Ist D9 besetzt, bleibt nur F9. Ist auch der Übergang E9–F9 gesperrt, entfällt dieser Sprung.
 
 ### 4.5 Barrikaden setzen
 
-- Eine Barrikade hat **Kantenlänge 1**.
-- Sie darf nur auf eine **noch freie innere Kante** gesetzt werden.
-- Auf äußeren Randkanten werden keine Barrikaden gesetzt.
-- Auf einer Kante liegt höchstens eine Barrikade.
-- Die Barrikade blockiert den Übergang zwischen den beiden angrenzenden Feldern.
-- Barrikaden dürfen neben Figuren liegen.
-- Nach dem Setzen ist die Barrikade verbraucht.
-- Sind alle eigenen Barrikaden verbraucht, kann der Spieler nur noch ziehen oder aussetzen.
+- Auf dem **Dreieck** sperrt eine Barrikade eine innere Feldkante.
+- Auf dem **Quadrat** sperrt sie zwei unmittelbar aufeinanderfolgende innere Feldkanten in gerader Linie, waagerecht oder senkrecht. Beispiel: Eine waagerechte Barrikade sperrt D4–D5 und E4–E5 zusammen.
+- Nur vollständige Platzierungen sind erlaubt. Eine Barrikade darf neben Figuren liegen, aber keine andere Barrikade kreuzen oder auch nur teilweise überlappen. Randkanten sind ausgeschlossen.
+- Eine gültige Platzierung verbraucht **einen Zug und eine eigene Barrikade**. Ohne Vorrat ist kein Setzen möglich. Bei Ablehnung bleiben Stellung, Vorrat, Zugfolge und Verlauf unverändert.
 
 ### 4.6 Wegregel
 
-Nach dem Setzen einer Barrikade muss für **jeden der drei Spieler** noch mindestens ein Weg von der aktuellen Position zu **einem eigenen Zielfeld** existieren.
-
-Eine Barrikade, die einem Spieler alle Wege zu seinen Zielfeldern nimmt, ist verboten.
-
-Für diese Prüfung zählen nur Barrikaden und der Spielfeldrand als blockiert. Figuren werden ignoriert, weil sie sich weiterbewegen und springen können.
-
-Die Wegprüfung verwendet dieselbe Zieldefinition wie der Sieg: nur Felder mit ganzer Kante zur Gegenseite.
+Vor dem Setzen wird die **vollständige** Sperre geprüft. Auf dem Quadrat können beide Übergänge zusammen einen Weg abschneiden, obwohl jeder für sich zulässig wäre. Für **jeden Spieler** muss von seiner aktuellen Figur mindestens ein Weg zu einem eigenen Zielfeld bleiben. Es zählen ausschließlich Barrikaden und Rand als Hindernisse, keine Figuren. Wer schon im Ziel steht, erfüllt die Wegregel bereits.
 
 ### 4.7 Aussetzen
 
-Hat der aktive Spieler **keinen legalen Zug** und **keine legale Barrikade**, setzt er aus. Danach ist der nächste Spieler an der Reihe.
+Wer weder ziehen noch springen noch eine zulässige Barrikade setzen kann, setzt automatisch aus. Es erscheint ein Hinweis, danach ist der nächste Spieler mit einer legalen Aktion an der Reihe. Aussetzen ist weder Zug noch gespeicherte Entscheidung. Kann niemand mehr handeln, endet die Partie.
 
-Das kann vorkommen, wenn alle offenen Nachbarfelder besetzt sind, kein Sprung möglich ist und keine Barrikade mehr gesetzt werden darf.
+Beispiel auf dem Quadrat: Blau steht auf A1 mit Ziel unten und hat keine Barrikaden mehr. Eine senkrechte Barrikade sperrt A1–B1 und A2–B2. Der Weg entlang Spalte A ist offen.
+
+- **Zu zweit** steht Gelb auf A2. Blau muss nicht aussetzen: Der Sprung nach A3 ist möglich. Allgemein sichert die Wegregel zu zweit mindestens einen Schritt oder Sprung, weil nur eine fremde Figur auf dem Weg stehen kann.
+- **Zu viert** stehen Rot auf A2 und Grün auf A3, Gelb weiter entfernt. Blau kann weder nach B1 noch über Rot auf das besetzte A3 springen. Ein Sprung über beide Figuren ist verboten. Blau setzt aus, obwohl die Wegregel erfüllt ist.
 
 ---
 
 ## 5. Spielende
 
-- Die Partie endet zunächst, sobald ein Spieler ein eigenes Zielfeld betritt oder darauf springt. Dieser Spieler gewinnt.
-- Nach dem ersten Sieg kann gewählt werden, **um den 2. Platz weiterzuspielen**. Dann belegt der Sieger den 1. Platz. Seine Figur bleibt auf dem Zielfeld stehen und ist nicht mehr am Zug.
-- Die beiden anderen spielen danach weiter. Der nächste Spieler auf einem eigenen Zielfeld belegt den 2. Platz. Der übrige Spieler belegt den 3. Platz. Danach endet die Partie. Das Endfenster zeigt ein Siegerpodest mit den Farbkreisen der Spieler. **Brett ansehen**, ein Klick außerhalb des Fensters oder Escape schließt das Sieg- oder Endfenster und lässt den letzten Stand sichtbar.
-- Ein Feld, das die Gegenseite nur mit der Spitze berührt, beendet die Partie nicht und vergibt keinen Platz.
-- Können nach dem 1. Platz die übrigen Spieler nicht mehr ziehen, endet die Partie. Der 2. Platz bleibt dann offen.
-- Nach dem Spielende bleibt der letzte Stand sichtbar und kann analysiert werden.
-- Ist die Partie beendet und wurde der 2. Platz ausgespielt, zeigt der Kasten **Am Zug** die volle Rangliste.
-- Eine Partie ist Startstand plus Verlauf der Entscheidungen. Eine gespeicherte Partie ist unveränderlich. Jede Entscheidung im Verlauf trägt den Zeitpunkt, zu dem sie gemacht wurde.
-- Endet die Spielsitzung, wird der Verlauf gespeichert, sofern mindestens eine Entscheidung gespielt wurde. Das gilt bei Spielende, beim Verlassen und beim erneuten Öffnen nach einer Unterbrechung.
-- Laden öffnet die gespeicherte Partie in der Analyse am letzten Stand. Vor und Zurück gibt es nur in der Analyse. Ein Klick oder Ziehen auf dem Fortschrittsbalken wählt den Stand direkt.
-- **Neue Partie mit diesem Stand** beginnt eine neue Partie mit dem sichtbaren Analysestand.
+Jeder Zieleinlauf vergibt sofort den nächsten Platz. Der erste gewinnt. Platzierte Figuren bleiben auf dem Zielfeld und können weiterhin übersprungen werden. Ihre Spieler scheiden aus der Zugfolge aus. Bleibt nur ein Spieler ohne Platz, erhält er automatisch den letzten Platz.
+
+Sind noch mindestens zwei Plätze umkämpft und ist mindestens eine legale Aktion möglich, bietet das Endfenster die Fortsetzung mit konkreter Platznummer an:
+
+- **Zu zweit:** Nach dem Sieg steht auch Platz 2 fest. Keine Nachfrage.
+- **Zu dritt:** Nach Platz 1 kann um Platz 2 weitergespielt werden. Danach wird Platz 3 automatisch vergeben.
+- **Zu viert:** Nach Platz 1 ist **Um den 2. Platz weiterspielen** möglich. Nach Platz 2 gibt es eine neue, unabhängige Wahl **Um den 3. Platz weiterspielen**. Nach Platz 3 steht Platz 4 fest.
+
+Wird nicht weitergespielt oder ist keine Fortsetzung möglich, bleiben noch umkämpfte Plätze offen. Das Endfenster zeigt die vergebenen Plätze mit Farbkreisen. **Brett ansehen**, Escape und Klick oder Tippen außerhalb schließen das Fenster. Eine angebotene Fortsetzung bleibt unter **Aktion** erreichbar. Der letzte Stand bleibt sichtbar und analysierbar.
 
 ---
 
 ## 6. Parameter und Spielbeginn
 
-Vor jeder Partie gibt es einen Einstellungsdialog.
+Direkt unter **Neue Partie**, vor **Kantenlänge N**, steht **Spielerzahl** mit den Optionen **2**, **3** (vorausgewählt) und **4** nebeneinander. Die native Radiogruppe hat einen Tabstopp, sichtbaren Tastaturfokus und mindestens 44 CSS-Pixel hohe Touch-Flächen. Die zweispaltigen Spielerzeilen und die Dialogaktionen bleiben auch zu viert erreichbar.
 
-| Parameter | Bedeutung | Standard | Bereich |
-|-----------|-----------|----------|---------|
-| **N** | Kantenlänge des großen Dreiecks | **9** | **3 bis 12** |
-| **B** | Barrikaden pro Spieler | **10** | **0 bis 100** |
-| **1. Spieler** | Farbe und Position des zuerst ziehenden Spielers | **Blau, oben** | Rot, Gelb oder Blau; Position links, rechts oder oben |
-| **2. Spieler** | Farbe des als Zweiten ziehenden Spielers | **Gelb** | eine der beiden übrigen Farben |
-| **3. Spieler** | Farbe und Position ergeben sich | übrige Farbe und Position | nicht wählbar |
-
-Im Einstellungsdialog hat jeder Spieler eine Zeile mit Farbe und Position. Wählbar sind Farbe und Position des 1. Spielers und die Farbe des 2. Spielers. Die Position des 2. Spielers sowie Farbe und Position des 3. Spielers werden angezeigt.
-
-Die Zahlenfelder für N und B haben eigene, größere Auf- und Ab-Tasten nebeneinander.
-
-B = 0 ist erlaubt und ergibt ein reines Lauf- und Springspiel.
+- **N:** Grenzen und Schrittweiten aus Abschnitt 2 gelten für Eingabe, Auf- und Ab-Tasten, Start und gespeicherte Partien. Ein beim Wechsel zum Quadrat ungültiges gerades N bleibt sichtbar. Die Tasten führen zum nächsten zulässigen Wert in der jeweiligen Richtung.
+- **B:** 0 bis 100 Barrikaden pro Spieler, unabhängig von N. Bei 0 wird nur gezogen und gesprungen. Standard auf dem Dreieck: **3 × 10**. Standard auf dem Quadrat: insgesamt 20, also **2 × 10** oder **4 × 5**. Bis zur ersten eigenen Eingabe folgt B der Spielerzahl. Auch die Eingabe von 0, des Standardwerts oder eine Änderung per Auf-/Ab-Taste zählt als eigene Eingabe.
+- **Spielerzeilen:** Standard ist Blau oben, danach Gelb, Rot und Grün, soweit besetzt. Farbe und Position des 1. Spielers sind wählbar, die weiteren Positionen ergeben sich aus Abschnitt 4.1. Beim Wechsel gültige Eingaben behalten, nur unzulässige Zuordnungen ersetzen und entfernte Zeilen nicht auswerten.
+- **Entwurf:** Erst **Partie starten** übernimmt die geprüften Werte. Leere und ungültige Felder müssen korrigiert werden. Bei vorhandener Ansicht verwerfen Abbrechen, Escape oder ein Klick außerhalb nur den Entwurf, ohne die Partie oder den Analysestand zu ändern.
 
 ---
 
@@ -227,123 +182,78 @@ B = 0 ist erlaubt und ergibt ein reines Lauf- und Springspiel.
 ### 7.1 Technik
 
 - HTML, CSS und JavaScript ohne Framework
-- Kein Build-Schritt für die erste Version
-- Spiel läuft lokal im Browser
+- Kein Build-Schritt, direktes Öffnen von `index.html` oder Betrieb über einen Webserver
 
 ### 7.2 Modus
 
-- Drei Personen spielen am selben Gerät
-- Keine KI in der ersten Version
-- Kein Online-Spiel in der ersten Version
+- Zwei, drei oder vier Personen spielen am selben Gerät, ohne KI oder Online-Spiel.
 
-### 7.3 Erste spielbare Version
+### 7.3 Gemeinsamer Spielkern
 
-Die erste Version enthält:
-
-- Einstellung von N, B, Farbe und Position
-- Zeichnen des Dreiecksgitters
-- Drei Figuren in den Ecken
-- Markierung der drei Zielseiten
-- Normale Züge und Sprünge
-- Setzen von Barrikaden auf freie innere Kanten
-- Wegprüfung über die eigenen Zielfelder
-- Aussetzen, wenn keine legale Aktion existiert
-- Anzeige von aktuellem Spieler und verbleibenden Barrikaden
-- Siegerkennung einschließlich Sprung auf ein Zielfeld
-- Neustart einer Partie
-- Abrufbare Spielanleitung über den Knopf **Anleitung**, auch vor der Partie, während des Spiels und nach dem Sieg
-- Speichern, Laden und Analyse von Partien sowie **Neue Partie mit diesem Stand**
+- `js/variants.js` legt Positionen, Reihenfolgen, Farben und Einstellungen fest. Die geordnete Besetzung mit Position und Farbe bleibt während der Partie unverändert. Die vergebenen Plätze bestimmen, wer noch am Zug sein kann.
+- `js/board.js` leitet aus Feldpolygonen Kanten, Nachbarn und mögliche vollständige Barrikadenplatzierungen ab. Die Geometrie liefert Umriss, Starts und Ziele. Kennungen beruhen auf Gitterkoordinaten, nicht auf Pixeln oder Zeichenreihenfolge. Jede Platzierung liefert Endpunkte und gesperrte Übergänge.
+- `js/game.js` prüft Vorrat, Konflikte und Wege ohne Zustandsänderung. Vorschau, Zugauswahl, Setzen und Wiedergabe verwenden dieselbe Prüfung. `js/app.js` übersetzt den Ablehnungsgrund in Text. Erst nach erfolgreicher Prüfung wird die ganze Barrikade übernommen.
 
 ### 7.4 Bedienung
 
 - Ist ein Spieler am Zug, sind alle legalen **Zugfelder** mit einem kleinen Punkt markiert, also freie Nachbarfelder und erlaubte Sprunglandungen. Antippen oder Anklicken eines solchen Feldes zieht oder springt.
-- Rechtsklick oder langes Drücken (etwa eine halbe Sekunde) auf eine innere Kante setzt eine Barrikade. Alternativ eine eigene Barrikade auswählen und danach die Kante antippen oder anklicken. Erneutes Auswählen hebt die Auswahl auf. Am Treffpunkt der Kanten und um den Mittelpunkt der Felder lässt sich keine Barrikade setzen.
-- Beim Ziehen aus **Aktion** liegt der Zielpunkt mit Finger oder Stift 180 CSS-Pixel rechts der Berührung, mit der Maus direkt am Zeiger. Loslassen setzt die Barrikade auf die markierte Kante. Ist die Vorschau gestrichelt oder fehlt sie, wird keine Barrikade gesetzt.
+- Rechtsklick oder langes Drücken (etwa eine halbe Sekunde) setzt eine Barrikade. Alternativ eine eigene Barrikade auswählen und danach die Platzierung antippen oder anklicken. Erneutes Auswählen hebt die Auswahl auf.
+- Alle Eingabearten wählen zuerst die vollständige Platzierung, dann wird sie geprüft. Auf dem Dreieck bleiben die Treffpunkte der Kanten ausgespart. Auf dem Quadrat entscheidet bei geteilter Kante die Nähe zur Barrikadenmitte. Bei Gleichstand zwischen Platzierungen oder Richtungen sowie um die Feldmitten gibt es weder Vorschau noch Zug.
+- Nur beim Ziehen aus **Aktion** mit Finger oder Stift liegt der Zielpunkt 180 CSS-Pixel rechts der Berührung. Eine unzulässige Platzierung erscheint gestrichelt und weicht keiner anderen aus. Loslassen übernimmt genau die zuletzt angezeigte zulässige Platzierung. Bei gestrichelter oder fehlender Vorschau gibt es keinen Zug.
 - Wegbewegen bricht langes Drücken ab. Ein zweiter Finger, Scrollen, Drehen oder Fokusverlust brechen eine laufende Geste ab. Ein nachfolgender Klick darf keinen weiteren Zug auslösen.
-- Rechtsklick oder langes Drücken auf die freie Fläche um das Spielfeld öffnet das Menü **Letzten Zug rückgängig machen**. Bei Touch-Bedienung gibt es dafür auch einen Knopf in **Aktion**. Nur der letzte Zug lässt sich zurücknehmen, auch beim Wechsel zwischen Menü und Knopf. Die Rücknahme kürzt den Verlauf der laufenden Partie um diesen Zug.
-- Ungültige Barrikaden, die einem Spieler den Weg zu allen eigenen Zielfeldern nehmen, werden abgelehnt.
+- Rechtsklick oder langes Drücken auf die freie Fläche um das Spielfeld öffnet **Letzten Zug rückgängig machen**. Bei Touch-Bedienung gibt es dafür auch einen Knopf in **Aktion**. Nur ein unmittelbar letzter Zug lässt sich aus dem Verlauf entfernen. Eine Fortsetzung lässt sich weder zurücknehmen noch überspringen. Nach der Rücknahme sind Menü und Knopf bis zum nächsten Zug gesperrt.
 - Die eigenen Zielfelder jedes Spielers sind an der jeweiligen Außenseite erkennbar, getrennt von den markierten Zugfeldern.
 - Hat der aktive Spieler keine legale Aktion, erscheint ein Hinweis und der Zug geht weiter.
-- Die Spielanleitung beginnt mit einem Glossar und erklärt danach Ziel, Ziehen, Springen, Barrikaden, Wegregel, Aussetzen und Bedienung.
-- Neue Partie öffnet den Einstellungsdialog erneut. Ist bereits eine Ansicht vorhanden, kann der Dialog mit Abbrechen, Escape oder einem Klick außerhalb geschlossen werden, ohne die aktuelle Ansicht zu verwerfen. Leere oder ungültige Werte für N und B werden abgelehnt.
+- **Anleitung** ist jederzeit abrufbar. Sie beschreibt im Dialog den Entwurf, sonst die laufende oder analysierte Partie. Das Glossar unterscheidet Spieler, Position und Zugfolge sowie Zug und Entscheidung. Danach folgen Start, Ziel, Ziehen, Springen, Barrikaden, Wegregel, Aussetzen, Plätze und Bedienung.
 - Unter **Partien** lädt Antippen oder Anklicken eine gespeicherte Partie in die Analyse. In der Analyse wechseln Anfang, Zurück, Vor und Ende den Stand. Antippen, Anklicken oder Ziehen auf dem Fortschrittsbalken wählt den Stand direkt.
 - In der Zeile **Partien** stehen rechts die Symbolbuttons **Exportieren** und **Importieren**. **Exportieren** speichert die Partienliste als Datei. **Importieren** übernimmt Partien aus einer Datei. Partien mit demselben Startzeitstempel werden ausgelassen, die übrigen dazugenommen.
 - Aus jedem Analysestand beginnt **Neue Partie mit diesem Stand** eine neue laufende Partie.
 
 ### 7.5 Darstellung
 
-- Das große Dreieck zeigt nach oben. Der Abstand zum Rand des Spielfeldbereichs bleibt klein.
+- SVG, Spielfeldgrenze, Menüplatzierung und Einpassen zwischen den Infokästen verwenden denselben Brettumriss. Beim Einpassen bleibt links vom Ziel genug Platz für den Finger.
 - Auf dem iPad steht **Aktion** direkt über oder neben dem Spielfeld. Eine große Schaltfläche zeigt eine Barrikade mit der Restzahl. Die separat scrollbare Liste **Partien** folgt unter dem Spielfeld.
-- Kleine Dreiecke sind als Felder erkennbar.
-- Barrikaden liegen sichtbar auf der gesperrten Kante und tragen die abgeschwächte Farbe des Spielers, der sie gesetzt hat.
-- Die drei Figuren stehen mittig auf ihrem Feld.
-- Zielseiten sind farblich den Spielern zugeordnet.
+- Die Felder sind einzeln erkennbar. Alle Figuren stehen mittig auf ihren Feldern.
+- Barrikaden zeigen über ihre gesamte Länge die abgeschwächte Farbe ihres Besitzers.
+- Zielseiten tragen die zugeordneten Spielerfarben, ungenutzte Seiten bleiben neutral.
 - Zielfelder tragen die Farbe des Spielers, dessen Ziel sie sind. Ein Eckfeld, das zwei Spielern als Zielfeld dient, zeigt beide Farben.
-- Im Kasten **Am Zug** steht, der wievielte Zug der aktuelle gerade ist. Ist die Partie beendet und wurde der 2. Platz ausgespielt, steht dort die volle Rangliste.
+- **Am Zug** zeigt die Zugnummer, nach Spielende die vergebenen Plätze. Endfenster, Rangliste und Partienliste verwenden dasselbe Ergebnis aus dem Spielkern.
 - Scrollbalken folgen der Oberfläche: schmal, ohne Pfeiltasten, in den Farben der Kästen.
 - Die Knöpfe **Anleitung** und **Neue Partie** oben rechts haben dieselbe Fläche und denselben Rand wie die Infokästen.
 - Die Oberfläche verwendet eine Serifenschrift für Marke, Dialogtitel, Am Zug und Podestzahlen und eine serifenlose Schrift für die übrige Bedienung. Fließtext, Knöpfe, Formulare und Kastenüberschriften teilen dieselbe Grundgröße.
-- Neben dem Namen **Tridor** steht dasselbe Icon wie im Browser-Tab: goldenes Dreieck mit den drei Figurenfarben.
-- Unter dem Namen **Tridor** steht **Quoridor 4 3**.
+- Neben dem Namen **Tridor** steht dasselbe Icon wie im Browser-Tab: goldenes Dreieck mit den drei Farben der Dreiecksvariante. Der Untertitel berücksichtigt alle drei Spielerzahlen.
 - Rechts neben Marke und Untertitel stehen Datum und Uhrzeit der geladenen Fassung. Die Zeit steht in der Seite selbst und ist deshalb in jedem Browser und an jedem Ort gleich, auch lokal und bei direkt geöffneter `index.html`. Daran lässt sich erkennen, ob die letzte Version geladen ist.
 
 ---
 
-## 8. Abbildung von Quoridor auf Tridor
+## 8. Partieformat und Wiedergabe
 
-| Quoridor | Tridor |
-|----------|--------|
-| 9×9-Quadratgitter | gleichseitiges Dreieck mit N = 9, also 81 Felder |
-| 2 oder 4 Spieler | genau 3 Spieler |
-| Start in der Mitte der eigenen Seite | Start auf dem Eckdreieck |
-| Ziel: gegenüberliegende Seite | eigenes Zielfeld mit ganzer Kante zur Gegenseite betreten |
-| Zug um ein Feld orthogonal | Zug auf ein kantenbenachbartes freies Feld |
-| Springen über Nachbarfigur | Sprung auf ein freies Nachbarfeld der erreichten Figur; eine zweite direkt anliegende Figur erweitert die Landung weiter |
-| Mauer der Länge 2 | Barrikade der Kantenlänge 1 |
-| 10 bzw. 5 Mauern pro Spieler | Standard B = 10, vor dem Spiel änderbar |
-| Weg zum Ziel muss erhalten bleiben | für alle drei Spieler muss ein Weg zu einem eigenen Zielfeld bleiben |
-| Zug: laufen oder Mauer setzen | Zug: laufen, springen oder Barrikade setzen |
+Eine Partie hat die Form `{ id, savedAt, startSnapshot, actions }`. Der Startstand enthält Variantenkennung, tatsächliche Werte von N und B, geordnete Besetzung und den nicht ableitbaren Spielzustand. Dazu gehören die Figurenpositionen, die gesetzten Barrikaden mit Platzierungskennung und Besitzer, die Reihenfolge der Zieleinläufe und die Spielphase. Den Restvorrat bestimmt die Anzahl eigener Barrikaden, nicht die Anzahl ihrer Kanten.
 
-Ohne Barrikaden braucht jeder Spieler bei N = 9 mindestens **16** eigene Züge bis zum Ziel. Der 1. Spieler hätte in einem reinen Rennen den Vorteil, weil die Partie mit ihm beginnt. Die Barrikaden sind der Ausgleich.
+Jede Entscheidung trägt `playedAt`. Beim Setzen genügt neben Typ und Zeitpunkt die Platzierungskennung. Eine angenommene Fortsetzung wird als `continue` gespeichert. Automatisches Aussetzen ergibt sich aus den Regeln. Die Analyse zählt Entscheidungen, die Partienliste nur Züge.
+
+`js/store.js` prüft die äußere Datenform und speichert. `gameAt(record, k)` in `js/game.js` prüft den Startstand und spielt die ersten k Entscheidungen nach denselben Regeln wie im Spiel ab. Laden, Analyse und Neustart verwenden nur die gespeicherten Daten, keine aktuellen Dialogwerte oder späteren Vorgaben.
+
+Alle Varianten nutzen ausschließlich `tridor.games.v2` und `tridor.session.v2`. Alte Schlüssel bleiben unverändert und werden nicht gelesen. Frühere Partien und Sitzungen erscheinen nicht automatisch. Es gibt keinen Konverter, keinen zweiten Leser und keine Ersatzwerte für fehlende Kennungen.
 
 ---
 
-## 9. Getroffene Entscheidungen
+## 9. Partienliste und Sitzungswechsel
 
-1. Standard **N = 9**, einstellbar von 3 bis 12
-2. Standard **B = 10**, einstellbar von 0 bis 100
-3. Start auf dem eindeutigen Eckdreieck. Positionen sind links, rechts und oben; die Farbe wird vor der Partie zugeordnet
-4. Sieg auf einem Zielfeld mit ganzer Kante zur Gegenseite; Spitzenkontakt zählt nicht
-5. Die beiden Ecken der Gegenseite sind Zielfelder
-6. Ein Feld fasst nur eine Figur
-7. Springen auf ein freies Nachbarfeld der erreichten Figur, außer zurück; eine zweite direkt anliegende Figur erweitert die Landung auf deren freie Nachbarfelder
-8. Sprung auf ein eigenes Zielfeld erreicht das Ziel
-9. Figuren verlassen das Spielfeld nicht
-10. Barrikaden nur auf freien inneren Kanten, eine Barrikade pro Kante
-11. Wegprüfung: jeder Spieler braucht einen Weg zu einem eigenen Zielfeld; Figuren zählen dabei nicht
-12. Der 1. Spieler zieht zuerst. Gespielt wird immer im Uhrzeigersinn.
-13. Keine legale Aktion: aussetzen
-14. Der erste Spieler auf einem eigenen Zielfeld gewinnt. Im Siegfenster kann gewählt werden, dass die beiden anderen um den 2. Platz weiterspielen
-15. Drei Personen spielen am selben Gerät
-16. HTML, CSS und JavaScript ohne Framework
-17. Erste Version: Kernspiel plus Einstellung von N, B, Farbe und Position
-18. Abrufbare Spielanleitung im Spiel
-19. Partien speichern, laden, analysieren und von einem Stand neu beginnen
+- Nach jeder Entscheidung die Sitzung speichern. Bei einem Wechsel zuerst den neuen Stand prüfen, dann die bisherige laufende Partie mit mindestens einer Entscheidung erfolgreich archivieren, erst danach die Ansicht wechseln. Bei Speicherfehlern die bisherige Partie erhalten und den Fehler anzeigen.
+- Eine unterbrochene Sitzung mit Verlauf beim nächsten Öffnen genau einmal archivieren und am letzten Stand in der Analyse öffnen. Archivierte Partien sind unveränderlich.
+- Beim Einlesen oder Ersetzen den Verlauf einmal vollständig prüfen. Startzeitstempel, Besetzung, N, Zugzahl und tatsächliche Plätze für die Liste im Arbeitsspeicher bereithalten. `renderGames` zeichnet ohne erneute Wiedergabe. Beim Löschen auch die Listenangaben entfernen.
+- Beim Import doppelte Startzeitstempel überspringen, beschädigte oder nicht unterstützte Einträge verständlich melden und gültige Partien ergänzen. Eine kollidierende interne ID darf keine andere Partie ersetzen.
+- **Neue Partie mit diesem Stand** übernimmt den sichtbaren Analysestand samt Variante, N, B, Besetzung, Vorräten, Plätzen und Phase. Sie erhält eine neue Identität und einen leeren Verlauf. Das gilt auch unmittelbar vor oder nach einer Fortsetzung.
 
 ---
 
-## 10. Stand der Umsetzung
+## 10. Abnahme
 
-Die erste Browser-Version ist umgesetzt:
-
-1. Projekt mit HTML, CSS und JavaScript
-2. Einstellungsdialog für N, B, Farbe und Position
-3. Dreiecksgitter mit Parameter N
-4. Drei Figuren in den Ecken
-5. Züge, Sprünge und Aussetzen
-6. Barrikaden mit Wegprüfung zu den Zielfeldern
-7. Zielerreichung und Sieganzeige
-8. Abrufbare Spielanleitung mit Glossar
-9. Partien speichern, laden, analysieren und von einem Stand neu beginnen
-
-Zum Start `index.html` im Browser öffnen.
+1. Zuerst das Dreieck in `tests/replay.test.js` absichern. Nach jeder Entscheidung Figuren, Barrikaden, Vorräte, Spieler am Zug, Aussetzen, Sieg und Rangliste vergleichen, nicht das frühere Speicherformat.
+2. Für jede Startposition Farben und Reihenfolge prüfen. Bei 3 → 4 → 2 → 3 muss B ohne eigene Eingabe 10 → 5 → 10 → 10 folgen. Mit eigenem B, 0, bewusst eingegebenem Standardwert und leeren Feldern wiederholen. Alle fünf Quadratgrößen und den Wechsel mit N = 8 oder 12 einschließlich Tasten und Import prüfen.
+3. Zu zweit und zu viert die Sprung- und Randbeispiele prüfen. Bei Barrikaden beide Richtungen und beide Platzierungen an einer geteilten Kante testen. Erfolg: zwei Übergänge, ein Zug, eine Barrikade weniger. Rücknahme und Wiedergabe behandeln beide zusammen. Bei Gleichstand, unvollständiger Randlage, Kreuzung, Überlappung oder gemeinsamer Wegverletzung bleibt der Stand unverändert.
+4. Für alle Besetzungen Zieleinlauf, Aussetzen, fehlende Aktionen, **Brett ansehen**, Beenden und jede angebotene Fortsetzung prüfen. Die Wiedergabe muss jeden Stand einschließlich automatischer letzter Platzierung wiederherstellen.
+5. Gemischten Export und Import, Unterbrechung, Neustart aus der Analyse mit eigenem B, beschädigte Einträge, unbekannte Varianten, Dubletten und Speicherfehler prüfen.
+6. Auf Desktop und iPad in beiden Ausrichtungen Fokus, Abbrechen, einmaligen Start, Erreichbarkeit aller Platzierungen und Übereinstimmung von Vorschau und Loslassen prüfen. Direktes Öffnen und Webserver testen.
+7. Regeln, Glossar, Anleitung, Tests und Änderungsprotokoll abgleichen. Für R-200 bis R-208 insbesondere ersetzte Funktionen, feste Dreierannahmen, doppelte Prüfungen und ungenutzte Stile oder Dialogelemente entfernen.
