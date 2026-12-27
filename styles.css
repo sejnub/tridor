@@ -87,11 +87,10 @@ select {
 }
 
 .brand-mark {
-  width: 0;
-  height: 0;
-  border-left: 14px solid transparent;
-  border-right: 14px solid transparent;
-  border-bottom: 24px solid var(--accent);
+  width: 32px;
+  height: 32px;
+  display: block;
+  flex: 0 0 auto;
 }
 
 .brand h1,
