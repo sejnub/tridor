@@ -17,6 +17,7 @@
   const setupCancel = document.getElementById("setup-cancel");
   const endText = document.getElementById("end-text");
   const endTitle = document.getElementById("end-title");
+  const endPodium = document.getElementById("end-podium");
   const rulesClose = document.getElementById("rules-close");
   const inputN = document.getElementById("input-n");
   const inputB = document.getElementById("input-b");
@@ -436,10 +437,46 @@
     }
   }
 
+  function playerForPlace(place) {
+    return game.order.find(function (player) {
+      return game.placeOf(player) === place;
+    });
+  }
+
+  function fillPodiumPlace(place, pieceId) {
+    const piece = document.getElementById(pieceId);
+    const player = playerForPlace(place);
+    if (player === undefined) {
+      piece.hidden = true;
+      piece.removeAttribute("aria-label");
+      return;
+    }
+    const color = colorOf(player);
+    piece.hidden = false;
+    piece.style.background = color.color;
+    piece.setAttribute(
+      "aria-label",
+      place + ". Platz: " + color.name + ", " + turnName(player)
+    );
+  }
+
+  function renderPodium() {
+    const showPodium = Boolean(
+      game && game.playForSecond && game.finishOrder.length >= 2
+    );
+    endPodium.hidden = !showPodium;
+    endText.hidden = showPodium;
+    if (!showPodium) return;
+    fillPodiumPlace(1, "podium-first-piece");
+    fillPodiumPlace(2, "podium-second-piece");
+    fillPodiumPlace(3, "podium-third-piece");
+  }
+
   function showEnd(title, text) {
     const canContinue = Boolean(game && game.canContinueForSecond());
     endTitle.textContent = title;
     endText.textContent = text;
+    renderPodium();
     endContinue.hidden = !canContinue;
     endNew.classList.toggle("btn-primary", !canContinue);
     endNew.classList.toggle("btn-ghost", canContinue);
@@ -951,7 +988,7 @@
       return;
     }
     if (game.playForSecond && game.finishOrder.length >= 2) {
-      statusLine.textContent = rankingText() + ".";
+      statusLine.textContent = "Partie beendet.";
       render();
       showEnd("Partie beendet", endMessage());
       return;

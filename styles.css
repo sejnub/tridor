@@ -513,6 +513,61 @@ body.is-dragging-wall {
   border-top: 6px solid currentColor;
 }
 
+.podium {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 10px;
+  margin: 18px 0 6px;
+}
+
+.podium[hidden] {
+  display: none;
+}
+
+.podium-place {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 72px;
+}
+
+.podium-piece {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+}
+
+.podium-piece[hidden] {
+  visibility: hidden;
+}
+
+.podium-step {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  width: 100%;
+  padding-top: 8px;
+  background: #4a3d30;
+  color: var(--accent);
+  font-family: Palatino, "Palatino Linotype", Georgia, serif;
+  font-size: 22px;
+}
+
+.podium-first .podium-step {
+  height: 78px;
+  background: #5a4a38;
+}
+
+.podium-second .podium-step {
+  height: 56px;
+}
+
+.podium-third .podium-step {
+  height: 40px;
+}
+
 .dialog-actions {
   justify-content: flex-end;
   margin-top: 18px;
