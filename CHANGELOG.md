@@ -5,7 +5,7 @@
 ### Hinzugefügt
 
 - iPad-Bedienung mit Finger oder Stift: Langes Drücken ersetzt den Rechtsklick auf einer inneren Kante oder auf der freien Fläche um das Spielfeld. **Letzten Zug rückgängig machen** steht auch in **Aktion**.
-- Beim Ziehen liegt die Barrikadenvorschau 64 Pixel oberhalb des Fingers oder Stifts. Loslassen setzt die Barrikade auf die markierte Kante. Eine gestrichelte Vorschau kennzeichnet eine unzulässige Kante. Mit der Maus bleibt das Ziel direkt am Zeiger.
+- Beim Ziehen liegt der Zielpunkt für die Barrikade 45 Pixel rechts und 45 Pixel unterhalb des Fingers oder der Stiftspitze. Loslassen setzt die Barrikade auf die markierte Kante. Eine gestrichelte Vorschau kennzeichnet eine unzulässige Kante. Mit der Maus bleibt das Ziel direkt am Zeiger.
 - Touch-Layout für Hoch- und Querformat mit größeren Bedienelementen, einer Barrikade mit Restzahl und der Partienliste unter dem Spielfeld.
 - Jede Entscheidung im Verlauf trägt den Zeitpunkt, zu dem sie gemacht wurde.
 - Unter **Partien** lassen sich Partienlisten exportieren und importieren. Beim Import werden Partien mit demselben Startzeitstempel ausgelassen, die übrigen dazugenommen.
@@ -35,6 +35,7 @@
 
 ### Geändert
 
+- Beim Ziehen liegt die Barrikadenvorschau 45 Pixel rechts und 45 Pixel unterhalb des Fingers oder der Stiftspitze statt 64 Pixel oberhalb. Der zusätzliche Platz unter dem Spielfeld entfällt.
 - Der Untertitel von **Tridor** lautet jetzt **Quoridor 4 3** statt „Quoridor für drei, auf dem Dreieck“.
 - Ein zweiter Finger, Scrollen oder Drehen des iPads bricht eine laufende Geste ab, ohne einen Zug auszulösen.
 - Bei Touch-Bedienung öffnet sich die Bildschirmtastatur erst beim Antippen eines Zahlenfelds, nicht beim Öffnen von **Neue Partie** oder beim Benutzen der Auf- und Ab-Tasten.

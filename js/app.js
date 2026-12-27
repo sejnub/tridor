@@ -60,11 +60,10 @@
   const TOUCH_THRESHOLD = 10;
   const HOLD_MS = 500;
   const TOUCH_EDGE_RADIUS = 0.18;
-  const TOUCH_OFFSET = 64;
+  const TOUCH_DRAG_OFFSET = 45;
   const GOAL_STROKE = 0.16;
   const CELL_STROKE = 0.026;
   const PAD = 0.24;
-  document.documentElement.style.setProperty("--drag-offset", TOUCH_OFFSET + "px");
 
   let record = null;
   let ply = 0;
@@ -955,8 +954,9 @@
   }
 
   function showDrag(event) {
-    const x = event.clientX;
-    const y = event.clientY - (gesture.direct ? TOUCH_OFFSET : 0);
+    const offset = gesture.direct ? TOUCH_DRAG_OFFSET : 0;
+    const x = event.clientX + offset;
+    const y = event.clientY + offset;
     dragGhost.style.left = x + "px";
     dragGhost.style.top = y + "px";
     const edge = nearestInnerEdge(clientToSvg(x, y));

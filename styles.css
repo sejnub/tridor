@@ -1121,8 +1121,7 @@ body.touch {
   grid-area: board;
   justify-self: center;
   height: auto;
-  max-height: calc(100dvh - 300px - var(--drag-offset) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-  margin-bottom: var(--drag-offset);
+  max-height: calc(100dvh - 300px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   touch-action: manipulation;
 }
 
@@ -1138,7 +1137,7 @@ body.touch {
   }
 
   .touch #board {
-    max-height: calc(100dvh - 112px - var(--drag-offset) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    max-height: calc(100dvh - 112px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   }
 
   .touch .card-games:has(.analysis-panel:not([hidden])) {
