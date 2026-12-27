@@ -154,7 +154,7 @@ Begriffe folgen dem Glossar der Spielanleitung: Figur, Barrikade, Feld, Zug, Zie
 ## 8. Bedienung
 
 - **R-130** Ist ein Spieler am Zug, sind alle legalen Zugfelder mit einem kleinen Punkt markiert, also freie Nachbarfelder und erlaubte Sprunglandungen.
-- **R-131** Klick auf ein solches Feld zieht oder springt. Ein Zugfeld lässt sich auch mit Tab wählen und mit Enter oder Leertaste auslösen.
+- **R-131** Antippen oder Anklicken eines solchen Feldes zieht oder springt. Ein Zugfeld lässt sich auch mit Tab wählen und mit Enter oder Leertaste auslösen.
 - **R-132** Eine Barrikade lässt sich per Rechtsklick auf eine innere Kante setzen.
 - **R-133** Eine Barrikade lässt sich auch nehmen und per Drag-and-drop auf eine innere Kante legen.
 - **R-134** Eine Barrikade lässt sich antippen und danach auf eine innere Kante setzen.
@@ -164,6 +164,12 @@ Begriffe folgen dem Glossar der Spielanleitung: Figur, Barrikade, Feld, Zug, Zie
 - **R-138** Nur der letzte Zug lässt sich zurücknehmen. Zwei Züge hintereinander lassen sich nicht zurücknehmen.
 - **R-139** Rückgängig kürzt den Verlauf der laufenden Partie um diesen Zug und spielt mit der Historienspeicherung zusammen.
 - **R-140** Rechtsklick auf eine innere Kante setzt weiter eine Barrikade und öffnet dort nicht das Rückgängig-Menü.
+- **R-141** Mit Finger oder Stift ersetzt langes Drücken den Rechtsklick. Auf einer inneren Kante setzt es eine Barrikade, auf der freien Fläche um das Spielfeld öffnet es das Rückgängig-Menü. In Infokästen, Dialogen und der Analyse löst es keine Spielaktion aus.
+- **R-142** Bei Touch-Bedienung steht **Letzten Zug rückgängig machen** auch im Kasten **Aktion**. Der Knopf ist deaktiviert, wenn keine Rücknahme möglich ist, und in der Analyse ausgeblendet. Knopf und Menü erlauben zusammen nur eine Rücknahme in Folge.
+- **R-143** Beim Ziehen mit Finger oder Stift liegt die Vorschau oberhalb der Berührung. Loslassen setzt die Barrikade nur auf die angezeigte zulässige Kante. Eine gestrichelte Vorschau kennzeichnet eine unzulässige Kante. Beim Antippen und mit der Maus gibt es keinen Versatz.
+- **R-144** Eine Geste löst höchstens eine Aktion aus. Wegbewegen bricht das lange Drücken ab. Ein zweiter Finger, Scrollen, Drehen des Geräts oder Fokusverlust brechen eine laufende Geste ohne Zug ab.
+- **R-145** Auf dem iPad zeigt **Aktion** eine greifbare Barrikade mit Restzahl, solange der Vorrat reicht. In Hoch- und Querformat sind beim Ziehen alle inneren Kanten ohne Scrollen erreichbar. Die Partienliste darf den Weg vom Vorrat zum Spielfeld nicht verlängern.
+- **R-146** Die Eingabeart bestimmt die Bedienung, nicht die Fensterbreite. Maus und Tastatur behalten ihre bisherige Funktion.
 
 ---
 
@@ -179,7 +185,7 @@ Begriffe folgen dem Glossar der Spielanleitung: Figur, Barrikade, Feld, Zug, Zie
 - **R-157** Zielseiten sind farblich den Spielern zugeordnet. Die Zielränder decken die Feldbegrenzungslinie genau ab und überlappen sie nicht unsauber.
 - **R-158** Zielfelder tragen die Farbe des Spielers, dessen Ziel sie sind.
 - **R-159** Ein Eckfeld, das zwei Spielern als Zielfeld dient, zeigt beide Zielfarben.
-- **R-160** Am Zug und Aktion stehen links oben im Spielfeldbereich, Spieler rechts oben.
+- **R-160** Im breiten Mauslayout stehen Am Zug und Aktion links oben im Spielfeldbereich, Spieler rechts oben. Bei Touch-Bedienung stehen Am Zug und Aktion neben oder unmittelbar über dem Spielfeld.
 - **R-161** Die Infokästen Am Zug, Aktion und Spieler haben dieselbe eigene Farbe und keinen gemeinsamen Extra-Rahmen.
 - **R-162** Die Oberfläche hat keine Schatten, Verläufe und andere 3D-Effekte.
 - **R-163** Aktueller Spieler und verbleibende Barrikaden sind sichtbar.
@@ -207,7 +213,7 @@ Begriffe folgen dem Glossar der Spielanleitung: Figur, Barrikade, Feld, Zug, Zie
 - **R-181** Nach jeder Entscheidung wird der Verlauf gespeichert.
 - **R-182** Endet die Spielsitzung, wird der Verlauf gespeichert, sofern mindestens eine Entscheidung gespielt wurde. Das gilt bei Spielende, beim Verlassen und beim erneuten Öffnen nach einer Unterbrechung.
 - **R-183** Wird das Browserfenster während einer Partie geschlossen, liegt diese Partie nach dem nächsten Öffnen in der Liste und ist bis zum letzten Stand analysierbar.
-- **R-184** Unter **Spieler** steht die Liste **Partien**. Ein Klick lädt die Partie in die Analyse.
+- **R-184** Im Mauslayout steht die Liste **Partien** unter **Spieler**, bei Touch-Bedienung unter dem Spielfeld. Antippen oder Anklicken lädt die Partie in die Analyse.
 - **R-185** Laden öffnet die gespeicherte Partie in der Analyse am letzten Stand. Eine geladene Partie wird nicht fortgesetzt; aus einem Stand entsteht eine neue Partie.
 - **R-186** In der Analyse kann der Stand vor, zurück und direkt gewechselt werden. Vor und Zurück gibt es nur in der Analyse.
 - **R-187** Die Analyse zeigt den Stand mit einem Fortschrittsbalken und Symboltasten für Anfang, Zurück, Vor und Ende. Ein Klick oder Ziehen auf dem Fortschrittsbalken wählt den Stand direkt.

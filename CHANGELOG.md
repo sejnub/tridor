@@ -4,6 +4,9 @@
 
 ### Hinzugefügt
 
+- iPad-Bedienung mit Finger oder Stift: Langes Drücken ersetzt den Rechtsklick auf einer inneren Kante oder auf der freien Fläche um das Spielfeld. **Letzten Zug rückgängig machen** steht auch in **Aktion**.
+- Beim Ziehen liegt die Barrikadenvorschau 64 Pixel oberhalb des Fingers oder Stifts. Loslassen setzt die Barrikade auf die markierte Kante. Eine gestrichelte Vorschau kennzeichnet eine unzulässige Kante. Mit der Maus bleibt das Ziel direkt am Zeiger.
+- Touch-Layout für Hoch- und Querformat mit größeren Bedienelementen, einer Barrikade mit Restzahl und der Partienliste unter dem Spielfeld.
 - Jede Entscheidung im Verlauf trägt den Zeitpunkt, zu dem sie gemacht wurde.
 - Unter **Partien** lassen sich Partienlisten exportieren und importieren. Beim Import werden Partien mit demselben Startzeitstempel ausgelassen, die übrigen dazugenommen.
 - Ist die Partie beendet und wurde der 2. Platz ausgespielt, zeigt der Kasten **Am Zug** die volle Rangliste.
@@ -32,6 +35,9 @@
 
 ### Geändert
 
+- Ein zweiter Finger, Scrollen oder Drehen des iPads bricht eine laufende Geste ab, ohne einen Zug auszulösen.
+- Bei Touch-Bedienung öffnet sich die Bildschirmtastatur erst beim Antippen eines Zahlenfelds, nicht beim Öffnen von **Neue Partie** oder beim Benutzen der Auf- und Ab-Tasten.
+- Beim Einpassen des Spielfelds und des Rückgängig-Menüs misst das Spiel die Infokästen nur einmal pro Platzsuche.
 - Neben dem Namen **Tridor** steht dasselbe Icon wie im Browser-Tab.
 - Das Spielfeld sitzt näher am Rand des Spielfeldbereichs.
 - Schriften sind einheitlich: Serife für Marke, Dialogtitel, Am Zug und Podest, serifenlos für die übrige Bedienung, mit gemeinsamer Grundgröße.

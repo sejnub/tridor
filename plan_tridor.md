@@ -254,21 +254,24 @@ Die erste Version enthält:
 
 ### 7.4 Bedienung
 
-- Ist ein Spieler am Zug, sind alle legalen **Zugfelder** mit einem kleinen Punkt markiert, also freie Nachbarfelder und erlaubte Sprunglandungen. Klick auf ein solches Feld zieht oder springt.
-- Alternativ setzt der Spieler eine Barrikade per Rechtsklick auf eine innere Kante, oder er nimmt eine seiner Barrikaden und legt sie per Drag-and-drop auf eine innere Kante. Eine Barrikade lässt sich auch antippen und danach auf eine innere Kante setzen. Am Treffpunkt der Kanten bleibt ein Abstand, dort lässt sich keine Barrikade setzen.
-- Rechtsklick auf die freie Fläche um das Spielfeld öffnet **Letzten Zug rückgängig machen**. Nur der letzte Zug lässt sich zurücknehmen. Der Verlauf der laufenden Partie wird dabei um diesen Zug gekürzt.
+- Ist ein Spieler am Zug, sind alle legalen **Zugfelder** mit einem kleinen Punkt markiert, also freie Nachbarfelder und erlaubte Sprunglandungen. Antippen oder Anklicken eines solchen Feldes zieht oder springt.
+- Rechtsklick oder langes Drücken (etwa eine halbe Sekunde) auf eine innere Kante setzt eine Barrikade. Alternativ eine eigene Barrikade auswählen und danach die Kante antippen oder anklicken. Erneutes Auswählen hebt die Auswahl auf. Am Treffpunkt der Kanten lässt sich keine Barrikade setzen.
+- Beim Ziehen aus **Aktion** liegt die Vorschau mit Finger oder Stift 64 CSS-Pixel oberhalb der Berührung, mit der Maus direkt am Zeiger. Loslassen setzt die Barrikade auf die markierte Kante. Ist die Vorschau gestrichelt oder fehlt sie, wird keine Barrikade gesetzt.
+- Wegbewegen bricht langes Drücken ab. Ein zweiter Finger, Scrollen, Drehen oder Fokusverlust brechen eine laufende Geste ab. Ein nachfolgender Klick darf keinen weiteren Zug auslösen.
+- Rechtsklick oder langes Drücken auf die freie Fläche um das Spielfeld öffnet das Menü **Letzten Zug rückgängig machen**. Bei Touch-Bedienung gibt es dafür auch einen Knopf in **Aktion**. Nur der letzte Zug lässt sich zurücknehmen, auch beim Wechsel zwischen Menü und Knopf. Die Rücknahme kürzt den Verlauf der laufenden Partie um diesen Zug.
 - Ungültige Barrikaden, die einem Spieler den Weg zu allen eigenen Zielfeldern nehmen, werden abgelehnt.
 - Die eigenen Zielfelder jedes Spielers sind an der jeweiligen Außenseite erkennbar, getrennt von den markierten Zugfeldern.
 - Hat der aktive Spieler keine legale Aktion, erscheint ein Hinweis und der Zug geht weiter.
 - Die Spielanleitung beginnt mit einem Glossar und erklärt danach Ziel, Ziehen, Springen, Barrikaden, Wegregel, Aussetzen und Bedienung.
 - Neue Partie öffnet den Einstellungsdialog erneut. Ist bereits eine Ansicht vorhanden, kann der Dialog mit Abbrechen oder Escape geschlossen werden, ohne die aktuelle Ansicht zu verwerfen. Leere oder ungültige Werte für N und B werden abgelehnt.
-- Unter **Spieler** stehen die gespeicherten Partien. Ein Klick lädt die Partie in die Analyse. In der Analyse wechseln Anfang, Zurück, Vor und Ende den Stand. Ein Klick oder Ziehen auf dem Fortschrittsbalken wählt den Stand direkt.
+- Unter **Partien** lädt Antippen oder Anklicken eine gespeicherte Partie in die Analyse. In der Analyse wechseln Anfang, Zurück, Vor und Ende den Stand. Antippen, Anklicken oder Ziehen auf dem Fortschrittsbalken wählt den Stand direkt.
 - In der Zeile **Partien** stehen rechts die Symbolbuttons **Exportieren** und **Importieren**. **Exportieren** speichert die Partienliste als Datei. **Importieren** übernimmt Partien aus einer Datei. Partien mit demselben Startzeitstempel werden ausgelassen, die übrigen dazugenommen.
 - Aus jedem Analysestand beginnt **Neue Partie mit diesem Stand** eine neue laufende Partie.
 
 ### 7.5 Darstellung
 
 - Das große Dreieck zeigt nach oben. Der Abstand zum Rand des Spielfeldbereichs bleibt klein.
+- Auf dem iPad steht **Aktion** direkt über oder neben dem Spielfeld. Eine große Schaltfläche zeigt eine Barrikade mit der Restzahl. Platz unter dem Spielfeld hält auch die untersten inneren Kanten beim Ziehen erreichbar. Die separat scrollbare Liste **Partien** folgt unter dem Spielfeld.
 - Kleine Dreiecke sind als Felder erkennbar.
 - Barrikaden liegen sichtbar auf der gesperrten Kante und tragen die abgeschwächte Farbe des Spielers, der sie gesetzt hat.
 - Die drei Figuren stehen mittig auf ihrem Feld.
