@@ -1018,6 +1018,45 @@
     if (drag && event.pointerId === drag.pointerId) cancelDrag();
   });
 
+  function syncStepper(input) {
+    const wrap = input.closest(".stepper");
+    if (!wrap) return;
+    const value = Number(input.value);
+    const min = Number(input.min);
+    const max = Number(input.max);
+    const up = wrap.querySelector(".stepper-up");
+    const down = wrap.querySelector(".stepper-down");
+    up.disabled = Number.isInteger(value) && value >= max;
+    down.disabled = Number.isInteger(value) && value <= min;
+  }
+
+  function stepInput(input, delta) {
+    const min = Number(input.min);
+    const max = Number(input.max);
+    const current = Number(input.value);
+    const base = Number.isInteger(current) ? current : min;
+    input.value = String(Math.min(max, Math.max(min, base + delta)));
+    syncStepper(input);
+  }
+
+  document.querySelectorAll(".stepper-btn").forEach(function (button) {
+    button.addEventListener("click", function () {
+      const input = document.getElementById(button.getAttribute("data-target"));
+      if (!input) return;
+      stepInput(input, button.classList.contains("stepper-up") ? 1 : -1);
+      input.focus();
+    });
+  });
+
+  inputN.addEventListener("input", function () {
+    syncStepper(inputN);
+  });
+  inputB.addEventListener("input", function () {
+    syncStepper(inputB);
+  });
+  syncStepper(inputN);
+  syncStepper(inputB);
+
   setupForm.addEventListener("submit", function (event) {
     event.preventDefault();
     const nRaw = inputN.value.trim();

@@ -56,11 +56,23 @@
         <p>Drei Personen spielen am selben Gerät nacheinander.</p>
         <label>
           Kantenlänge N
-          <input id="input-n" type="number" min="3" max="12" value="9" />
+          <span class="stepper">
+            <input id="input-n" type="number" min="3" max="12" value="9" />
+            <span class="stepper-keys">
+              <button type="button" class="stepper-btn stepper-up" data-target="input-n" aria-label="N erhöhen"></button>
+              <button type="button" class="stepper-btn stepper-down" data-target="input-n" aria-label="N verringern"></button>
+            </span>
+          </span>
         </label>
         <label>
           Barrikaden B pro Spieler
-          <input id="input-b" type="number" min="0" max="20" value="10" />
+          <span class="stepper">
+            <input id="input-b" type="number" min="0" max="20" value="10" />
+            <span class="stepper-keys">
+              <button type="button" class="stepper-btn stepper-up" data-target="input-b" aria-label="B erhöhen"></button>
+              <button type="button" class="stepper-btn stepper-down" data-target="input-b" aria-label="B verringern"></button>
+            </span>
+          </span>
         </label>
         <label>
           Startspieler
