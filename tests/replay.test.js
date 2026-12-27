@@ -6,13 +6,13 @@ require("../js/board.js");
 require("../js/game.js");
 require("../js/store.js");
 
-function create(count, n = 3, b = TridorVariants.config(count).b) {
+function create(count, n = 3, b = TridorVariants.config(count).b, chainJumps = false) {
   const { variant } = TridorVariants.config(count);
-  return TridorGame.create({ variant, players: TridorVariants.playersFor(count, "top"), n, b });
+  return TridorGame.create({ variant, players: TridorVariants.playersFor(count, "top"), n, b, chainJumps });
 }
 
 test("Dreieck: jeder Stand mit Barrikade, Sprüngen und Weiterspielen", () => {
-  const game = create(3, 3, 1);
+  const game = create(3, 3, 1, true);
   const actions = [{ type: "barricade", placement: "1,1|2,0" },
     ...[4, 3, 7, 2, 0, 5, 4, 3, 0].map(cellId => ({ type: "move", cellId })),
     { type: "continue" },
@@ -58,6 +58,7 @@ test("Alle Besetzungen: Grenzen, Positionen, Farben und veränderter Vorrat", ()
           continue;
         }
         const game = TridorGame.create(options);
+        assert.equal(game.chainJumps, false);
         assert.equal(game.board.cells.length, n * n);
         assert.equal(game.board.placements.size, count === 3 ? 3 * n * (n - 1) / 2 : 2 * (n - 1) ** 2);
         assert.equal(new Set(game.positions).size, count);
@@ -93,13 +94,77 @@ test("Quadrat: beide Übergänge als eine Barrikade, Überlappung und Kreuzung",
   }
 });
 
-test("Tridor-Sprung: seitliche Landung auch bei freiem Feld dahinter, keine Kette im Quadrat", () => {
+test("Tridor-Sprung: seitliche Landung auch bei freiem Feld dahinter, standardmäßig keine Kette", () => {
   const game = create(4, 5);
   game.positions = [17, 12, 11, 5];
   assert.deepEqual(game.legalMoves(0).sort((a, b) => a - b), [7, 13, 16, 18, 22]);
   game.positions = [7, 2, 11, 5];
   assert.ok(game.legalMoves(0).includes(1));
   assert.ok(game.legalMoves(0).includes(3));
+});
+
+test("Kettensprünge sind optional, zählen als ein Zug und bleiben bei der Wiedergabe erhalten", () => {
+  for (const { n, positions, single, chain } of [
+    { n: 3, positions: [8, 7, 5], single: 6, chain: [3] },
+    { n: 5, positions: [22, 17, 12, 7], single: 16, chain: [11, 2] },
+  ]) {
+    const count = positions.length;
+    for (const enabled of [false, true]) {
+      const game = create(count, n, 1, enabled);
+      game.positions = positions.slice();
+      const startSnapshot = game.snapshot();
+      assert.equal(startSnapshot.chainJumps, enabled);
+      assert.ok(game.legalMoves(0).includes(single));
+      assert.ok(!game.legalMoves(0).some(cell => positions.includes(cell)));
+      for (const cellId of chain) {
+        const actions = [{ type: "move", cellId, playedAt: 1 }];
+        const replay = TridorGame.gameAt({ startSnapshot, actions }, 1);
+        if (!enabled) {
+          assert.equal(replay, null);
+          assert.equal(game.applyDecision(actions[0]), false);
+          continue;
+        }
+        assert.deepEqual(replay.positions, [cellId, ...positions.slice(1)]);
+        assert.equal(replay.current, cellId === 2 ? 0 : 1);
+        assert.deepEqual(replay.finishOrder, cellId === 2 ? [0] : []);
+        const fork = TridorGame.fromSnapshot(replay.snapshot());
+        assert.equal(fork.chainJumps, true);
+        assert.deepEqual(fork.snapshot(), replay.snapshot());
+        assert.deepEqual(TridorGame.gameAt({ startSnapshot, actions }, 0).snapshot(), startSnapshot);
+      }
+    }
+  }
+});
+
+test("Eine Barrikade zwischen zwei Figuren unterbricht die Kette, nicht den einfachen Sprung", () => {
+  const game = create(4, 5, 1, true);
+  game.positions = [22, 17, 12, 7];
+  assert.ok(game.place("h:2,3", 1));
+  assert.deepEqual(game.legalMoves(0).sort((a, b) => a - b), [16, 18, 21, 23]);
+});
+
+test("Gespeicherte Partien erfordern eine eindeutige Kettensprungregel", () => {
+  for (const count of [2, 3, 4]) {
+    const snapshot = create(count).snapshot();
+    delete snapshot.chainJumps;
+    assert.equal(TridorGame.fromSnapshot(snapshot), null);
+    for (const chainJumps of [null, 0, 1, "false", "true"]) {
+      assert.equal(TridorGame.fromSnapshot({ ...snapshot, chainJumps }), null);
+    }
+  }
+  assert.throws(() => create(2, 5, 1, true), /Kettensprünge/);
+});
+
+test("Eine Kette darf abbiegen, aber weder eine Lücke noch eine gesperrte Landekante überqueren", () => {
+  const game = create(4, 5, 1, true);
+  game.positions = [22, 17, 12, 11];
+  assert.ok(game.legalMoves(0).includes(10));
+  assert.ok(game.place("v:1,2", 1));
+  assert.ok(!game.legalMoves(0).includes(10));
+  assert.ok(game.legalMoves(0).includes(6));
+  game.positions = [22, 17, 7, 6];
+  assert.ok(game.legalMoves(0).includes(12));
+  assert.ok(!game.legalMoves(0).includes(2));
 });
 
 test("Zweierspiel endet ohne Fortsetzung; im Viererspiel zwei unabhängige Entscheidungen", () => {
@@ -149,6 +214,10 @@ test("Aussetzen überspringt einen blockierten Spieler, ohne den Verlauf zu verl
   assert.equal(game.current, 1);
   assert.deepEqual(TridorGame.fromSnapshot(game.snapshot()).snapshot(), game.snapshot());
   assert.equal(actions.length, 1);
+  const withChains = TridorGame.gameAt({ startSnapshot: { ...startSnapshot, chainJumps: true }, actions }, 1);
+  assert.deepEqual(withChains.passes, []);
+  assert.equal(withChains.current, 0);
+  assert.deepEqual(withChains.legalMoves(0).sort((a, b) => a - b), [17, 23]);
 });
 
 test("Ungültige Startstände und Entscheidungen werden nicht geladen", () => {
@@ -156,6 +225,7 @@ test("Ungültige Startstände und Entscheidungen werden nicht geladen", () => {
   const { players } = startSnapshot;
   for (const changes of [
     { variant: undefined }, { variant: "triangle" }, { variant: "unknown" }, { n: 4 },
+    { chainJumps: true },
     { positions: [12, 12] }, { players: [players[0], players[0]] }, { players: [null, null] },
     { finishOrder: [0] }, { barricades: [["h:1,1", 2]] },
     { barricades: [["h:1,1", 0], ["h:3,3", 0]] },
@@ -167,15 +237,30 @@ test("Ungültige Startstände und Entscheidungen werden nicht geladen", () => {
   }
 });
 
+test("Import schützt die Identität laufender und archivierter Partien", () => {
+  const startSnapshot = create(3).snapshot();
+  const current = { id: "live", savedAt: 1, startSnapshot, actions: [] };
+  const archived = { ...current, id: "saved", savedAt: 2 };
+  const incoming = [
+    { ...current, id: "duplicate" }, { ...archived, id: "duplicate" },
+    { ...current, savedAt: 3 }, { ...archived, savedAt: 4 }, { ...archived, savedAt: 5 },
+  ];
+  const { records, added } = TridorStore.mergeGames([archived], incoming, current);
+  assert.deepEqual(records.map(r => r.savedAt), [5, 4, 3, 2]);
+  assert.equal(added.length, 3);
+  assert.equal(new Set([current, ...records].map(r => r.id)).size, 5);
+  assert.deepEqual(incoming.slice(2).map(r => r.id), ["live", "saved", "saved"]);
+});
+
 test("Gemischte Partienliste, Dubletten und Speicherfehler", () => {
-  const data = new Map([["tridor.games", "unverändert"]]);
+  const data = new Map([["tridor.games.v2", "Archiv"], ["tridor.session.v2", "Sitzung"]]);
   global.localStorage = {
     getItem: key => data.get(key) ?? null,
     setItem: (key, value) => data.set(key, value),
     removeItem: key => data.delete(key),
   };
   const records = [2, 3, 4].map(count => {
-    const game = create(count);
+    const game = create(count, 3, 1, count === 4);
     return {
       id: `game-${count}`, savedAt: count, startSnapshot: game.snapshot(),
       actions: [{ type: "move", cellId: game.legalMoves(0)[0], playedAt: 5 }],
@@ -186,12 +271,16 @@ test("Gemischte Partienliste, Dubletten und Speicherfehler", () => {
   assert.ok(TridorStore.saveArchive(merged.records).ok);
   const session = { record: records[0], k: 1, live: true };
   assert.ok(TridorStore.saveSession(session).ok);
+  assert.equal(TridorStore.saveSession({ ...session, k: 0 }).ok, false);
   assert.deepEqual(TridorStore.loadSession(), session);
+  assert.ok(TridorStore.saveSession(null).ok);
+  assert.equal(TridorStore.loadSession(), null);
   global.localStorage.setItem = () => { throw new Error("Speicher voll"); };
   assert.equal(TridorStore.saveArchive([]).ok, false);
   const archive = TridorStore.loadArchive().records;
   assert.deepEqual(archive, records.reverse());
   for (const record of archive) assert.ok(TridorGame.gameAt(record, 1));
-  assert.equal(data.get("tridor.games"), "unverändert");
+  assert.equal(data.get("tridor.games.v2"), "Archiv");
+  assert.equal(data.get("tridor.session.v2"), "Sitzung");
   delete global.localStorage;
 });
