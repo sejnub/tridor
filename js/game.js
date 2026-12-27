@@ -21,7 +21,7 @@
     nMin: 3,
     nMax: 12,
     bMin: 0,
-    bMax: 20,
+    bMax: 100,
   };
 
   function isIndex(value, list) {

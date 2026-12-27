@@ -202,7 +202,7 @@ Vor jeder Partie gibt es einen Einstellungsdialog.
 | Parameter | Bedeutung | Standard | Bereich |
 |-----------|-----------|----------|---------|
 | **N** | Kantenlänge des großen Dreiecks | **9** | **3 bis 12** |
-| **B** | Barrikaden pro Spieler | **10** | **0 bis 20** |
+| **B** | Barrikaden pro Spieler | **10** | **0 bis 100** |
 | **1. Spieler** | Farbe und Position des zuerst ziehenden Spielers | **Blau, oben** | Rot, Gelb oder Blau; Position links, rechts oder oben |
 | **2. Spieler** | Farbe des als Zweiten ziehenden Spielers | **Gelb** | eine der beiden übrigen Farben |
 
@@ -283,7 +283,7 @@ Ohne Barrikaden braucht jeder Spieler bei N = 9 mindestens **16** eigene Züge b
 ## 9. Getroffene Entscheidungen
 
 1. Standard **N = 9**, einstellbar von 3 bis 12
-2. Standard **B = 10**, einstellbar von 0 bis 20
+2. Standard **B = 10**, einstellbar von 0 bis 100
 3. Start auf dem eindeutigen Eckdreieck. Positionen sind links, rechts und oben; die Farbe wird vor der Partie zugeordnet
 4. Sieg auf einem Zielfeld mit ganzer Kante zur Gegenseite; Spitzenkontakt zählt nicht
 5. Die beiden Ecken der Gegenseite sind Zielfelder
