@@ -220,10 +220,12 @@
 
   function archiveRecord(source) {
     if (!source || !source.actions.length) return;
-    const stored = cloneRecord(source);
-    stored.savedAt = Date.now();
-    archive = TridorStore.upsertGame(archive, stored);
+    archive = TridorStore.upsertGame(archive, cloneRecord(source));
     persistArchive();
+  }
+
+  function playableRecord(item) {
+    return Boolean(TridorGame.gameAt(item, item.actions.length));
   }
 
   function endSession() {
@@ -1286,6 +1288,7 @@
     const next = cloneRecord(record);
     const cloned = TridorGame.cloneAction(action);
     if (!cloned) return false;
+    cloned.playedAt = Date.now();
     next.actions.push(cloned);
     const nextGame = TridorGame.gameAt(next, next.actions.length);
     if (!nextGame) return false;
@@ -1471,9 +1474,7 @@
   }
 
   function renderGames() {
-    const playable = archive.filter(function (item) {
-      return Boolean(TridorGame.gameAt(item, item.actions.length));
-    });
+    const playable = archive.filter(playableRecord);
     gamesEmpty.hidden = playable.length > 0;
     gameList.hidden = playable.length === 0;
     gameList.innerHTML = playable
@@ -1565,7 +1566,7 @@
     const item = archive.find(function (entry) {
       return entry.id === id;
     });
-    if (!item || !TridorGame.gameAt(item, item.actions.length)) return;
+    if (!item || !playableRecord(item)) return;
     endSession();
     cancelDrag();
     selectedBarricade = false;
@@ -1838,9 +1839,7 @@
 
   function restoreSession() {
     const loaded = TridorStore.loadArchive();
-    archive = loaded.records.filter(function (item) {
-      return Boolean(TridorGame.gameAt(item, item.actions.length));
-    });
+    archive = loaded.records.filter(playableRecord);
     if (loaded.ok && archive.length !== loaded.storedCount) persistArchive();
     const session = TridorStore.loadSession();
     if (session && TridorGame.gameAt(session.record, session.record.actions.length)) {

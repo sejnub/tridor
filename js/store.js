@@ -27,7 +27,7 @@
         typeof record === "object" &&
         typeof record.id === "string" &&
         record.id &&
-        typeof record.savedAt === "number" &&
+        Number.isFinite(record.savedAt) &&
         record.startSnapshot &&
         typeof record.startSnapshot === "object" &&
         Array.isArray(record.actions)
@@ -45,6 +45,12 @@
     );
   }
 
+  function newestFirst(records) {
+    return records.slice().sort(function (a, b) {
+      return b.savedAt - a.savedAt;
+    });
+  }
+
   function loadArchive() {
     const parsed = readJson(ARCHIVE_KEY);
     if (!parsed.ok) return { ok: false, records: [], storedCount: 0 };
@@ -52,7 +58,7 @@
     if (!Array.isArray(parsed.value)) return { ok: false, records: [], storedCount: 0 };
     return {
       ok: true,
-      records: parsed.value.filter(isRecordShape),
+      records: newestFirst(parsed.value.filter(isRecordShape)),
       storedCount: parsed.value.length,
     };
   }
@@ -88,8 +94,8 @@
     const next = records.filter(function (item) {
       return item.id !== record.id;
     });
-    next.unshift(record);
-    return next;
+    next.push(record);
+    return newestFirst(next);
   }
 
   function removeGame(records, id) {

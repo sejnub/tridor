@@ -589,14 +589,17 @@
 
   function cloneAction(action) {
     if (!action || typeof action !== "object") return null;
+    let cloned = null;
     if (action.type === "move" && Number.isInteger(action.cellId)) {
-      return { type: "move", cellId: action.cellId };
+      cloned = { type: "move", cellId: action.cellId };
+    } else if (action.type === "barricade" && typeof action.edgeKey === "string") {
+      cloned = { type: "barricade", edgeKey: action.edgeKey };
+    } else if (action.type === "continue") {
+      cloned = { type: "continue" };
     }
-    if (action.type === "barricade" && typeof action.edgeKey === "string") {
-      return { type: "barricade", edgeKey: action.edgeKey };
-    }
-    if (action.type === "continue") return { type: "continue" };
-    return null;
+    if (!cloned) return null;
+    if (Number.isFinite(action.playedAt)) cloned.playedAt = action.playedAt;
+    return cloned;
   }
 
   Game.create = function (settings) {
@@ -661,7 +664,7 @@
     const limit = Math.max(0, Math.min(step, record.actions.length));
     for (let i = 0; i < limit; i += 1) {
       const action = cloneAction(record.actions[i]);
-      if (!action || !game.applyDecision(action)) return null;
+      if (!action || !Number.isFinite(action.playedAt) || !game.applyDecision(action)) return null;
     }
     return game;
   };

@@ -194,7 +194,7 @@ Das kann vorkommen, wenn alle offenen Nachbarfelder besetzt sind, kein Sprung m�
 - Ein Feld, das die Gegenseite nur mit der Spitze berührt, beendet die Partie nicht und vergibt keinen Platz.
 - Können nach dem 1. Platz die übrigen Spieler nicht mehr ziehen, endet die Partie. Der 2. Platz bleibt dann offen.
 - Nach dem Spielende bleibt der letzte Stand sichtbar und kann analysiert werden.
-- Eine Partie ist Startstand plus Verlauf der Entscheidungen. Eine gespeicherte Partie ist unveränderlich.
+- Eine Partie ist Startstand plus Verlauf der Entscheidungen. Eine gespeicherte Partie ist unveränderlich. Jede Entscheidung im Verlauf trägt den Zeitpunkt, zu dem sie gemacht wurde.
 - Endet die Spielsitzung, wird der Verlauf gespeichert, sofern mindestens eine Entscheidung gespielt wurde. Das gilt bei Spielende, beim Verlassen und beim erneuten Öffnen nach einer Unterbrechung.
 - Laden öffnet die gespeicherte Partie in der Analyse am letzten Stand. Vor und Zurück gibt es nur in der Analyse.
 - **Neue Partie mit diesem Stand** beginnt eine neue Partie mit dem sichtbaren Analysestand.
