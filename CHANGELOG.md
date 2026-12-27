@@ -47,3 +47,5 @@
 - Eckfelder, die zwei Spielern als Zielfeld dienen, zeigen beide Zielfarben.
 - Barrikaden lassen sich nur mit Abstand zu den Treffpunkten der Kanten setzen.
 - Rechtsklick auf die freie Fläche um das Spielfeld öffnet **Letzten Zug rückgängig machen**. Nur der letzte Zug lässt sich zurücknehmen.
+- Das Dreieck im Favicon ist größer und lässt weniger Rand.
+- Das Menü **Letzten Zug rückgängig machen** bleibt einzeilig und wird vollständig im Fenster platziert.
