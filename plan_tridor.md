@@ -285,7 +285,7 @@ Die erste Version enthält:
 - Die Oberfläche verwendet eine Serifenschrift für Marke, Dialogtitel, Am Zug und Podestzahlen und eine serifenlose Schrift für die übrige Bedienung. Fließtext, Knöpfe, Formulare und Kastenüberschriften teilen dieselbe Grundgröße.
 - Neben dem Namen **Tridor** steht dasselbe Icon wie im Browser-Tab: goldenes Dreieck mit den drei Figurenfarben.
 - Unter dem Namen **Tridor** steht **Quoridor 4 3**.
-- Rechts neben Marke und Untertitel stehen Datum und Uhrzeit der geladenen Fassung. Über einen Server gilt die jüngste Spieldatei, bei direkt geöffneter `index.html` die Änderungszeit dieser Datei. Daran lässt sich erkennen, ob die letzte Version geladen ist.
+- Rechts neben Marke und Untertitel stehen Datum und Uhrzeit der geladenen Fassung. Die Zeit steht in der Seite selbst und ist deshalb in jedem Browser und an jedem Ort gleich, auch lokal und bei direkt geöffneter `index.html`. Daran lässt sich erkennen, ob die letzte Version geladen ist.
 
 ---
 

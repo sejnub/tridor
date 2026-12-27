@@ -1652,45 +1652,6 @@
     );
   }
 
-  function showCommitStamp(iso) {
-    const stamp = document.getElementById("commit-stamp");
-    const date = new Date(iso);
-    if (!stamp || Number.isNaN(date.getTime())) return;
-    stamp.dateTime = date.toISOString();
-    stamp.textContent = formatSavedAt(date.getTime());
-    stamp.title = "Zuletzt geändert";
-    stamp.hidden = false;
-  }
-
-  function newestTime(times) {
-    return times.reduce(function (best, value) {
-      if (!Number.isFinite(value)) return best;
-      return Number.isFinite(best) && best > value ? best : value;
-    }, NaN);
-  }
-
-  function loadCommitStamp() {
-    const documentTime = Date.parse(document.lastModified);
-    if (Number.isFinite(documentTime)) showCommitStamp(documentTime);
-    if (location.protocol === "file:") return;
-    const files = ["index.html", "styles.css", "js/board.js", "js/game.js", "js/store.js", "js/app.js"];
-    Promise.all(
-      files.map(function (path) {
-        return fetch(path, { method: "HEAD" })
-          .then(function (response) {
-            const value = response.headers.get("Last-Modified");
-            return value ? Date.parse(value) : NaN;
-          })
-          .catch(function () {
-            return NaN;
-          });
-      })
-    ).then(function (times) {
-      const latest = newestTime(times.concat(documentTime));
-      if (Number.isFinite(latest)) showCommitStamp(latest);
-    });
-  }
-
   function recordStatus(item) {
     const endGame = TridorGame.gameAt(item, item.actions.length);
     if (!endGame) return "";
@@ -2197,6 +2158,5 @@
     openSetup();
   }
 
-  loadCommitStamp();
   restoreSession();
 })();

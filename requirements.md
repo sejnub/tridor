@@ -197,7 +197,7 @@ Begriffe folgen dem Glossar der Spielanleitung: Figur, Barrikade, Feld, Zug, Zie
 - **R-168** Die Oberfläche verwendet zwei Schriften: eine Serifenschrift für Marke, Dialogtitel, Am Zug und Podestzahlen, eine serifenlose Schrift für die übrige Bedienung. Fließtext, Knöpfe, Formulare und Kastenüberschriften teilen dieselbe Grundgröße.
 - **R-169** Neben dem Namen **Tridor** steht dasselbe Icon wie im Browser-Tab: goldenes Dreieck mit den drei Figurenfarben.
 - **R-174** Unter dem Namen **Tridor** steht **Quoridor 4 3**.
-- **R-175** Rechts neben Marke und Untertitel stehen Datum und Uhrzeit der geladenen Fassung. Über einen Server gilt die jüngste Spieldatei, bei direkt geöffneter `index.html` die Änderungszeit dieser Datei. Daran lässt sich erkennen, ob die letzte Version geladen ist.
+- **R-175** Rechts neben Marke und Untertitel stehen Datum und Uhrzeit der geladenen Fassung. Die Zeit steht in der Seite selbst und ist deshalb in jedem Browser und an jedem Ort gleich, auch lokal und bei direkt geöffneter `index.html`. Daran lässt sich erkennen, ob die letzte Version geladen ist.
 
 ---
 

@@ -36,6 +36,7 @@
 
 ### Geändert
 
+- Die Zeit neben der Marke steht in der Seite selbst. Dieselbe Fassung zeigt deshalb in jedem Browser und an jedem Ort dieselbe Zeit, auch lokal und bei direkt geöffneter `index.html`.
 - Die Zeit neben der Marke gilt auch lokal. Über einen Server ist es die Änderungszeit der jüngsten Spieldatei, bei direkt geöffneter `index.html` die Änderungszeit dieser Datei.
 - Beim Ziehen liegt die Barrikadenvorschau 180 Pixel rechts vom Finger oder der Stiftspitze statt 90 Pixel rechts.
 - Um den Mittelpunkt der Felder bleibt ein Abstand. Dort lässt sich keine Barrikade setzen, damit nicht ein Pixel entscheidet, welche Kante getroffen wird.
