@@ -591,8 +591,7 @@ body.is-dragging-barricade {
 }
 
 .dialog input,
-.dialog select,
-.setup-fixed {
+.dialog select {
   background: #1f1a15;
   color: var(--ink);
   border: 1px solid var(--line);
@@ -603,6 +602,11 @@ body.is-dragging-barricade {
 .setup-fixed {
   display: flex;
   align-items: center;
+  background: #1f1a15;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 10px;
 }
 
 .setup-pair {
