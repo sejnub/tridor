@@ -971,8 +971,36 @@
     boardMenu.style.top = top + "px";
   }
 
+  function nearestMenuFit(clientX, clientY, width, height, step) {
+    let best = null;
+    let bestDist = Infinity;
+    const maxTop = window.innerHeight - height - 8;
+    const maxLeft = window.innerWidth - width - 8;
+
+    function consider(left, top) {
+      if (!boardMenuFits(left, top, width, height)) return;
+      const dist = (left - clientX) * (left - clientX) + (top - clientY) * (top - clientY);
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = { left: left, top: top };
+      }
+    }
+
+    if (maxLeft < 8 || maxTop < 8) return null;
+    for (let top = 8; top < maxTop; top += step) {
+      for (let left = 8; left < maxLeft; left += step) {
+        consider(left, top);
+      }
+      consider(maxLeft, top);
+    }
+    for (let left = 8; left < maxLeft; left += step) {
+      consider(left, maxTop);
+    }
+    consider(maxLeft, maxTop);
+    return best;
+  }
+
   function placeBoardMenu(clientX, clientY) {
-    setBoardMenuPosition(8, 8);
     const box = boardMenu.getBoundingClientRect();
     const width = box.width;
     const height = box.height;
@@ -986,36 +1014,23 @@
       const clamped = clampMenuPosition(candidates[i].left, candidates[i].top, width, height);
       if (boardMenuFits(clamped.left, clamped.top, width, height)) {
         setBoardMenuPosition(clamped.left, clamped.top);
-        return;
+        return true;
       }
     }
-    let best = null;
-    let bestDist = Infinity;
-    const step = 12;
-    const maxTop = window.innerHeight - height - 8;
-    const maxLeft = window.innerWidth - width - 8;
-    for (let top = 8; top <= maxTop; top += step) {
-      for (let left = 8; left <= maxLeft; left += step) {
-        if (!boardMenuFits(left, top, width, height)) continue;
-        const dist = (left - clientX) * (left - clientX) + (top - clientY) * (top - clientY);
-        if (dist < bestDist) {
-          bestDist = dist;
-          best = { left: left, top: top };
-        }
-      }
-    }
-    if (best) {
-      setBoardMenuPosition(best.left, best.top);
-      return;
-    }
-    const fallback = clampMenuPosition(clientX, clientY, width, height);
-    setBoardMenuPosition(fallback.left, fallback.top);
+    const fit = nearestMenuFit(clientX, clientY, width, height, 12) ||
+      nearestMenuFit(clientX, clientY, width, height, 4);
+    if (!fit) return false;
+    setBoardMenuPosition(fit.left, fit.top);
+    return true;
   }
 
   function showBoardMenu(clientX, clientY) {
     btnUndo.disabled = !canUndoLastZug();
     show(boardMenu);
-    placeBoardMenu(clientX, clientY);
+    if (!placeBoardMenu(clientX, clientY)) {
+      hideBoardMenu();
+      return;
+    }
     if (!btnUndo.disabled) btnUndo.focus();
   }
 
@@ -1472,6 +1487,12 @@
     if (!game) {
       analysisPanel.hidden = true;
       continueChoice.hidden = true;
+      boardSvg.innerHTML = "";
+      turnBox.innerHTML = "";
+      playerList.innerHTML = "";
+      barricadeTray.innerHTML = "";
+      statusLine.textContent = "";
+      modeHint.textContent = DEFAULT_HINT;
       return;
     }
     renderTurn();
@@ -1513,10 +1534,30 @@
     presentStand("");
   }
 
+  function clearStand() {
+    cancelDrag();
+    selectedBarricade = false;
+    hideBoardMenu();
+    hide(endOverlay);
+    record = null;
+    game = null;
+    ply = 0;
+    live = false;
+    persistSession();
+  }
+
   function deleteSaved(id) {
     if (!window.confirm("Diese gespeicherte Partie löschen?")) return;
     archive = TridorStore.removeGame(archive, id);
     persistArchive();
+    if (record && record.id === id) {
+      clearStand();
+      render();
+      setupCancel.hidden = true;
+      show(setupOverlay);
+      inputN.focus();
+      return;
+    }
     renderGames();
     requestAnimationFrame(fitBoardToHud);
   }
