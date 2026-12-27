@@ -11,6 +11,8 @@
 - Abrufbare deutsche Spielanleitung mit Glossar.
 - Barrikaden in der abgeschwächten Farbe des Spielers, der sie gesetzt hat.
 - Zugfelder mit kleinem Punkt; Barrikaden per Drag-and-drop, Antippen oder Rechtsklick auf eine innere Kante.
+- Nach dem ersten Sieg kann im Siegfenster gewählt werden, dass die beiden anderen Spieler um den 2. Platz weiterspielen.
+- Nach dem Spiel um den 2. Platz zeigt das Endfenster ein Siegerpodest mit den Farbkreisen der Spieler.
 
 ### Geändert
 
@@ -30,3 +32,4 @@
 - Die Obergrenze für B ist 100.
 - Im Einstellungsdialog hat jeder Spieler eine Zeile mit Farbe und Position. Wählbar sind Farbe und Position des 1. Spielers und die Farbe des 2. Spielers.
 - Das Spiel heißt Tridor.
+- Das Siegfenster nennt den Sieger mit seiner Farbe.
