@@ -695,8 +695,11 @@
         (cell.outerSides.indexOf("right") !== -1 ? 1 : 0) +
         (cell.outerSides.indexOf("left") !== -1 ? 1 : 0) +
         (cell.outerSides.indexOf("bottom") !== -1 ? 1 : 0);
-      if (goalCount > 1) polygon.classList.add("is-goal-dual");
-      else if (cell.outerSides.indexOf("right") !== -1) polygon.classList.add("is-goal-p1");
+      if (goalCount > 1) {
+        if (cell.outerSides.indexOf("bottom") === -1) polygon.classList.add("is-goal-p3");
+        else if (cell.outerSides.indexOf("right") === -1) polygon.classList.add("is-goal-p1");
+        else polygon.classList.add("is-goal-p2");
+      } else if (cell.outerSides.indexOf("right") !== -1) polygon.classList.add("is-goal-p1");
       else if (cell.outerSides.indexOf("left") !== -1) polygon.classList.add("is-goal-p2");
       else if (cell.outerSides.indexOf("bottom") !== -1) polygon.classList.add("is-goal-p3");
 

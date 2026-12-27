@@ -450,7 +450,6 @@ body.is-dragging-wall {
 .cell.is-goal-p1 { fill: #efd2cb; }
 .cell.is-goal-p2 { fill: #cfe0e3; }
 .cell.is-goal-p3 { fill: #efe0b8; }
-.cell.is-goal-dual { fill: #e7d3c4; }
 .cell.is-legal {
   cursor: pointer;
 }
