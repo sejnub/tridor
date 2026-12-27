@@ -49,3 +49,9 @@
 - Rechtsklick auf die freie Fläche um das Spielfeld öffnet **Letzten Zug rückgängig machen**. Nur der letzte Zug lässt sich zurücknehmen.
 - Das Dreieck im Favicon ist größer und lässt weniger Rand.
 - Das Menü **Letzten Zug rückgängig machen** bleibt einzeilig und wird vollständig im Fenster platziert.
+- Das Apple-Touch-Icon hat wieder einen deckenden Hintergrund.
+- Eine gelöschte Partie bleibt nach dem nächsten Öffnen gelöscht, auch wenn sie zuvor in der Analyse offen war.
+- Das Glossar nennt den Bereich von B und beschreibt Aussetzen als automatisches Weitergeben.
+- Die festen Werte im Einstellungsdialog haben denselben Rahmen wie die anderen Felder.
+- Das Rückgängig-Menü sucht bei Bedarf einen freien Platz im Fenster und bleibt weg, wenn keiner passt.
+- Gespeicherte Stände werden strenger geprüft, unter anderem auf doppelte Figuren, Barrikaden und Plätze.
