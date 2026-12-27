@@ -35,6 +35,7 @@
 
 ### Geändert
 
+- Ein Klick oder Tippen außerhalb des Fensters **Neue Partie** wirkt wie **Abbrechen**.
 - Ein Klick oder Tippen außerhalb des Fensters **Partie beendet** wirkt wie **Brett ansehen**.
 - Die Auf- und Ab-Tasten der Zahlenfelder im Einstellungsdialog stehen nebeneinander und sind größer.
 - Beim Ziehen liegt die Barrikadenvorschau 90 Pixel rechts vom Finger oder der Stiftspitze statt 45 Pixel rechts und 45 Pixel darunter.

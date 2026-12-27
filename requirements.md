@@ -147,7 +147,7 @@ Begriffe folgen dem Glossar der Spielanleitung: Figur, Barrikade, Feld, Zug, Zie
 - **R-125** Im Einstellungsdialog hat jeder Spieler eine Zeile mit Farbe und Position. Wählbar sind Farbe und Position des 1. Spielers und die Farbe des 2. Spielers. Die übrigen Werte werden angezeigt.
 - **R-126** Die Zahlenfelder für N und B haben eigene, größere Auf- und Ab-Tasten nebeneinander im Stil der Oberfläche.
 - **R-127** Leere oder ungültige Werte für N und B werden abgelehnt.
-- **R-128** **Neue Partie** öffnet den Einstellungsdialog erneut. Ist bereits eine Ansicht vorhanden, kann der Dialog mit Abbrechen oder Escape geschlossen werden, ohne die aktuelle Ansicht zu verwerfen.
+- **R-128** **Neue Partie** öffnet den Einstellungsdialog erneut. Ist bereits eine Ansicht vorhanden, kann der Dialog mit Abbrechen, Escape oder einem Klick außerhalb geschlossen werden, ohne die aktuelle Ansicht zu verwerfen.
 
 ---
 

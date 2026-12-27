@@ -2056,6 +2056,9 @@
   rulesOverlay.addEventListener("click", function (event) {
     if (event.target === rulesOverlay) closeRules();
   });
+  setupOverlay.addEventListener("click", function (event) {
+    if (event.target === setupOverlay) closeSetup();
+  });
 
   document.addEventListener("keydown", function (event) {
     if (event.key === "Escape") {

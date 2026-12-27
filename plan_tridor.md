@@ -265,7 +265,7 @@ Die erste Version enthält:
 - Die eigenen Zielfelder jedes Spielers sind an der jeweiligen Außenseite erkennbar, getrennt von den markierten Zugfeldern.
 - Hat der aktive Spieler keine legale Aktion, erscheint ein Hinweis und der Zug geht weiter.
 - Die Spielanleitung beginnt mit einem Glossar und erklärt danach Ziel, Ziehen, Springen, Barrikaden, Wegregel, Aussetzen und Bedienung.
-- Neue Partie öffnet den Einstellungsdialog erneut. Ist bereits eine Ansicht vorhanden, kann der Dialog mit Abbrechen oder Escape geschlossen werden, ohne die aktuelle Ansicht zu verwerfen. Leere oder ungültige Werte für N und B werden abgelehnt.
+- Neue Partie öffnet den Einstellungsdialog erneut. Ist bereits eine Ansicht vorhanden, kann der Dialog mit Abbrechen, Escape oder einem Klick außerhalb geschlossen werden, ohne die aktuelle Ansicht zu verwerfen. Leere oder ungültige Werte für N und B werden abgelehnt.
 - Unter **Partien** lädt Antippen oder Anklicken eine gespeicherte Partie in die Analyse. In der Analyse wechseln Anfang, Zurück, Vor und Ende den Stand. Antippen, Anklicken oder Ziehen auf dem Fortschrittsbalken wählt den Stand direkt.
 - In der Zeile **Partien** stehen rechts die Symbolbuttons **Exportieren** und **Importieren**. **Exportieren** speichert die Partienliste als Datei. **Importieren** übernimmt Partien aus einer Datei. Partien mit demselben Startzeitstempel werden ausgelassen, die übrigen dazugenommen.
 - Aus jedem Analysestand beginnt **Neue Partie mit diesem Stand** eine neue laufende Partie.
