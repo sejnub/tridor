@@ -437,9 +437,14 @@
       return "Startstand hat ungültige Plätze.";
     }
     if (!isPlayerIndex(snapshot.current)) return "Startstand hat keinen gültigen Spieler am Zug.";
+    if (typeof snapshot.continuingForSecond !== "boolean" || typeof snapshot.stalemate !== "boolean") {
+      return "Startstand hat einen ungültigen Spielstand.";
+    }
     const seenColors = {};
     const seenOrder = {};
+    const seenPositions = {};
     const cellCount = snapshot.n * snapshot.n;
+    let usedBarricades = 0;
     for (let i = 0; i < PLAYERS.length; i += 1) {
       if (!isIndex(snapshot.colors[i], COLORS) || seenColors[snapshot.colors[i]]) {
         return "Startstand hat ungültige Farben.";
@@ -449,14 +454,86 @@
         return "Startstand hat eine ungültige Reihenfolge.";
       }
       seenOrder[snapshot.order[i]] = true;
-      if (!Number.isInteger(snapshot.positions[i]) || snapshot.positions[i] < 0 || snapshot.positions[i] >= cellCount) {
+      if (
+        !Number.isInteger(snapshot.positions[i]) ||
+        snapshot.positions[i] < 0 ||
+        snapshot.positions[i] >= cellCount ||
+        seenPositions[snapshot.positions[i]]
+      ) {
         return "Startstand hat ungültige Figuren.";
       }
+      seenPositions[snapshot.positions[i]] = true;
       if (!Number.isInteger(snapshot.barricadesLeft[i]) || snapshot.barricadesLeft[i] < 0 || snapshot.barricadesLeft[i] > snapshot.b) {
         return "Startstand hat ungültige Restbarrikaden.";
       }
+      usedBarricades += snapshot.b - snapshot.barricadesLeft[i];
       if (snapshot.places[i] !== null && (!Number.isInteger(snapshot.places[i]) || snapshot.places[i] < 1 || snapshot.places[i] > 3)) {
         return "Startstand hat ungültige Plätze.";
+      }
+    }
+    if (usedBarricades !== snapshot.blocked.length) {
+      return "Startstand hat ungültige Barrikaden.";
+    }
+    const seenBlocked = {};
+    for (let i = 0; i < snapshot.blocked.length; i += 1) {
+      const key = snapshot.blocked[i];
+      if (typeof key !== "string" || !key || seenBlocked[key]) {
+        return "Startstand hat ungültige Barrikaden.";
+      }
+      seenBlocked[key] = true;
+    }
+    if (snapshot.barricadeOwner.length !== snapshot.blocked.length) {
+      return "Startstand hat ungültige Barrikaden.";
+    }
+    const seenOwners = {};
+    for (let i = 0; i < snapshot.barricadeOwner.length; i += 1) {
+      const entry = snapshot.barricadeOwner[i];
+      if (
+        !Array.isArray(entry) ||
+        typeof entry[0] !== "string" ||
+        !seenBlocked[entry[0]] ||
+        seenOwners[entry[0]] ||
+        !isPlayerIndex(entry[1])
+      ) {
+        return "Startstand hat ungültige Barrikaden.";
+      }
+      seenOwners[entry[0]] = true;
+    }
+    const ranked = {};
+    for (let i = 0; i < snapshot.finishOrder.length; i += 1) {
+      const player = snapshot.finishOrder[i];
+      if (!isPlayerIndex(player) || ranked[player] || snapshot.places[player] !== i + 1) {
+        return "Startstand hat ungültige Plätze.";
+      }
+      ranked[player] = i + 1;
+    }
+    for (let i = 0; i < PLAYERS.length; i += 1) {
+      const place = snapshot.places[i];
+      if ((place === 1 || place === 2) && ranked[i] !== place) {
+        return "Startstand hat ungültige Plätze.";
+      }
+      if (place === 3 && (snapshot.finishOrder.length < 2 || ranked[i])) {
+        return "Startstand hat ungültige Plätze.";
+      }
+    }
+    if (snapshot.continuingForSecond && snapshot.finishOrder.length < 1) {
+      return "Startstand hat ungültige Plätze.";
+    }
+    if (snapshot.lastAction !== null) {
+      const action = snapshot.lastAction;
+      if (!action || typeof action !== "object" || !isPlayerIndex(action.player)) {
+        return "Startstand hat eine ungültige letzte Aktion.";
+      }
+      if (action.type === "move") {
+        if (!Number.isInteger(action.cellId) || action.cellId < 0 || action.cellId >= cellCount) {
+          return "Startstand hat eine ungültige letzte Aktion.";
+        }
+      } else if (action.type === "barricade") {
+        if (typeof action.edgeKey !== "string" || !action.edgeKey) {
+          return "Startstand hat eine ungültige letzte Aktion.";
+        }
+      } else if (action.type !== "continue" && action.type !== "pass") {
+        return "Startstand hat eine ungültige letzte Aktion.";
       }
     }
     return null;
@@ -495,8 +572,8 @@
     game.current = snapshot.current;
     game.finishOrder = snapshot.finishOrder.slice();
     game.places = snapshot.places.slice();
-    game.continuingForSecond = Boolean(snapshot.continuingForSecond);
-    game.stalemate = Boolean(snapshot.stalemate);
+    game.continuingForSecond = snapshot.continuingForSecond;
+    game.stalemate = snapshot.stalemate;
     game.lastSettle = { passes: [], stalemate: game.stalemate };
     game.lastAction = snapshot.lastAction
       ? {
@@ -506,17 +583,12 @@
           edgeKey: snapshot.lastAction.edgeKey,
         }
       : null;
-    if (game.blocked.size !== snapshot.blocked.length) return null;
-    if (game.barricadeOwner.size !== snapshot.barricadeOwner.length) return null;
-    const ownersValid = snapshot.barricadeOwner.every(function (entry) {
-      return Array.isArray(entry) && game.blocked.has(entry[0]) && isPlayerIndex(entry[1]);
-    });
-    if (!ownersValid) return null;
     if (!snapshot.blocked.every(function (key) {
-      return game.isInnerEdge(key);
+      return game.isInnerEdge(key) && game.barricadeOwner.has(key);
     })) {
       return null;
     }
+    if (!game.isOver() && game.isFinished(game.current)) return null;
     return game;
   };
 
@@ -534,7 +606,6 @@
   };
 
   Game.cloneAction = cloneAction;
-  Game.snapshotError = snapshotError;
   Game.PLAYERS = PLAYERS;
   Game.COLORS = COLORS;
   Game.NEXT = NEXT;
