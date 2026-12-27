@@ -1,5 +1,6 @@
 (function () {
   const boardSvg = document.getElementById("board");
+  const boardPanel = boardSvg.parentElement;
   const boardMenu = document.getElementById("board-menu");
   const btnUndo = document.getElementById("btn-undo");
   const turnBox = document.getElementById("turn-box");
@@ -850,12 +851,9 @@
   }
 
   function clientToSvg(clientX, clientY) {
-    const point = boardSvg.createSVGPoint();
-    point.x = clientX;
-    point.y = clientY;
     const matrix = boardSvg.getScreenCTM();
     if (!matrix) return null;
-    return point.matrixTransform(matrix.inverse());
+    return new DOMPoint(clientX, clientY).matrixTransform(matrix.inverse());
   }
 
   function edgeHit(point, a, b) {
@@ -1050,19 +1048,16 @@
     hide(boardMenu);
   }
 
-  function hudCardRects() {
-    const cards = boardSvg.parentElement.querySelectorAll(".hud-left .card, .hud-right .card");
-    const rects = [];
-    for (let i = 0; i < cards.length; i += 1) {
-      const box = cards[i].getBoundingClientRect();
-      rects.push({
-        left: box.left,
-        top: box.top,
-        right: box.right,
-        bottom: box.bottom,
-      });
-    }
-    return rects;
+  function inset(rect, gap) {
+    return {
+      left: rect.left + gap, top: rect.top + gap,
+      right: rect.right - gap, bottom: rect.bottom - gap,
+    };
+  }
+
+  function hudCardRects(gap = 0) {
+    return Array.from(boardPanel.querySelectorAll(".board-hud .card"),
+      card => inset(card.getBoundingClientRect(), -gap));
   }
 
   function rectsOverlap(a, b) {
@@ -1105,11 +1100,7 @@
   function isOnHudCard(clientX, clientY, target) {
     if (target && target.closest && target.closest(".board-hud .card")) return true;
     const point = { x: clientX, y: clientY };
-    const cards = hudCardRects();
-    for (let i = 0; i < cards.length; i += 1) {
-      if (pointInRect(point, cards[i])) return true;
-    }
-    return false;
+    return hudCardRects().some(rect => pointInRect(point, rect));
   }
 
   function clampMenuPosition(left, top, width, height) {
@@ -1120,7 +1111,8 @@
     };
   }
 
-  function boardMenuFits(left, top, width, height) {
+  function boardMenuFits(left, top, layout) {
+    const { width, height, triangle, fieldPad, cards } = layout;
     const margin = 8;
     if (left < margin || top < margin) return false;
     if (left + width > window.innerWidth - margin) return false;
@@ -1131,37 +1123,8 @@
       right: left + width,
       bottom: top + height,
     };
-    const triangle = triangleCorners();
-    const fieldPad = playingFieldMarginPx();
-    if (
-      triangle &&
-      rectHitsTriangle(
-        {
-          left: rect.left - fieldPad,
-          top: rect.top - fieldPad,
-          right: rect.right + fieldPad,
-          bottom: rect.bottom + fieldPad,
-        },
-        triangle
-      )
-    ) {
-      return false;
-    }
-    const cards = hudCardRects();
-    const cardGap = 8;
-    for (let i = 0; i < cards.length; i += 1) {
-      if (
-        rectsOverlap(rect, {
-          left: cards[i].left - cardGap,
-          top: cards[i].top - cardGap,
-          right: cards[i].right + cardGap,
-          bottom: cards[i].bottom + cardGap,
-        })
-      ) {
-        return false;
-      }
-    }
-    return true;
+    if (triangle && rectHitsTriangle(inset(rect, -fieldPad), triangle)) return false;
+    return !cards.some(card => rectsOverlap(rect, card));
   }
 
   function setBoardMenuPosition(left, top) {
@@ -1169,16 +1132,16 @@
     boardMenu.style.top = top + "px";
   }
 
-  function nearestMenuFit(clientX, clientY, width, height, step) {
+  function nearestMenuFit(clientX, clientY, layout, step) {
+    const { width, height } = layout;
     let best = null;
     let bestDist = Infinity;
     const maxTop = window.innerHeight - height - 8;
     const maxLeft = window.innerWidth - width - 8;
 
     function consider(left, top) {
-      if (!boardMenuFits(left, top, width, height)) return;
       const dist = (left - clientX) * (left - clientX) + (top - clientY) * (top - clientY);
-      if (dist < bestDist) {
+      if (dist < bestDist && boardMenuFits(left, top, layout)) {
         bestDist = dist;
         best = { left: left, top: top };
       }
@@ -1199,9 +1162,11 @@
   }
 
   function placeBoardMenu(clientX, clientY) {
-    const box = boardMenu.getBoundingClientRect();
-    const width = box.width;
-    const height = box.height;
+    const { width, height } = boardMenu.getBoundingClientRect();
+    const layout = {
+      width, height, triangle: triangleCorners(),
+      fieldPad: playingFieldMarginPx(), cards: hudCardRects(HUD_BOARD_GAP),
+    };
     const candidates = [
       { left: clientX, top: clientY },
       { left: clientX - width, top: clientY },
@@ -1210,13 +1175,13 @@
     ];
     for (let i = 0; i < candidates.length; i += 1) {
       const clamped = clampMenuPosition(candidates[i].left, candidates[i].top, width, height);
-      if (boardMenuFits(clamped.left, clamped.top, width, height)) {
+      if (boardMenuFits(clamped.left, clamped.top, layout)) {
         setBoardMenuPosition(clamped.left, clamped.top);
         return true;
       }
     }
-    const fit = nearestMenuFit(clientX, clientY, width, height, 12) ||
-      nearestMenuFit(clientX, clientY, width, height, 4);
+    const fit = nearestMenuFit(clientX, clientY, layout, 12) ||
+      nearestMenuFit(clientX, clientY, layout, 4);
     if (!fit) return false;
     setBoardMenuPosition(fit.left, fit.top);
     return true;
@@ -1469,22 +1434,14 @@
     applyDecision({ type: "continue" });
   }
 
-  function svgPointToClient(point) {
-    const matrix = boardSvg.getScreenCTM();
-    if (!matrix) return null;
-    const mapped = boardSvg.createSVGPoint();
-    mapped.x = point.x;
-    mapped.y = point.y;
-    const client = mapped.matrixTransform(matrix);
-    return { x: client.x, y: client.y };
-  }
-
   function triangleCorners() {
     if (!game) return null;
-    const corners = game.board.outerCorners.map(function (point) {
-      return svgPointToClient(svgPoint(point, game.board));
+    const matrix = boardSvg.getScreenCTM();
+    if (!matrix) return null;
+    return game.board.outerCorners.map(function (point) {
+      const { x, y } = svgPoint(point, game.board);
+      return new DOMPoint(x, y).matrixTransform(matrix);
     });
-    return corners.every(Boolean) ? corners : null;
   }
 
   function pointInTriangle(point, a, b, c) {
@@ -1560,55 +1517,27 @@
   const BOARD_EDGE_GAP = 8;
   const HUD_BOARD_GAP = 8;
 
-  function hudOverlapsBoard() {
-    const triangle = triangleCorners();
-    if (!triangle) return false;
-    const cards = hudCardRects();
-    for (let i = 0; i < cards.length; i += 1) {
-      const rect = {
-        left: cards[i].left - HUD_BOARD_GAP,
-        top: cards[i].top - HUD_BOARD_GAP,
-        right: cards[i].right + HUD_BOARD_GAP,
-        bottom: cards[i].bottom + HUD_BOARD_GAP,
+  // Test candidate transforms in screen coordinates without forcing layout
+  // for every step of the search.
+  function bestBoardShift(layout, scale) {
+    const { corners, center, panel, cards } = layout;
+    const scaled = corners.map(function (point) {
+      return {
+        x: center.x + (point.x - center.x) * scale,
+        y: center.y + (point.y - center.y) * scale,
       };
-      if (rectHitsTriangle(rect, triangle)) return true;
-    }
-    return false;
-  }
-
-  function setBoardTransform(scale, x, y) {
-    boardSvg.style.transform =
-      scale === 1 && x === 0 && y === 0
-        ? ""
-        : "translate(" + x + "px, " + y + "px) scale(" + scale + ")";
-  }
-
-  function boardInsidePanel() {
-    const triangle = triangleCorners();
-    const panel = boardSvg.parentElement.getBoundingClientRect();
-    if (!triangle) return false;
-    return triangle.every(function (point) {
-      return (
-        point.x >= panel.left + BOARD_EDGE_GAP &&
-        point.x <= panel.right - BOARD_EDGE_GAP &&
-        point.y >= panel.top + BOARD_EDGE_GAP &&
-        point.y <= panel.bottom - BOARD_EDGE_GAP
-      );
     });
-  }
-
-  function boardFits(scale, x, y) {
-    setBoardTransform(scale, x, y);
-    return boardInsidePanel() && !hudOverlapsBoard();
-  }
-
-  function bestBoardShift(scale) {
     let best = null;
     function consider(x, y) {
-      if (!boardFits(scale, x, y)) return;
       const dist = x * x + y * y;
-      if (!best || dist < best.dist) best = { x: x, y: y, dist: dist };
+      if (best && best.dist <= dist) return;
+      if (!scaled.every(point => pointInRect({ x: point.x + x, y: point.y + y }, panel))) return;
+      const triangle = scaled.map(point => ({ x: point.x + x, y: point.y + y }));
+      if (cards.some(rect => rectHitsTriangle(rect, triangle))) return;
+      best = { x, y, dist };
     }
+    consider(0, 0);
+    if (best) return best;
     for (let y = -160; y <= 160; y += 8) {
       for (let x = -160; x <= 160; x += 8) consider(x, y);
     }
@@ -1623,14 +1552,24 @@
   function fitBoardToHud() {
     if (!game || !boardSvg.parentElement) return;
     boardSvg.style.transform = "";
-    if (window.matchMedia("(max-width: 900px)").matches) return;
-    if (boardFits(1, 0, 0)) return;
+    if (getComputedStyle(boardPanel.querySelector(".board-hud")).position !== "absolute") return;
+    const corners = triangleCorners();
+    if (!corners) return;
+    const box = boardSvg.getBoundingClientRect();
+    const layout = {
+      corners,
+      center: { x: box.left + box.width / 2, y: box.top + box.height / 2 },
+      panel: inset(boardPanel.getBoundingClientRect(), BOARD_EDGE_GAP),
+      cards: hudCardRects(HUD_BOARD_GAP),
+    };
+    if (corners.every(point => pointInRect(point, layout.panel)) &&
+        !layout.cards.some(rect => rectHitsTriangle(rect, corners))) return;
     let low = 0.55;
     let high = 1;
     let best = null;
     for (let i = 0; i < 12; i += 1) {
       const mid = (low + high) / 2;
-      const shift = bestBoardShift(mid);
+      const shift = bestBoardShift(layout, mid);
       if (shift) {
         best = { scale: mid, x: shift.x, y: shift.y };
         low = mid;
@@ -1638,11 +1577,9 @@
         high = mid;
       }
     }
-    if (best) {
-      setBoardTransform(best.scale, best.x, best.y);
-      return;
-    }
-    boardSvg.style.transform = "scale(0.55)";
+    boardSvg.style.transform = best
+      ? `translate(${best.x}px, ${best.y}px) scale(${best.scale})`
+      : "scale(0.55)";
   }
 
   function pad2(value) {
