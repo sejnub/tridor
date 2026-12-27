@@ -35,6 +35,7 @@
 
 ### Geändert
 
+- Beim Ziehen liegt die Barrikadenvorschau 180 Pixel rechts vom Finger oder der Stiftspitze statt 90 Pixel rechts.
 - Um den Mittelpunkt der Felder bleibt ein Abstand. Dort lässt sich keine Barrikade setzen, damit nicht ein Pixel entscheidet, welche Kante getroffen wird.
 - Escape schließt das Fenster **Partie beendet** und wirkt wie **Brett ansehen**.
 - Ein Klick oder Tippen außerhalb des Fensters **Neue Partie** wirkt wie **Abbrechen**.

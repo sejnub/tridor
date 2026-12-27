@@ -61,7 +61,7 @@
   const TOUCH_THRESHOLD = 10;
   const HOLD_MS = 500;
   const TOUCH_EDGE_RADIUS = 0.18;
-  const TOUCH_DRAG_OFFSET = 90;
+  const TOUCH_DRAG_OFFSET = 180;
   const GOAL_STROKE = 0.16;
   const CELL_STROKE = 0.026;
   const PAD = 0.24;
