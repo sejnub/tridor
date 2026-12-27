@@ -338,10 +338,6 @@
       modeHint.textContent = `Wähle, ob um den ${game.nextPlace}. Platz weitergespielt wird.`;
       return;
     }
-    if (!game.awaitingDecision()) {
-      modeHint.textContent = "Die Partie ist beendet.";
-      return;
-    }
     if (selectedBarricade) {
       modeHint.textContent = touchMode
         ? "Tippe auf eine innere Kante. Zum Abwählen tippe erneut auf die Barrikade."
@@ -357,10 +353,8 @@
         : "Klicke ein Feld mit Punkt oder setze eine Barrikade per Rechtsklick auf eine innere Kante.";
     } else if (canMove) {
       modeHint.textContent = moveHint + (hasBarricades ? " Derzeit ist keine Barrikade setzbar." : "");
-    } else if (canBarricade) {
-      modeHint.textContent = placeHint;
     } else {
-      modeHint.textContent = "Keine legale Aktion.";
+      modeHint.textContent = placeHint;
     }
   }
 
@@ -372,9 +366,9 @@
     return `${player + 1}. Spieler`;
   }
 
-  function sideColor(side) {
+  function goalColor(side) {
     const player = game.board.goalSides.indexOf(side);
-    return player < 0 ? "var(--line)" : colorOf(player).color;
+    return player < 0 ? null : colorOf(player);
   }
 
   function isZug(action) {
@@ -1051,13 +1045,9 @@
   }
 
   function goalPaint(cell, defs) {
-    const owners = game.goalPlayersForCell(cell.id);
-    if (owners.length === 1) {
-      return colorOf(owners[0]).goalFill;
-    }
-    if (owners.length !== 2 || cell.outerEdges.length !== 2) {
-      return null;
-    }
+    const paints = cell.outerEdges.map(edge => goalColor(edge.side)).filter(Boolean);
+    if (!paints.length) return null;
+    if (paints.length === 1) return paints[0].goalFill;
     const from = svgPoint(cell.outerEdges[0].mid, game.board);
     const to = svgPoint(cell.outerEdges[1].mid, game.board);
     const gradient = svgEl("linearGradient");
@@ -1068,13 +1058,10 @@
     gradient.setAttribute("y1", from.y);
     gradient.setAttribute("x2", to.x);
     gradient.setAttribute("y2", to.y);
-    [
-      colorOf(game.board.goalSides.indexOf(cell.outerEdges[0].side)).goalFill,
-      colorOf(game.board.goalSides.indexOf(cell.outerEdges[1].side)).goalFill,
-    ].forEach(function (fill, index) {
+    paints.forEach(function (paint, index) {
       const stop = svgEl("stop");
       stop.setAttribute("offset", index === 0 ? "0%" : "100%");
-      stop.setAttribute("stop-color", fill);
+      stop.setAttribute("stop-color", paint.goalFill);
       gradient.appendChild(stop);
     });
     defs.appendChild(gradient);
@@ -1094,7 +1081,7 @@
     const defs = svgEl("defs");
     boardSvg.appendChild(defs);
 
-    const legalMoves = !canPlayMove() || selectedBarricade ? [] : game.legalMoves(currentPlayer());
+    const legalMoves = !canPlayMove() || aimingBarricade() ? [] : game.legalMoves(currentPlayer());
     board.cells.forEach(function (cell) {
       const polygon = svgEl("polygon");
       polygon.setAttribute("points", polygonPoints(cell, board));
@@ -1142,7 +1129,6 @@
         side,
         GOAL_STROKE / 2 - CELL_STROKE / 2
       );
-      if (points.length < 2) return;
       const line = svgEl("polyline");
       line.setAttribute(
         "points",
@@ -1154,7 +1140,7 @@
           .join(" ")
       );
       line.setAttribute("class", "side-goal");
-      line.setAttribute("stroke", sideColor(side));
+      line.setAttribute("stroke", goalColor(side)?.color ?? "var(--line)");
       boardSvg.appendChild(line);
     });
 

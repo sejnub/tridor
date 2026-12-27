@@ -63,10 +63,6 @@
       return this.finishOrder.length + 1;
     }
 
-    goalPlayersForCell(cell) {
-      return this.board.goals.flatMap((goals, i) => goals.has(cell) ? [i] : []);
-    }
-
     hasPath(player, blocked) {
       const goals = this.board.goals[player];
       const seen = new Set([this.positions[player]]);
