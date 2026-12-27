@@ -197,7 +197,7 @@ Das kann vorkommen, wenn alle offenen Nachbarfelder besetzt sind, kein Sprung m�
 - Ist die Partie beendet und wurde der 2. Platz ausgespielt, zeigt der Kasten **Am Zug** die volle Rangliste.
 - Eine Partie ist Startstand plus Verlauf der Entscheidungen. Eine gespeicherte Partie ist unveränderlich. Jede Entscheidung im Verlauf trägt den Zeitpunkt, zu dem sie gemacht wurde.
 - Endet die Spielsitzung, wird der Verlauf gespeichert, sofern mindestens eine Entscheidung gespielt wurde. Das gilt bei Spielende, beim Verlassen und beim erneuten Öffnen nach einer Unterbrechung.
-- Laden öffnet die gespeicherte Partie in der Analyse am letzten Stand. Vor und Zurück gibt es nur in der Analyse.
+- Laden öffnet die gespeicherte Partie in der Analyse am letzten Stand. Vor und Zurück gibt es nur in der Analyse. Ein Klick oder Ziehen auf dem Fortschrittsbalken wählt den Stand direkt.
 - **Neue Partie mit diesem Stand** beginnt eine neue Partie mit dem sichtbaren Analysestand.
 
 ---
@@ -262,7 +262,7 @@ Die erste Version enthält:
 - Hat der aktive Spieler keine legale Aktion, erscheint ein Hinweis und der Zug geht weiter.
 - Die Spielanleitung beginnt mit einem Glossar und erklärt danach Ziel, Ziehen, Springen, Barrikaden, Wegregel, Aussetzen und Bedienung.
 - Neue Partie öffnet den Einstellungsdialog erneut. Ist bereits eine Ansicht vorhanden, kann der Dialog mit Abbrechen oder Escape geschlossen werden, ohne die aktuelle Ansicht zu verwerfen. Leere oder ungültige Werte für N und B werden abgelehnt.
-- Unter **Spieler** stehen die gespeicherten Partien. Ein Klick lädt die Partie in die Analyse. In der Analyse wechseln Anfang, Zurück, Vor und Ende den Stand.
+- Unter **Spieler** stehen die gespeicherten Partien. Ein Klick lädt die Partie in die Analyse. In der Analyse wechseln Anfang, Zurück, Vor und Ende den Stand. Ein Klick oder Ziehen auf dem Fortschrittsbalken wählt den Stand direkt.
 - In der Zeile **Partien** stehen rechts die Symbolbuttons **Exportieren** und **Importieren**. **Exportieren** speichert die Partienliste als Datei. **Importieren** übernimmt Partien aus einer Datei. Partien mit demselben Startzeitstempel werden ausgelassen, die übrigen dazugenommen.
 - Aus jedem Analysestand beginnt **Neue Partie mit diesem Stand** eine neue laufende Partie.
 

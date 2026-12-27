@@ -38,7 +38,9 @@
   const analysisPanel = document.getElementById("analysis-panel");
   const analysisStep = document.getElementById("analysis-step");
   const analysisProgress = document.getElementById("analysis-progress");
+  const analysisProgressTrack = document.getElementById("analysis-progress-track");
   const analysisProgressFill = document.getElementById("analysis-progress-fill");
+  const analysisProgressThumb = document.getElementById("analysis-progress-thumb");
   const btnFirst = document.getElementById("btn-first");
   const btnPrev = document.getElementById("btn-prev");
   const btnNext = document.getElementById("btn-next");
@@ -70,6 +72,7 @@
   let lastFocus = null;
   let endDismissed = false;
   let undoFloor = 0;
+  let analysisSeekId = null;
   let renderedGamesHtml = null;
 
   function hexToRgb(hex) {
@@ -481,17 +484,21 @@
     return number ? number + ". Zug" : "";
   }
 
+  function standLabel() {
+    const total = record ? record.actions.length : 0;
+    return "Stand " + ply + " von " + total;
+  }
+
+  function choosingStand() {
+    return analysisSeekId !== null;
+  }
+
   function setTurnStatus() {
     if (!game) return;
     if (canAnalyze()) {
       const zug = zugLabel();
       statusLine.textContent =
-        "Analyse · Stand " +
-        ply +
-        " von " +
-        record.actions.length +
-        (zug ? " · " + zug : "") +
-        ".";
+        "Analyse · " + standLabel() + (zug ? " · " + zug : "") + ".";
       return;
     }
     if (game.canContinueForSecond()) {
@@ -701,11 +708,18 @@
     else setTurnStatus();
     const showContinue = canPlay() && game.canContinueForSecond();
     const showFinished = atEnd() && !game.awaitingDecision();
-    if ((showContinue || showFinished) && !endDismissed && !overlayOpen(setupOverlay) && !overlayOpen(rulesOverlay)) {
+    const showEndOverlay = showContinue || showFinished;
+    if (
+      showEndOverlay &&
+      !choosingStand() &&
+      !endDismissed &&
+      !overlayOpen(setupOverlay) &&
+      !overlayOpen(rulesOverlay)
+    ) {
       const view = endPresentation();
       if (!notes) statusLine.textContent = view.status;
       showEnd();
-    } else if (!showContinue && !showFinished) {
+    } else if (choosingStand() || !showEndOverlay) {
       hide(endOverlay);
     }
   }
@@ -1654,12 +1668,19 @@
   function renderAnalysis() {
     const analyzing = canAnalyze();
     analysisPanel.hidden = !analyzing;
-    if (!analyzing) return;
+    if (!analyzing) {
+      analysisSeekId = null;
+      return;
+    }
     const total = record.actions.length;
-    analysisStep.textContent = "Stand " + ply + " von " + total;
+    const ratio = total === 0 ? 0 : ply / total;
+    const label = standLabel();
+    analysisStep.textContent = label;
     analysisProgress.setAttribute("aria-valuemax", String(total));
     analysisProgress.setAttribute("aria-valuenow", String(ply));
-    analysisProgressFill.style.width = (total === 0 ? 0 : (ply / total) * 100) + "%";
+    analysisProgress.setAttribute("aria-valuetext", label);
+    analysisProgressFill.style.width = ratio * 100 + "%";
+    analysisProgressThumb.style.left = ratio * 100 + "%";
     btnFirst.disabled = ply <= 0;
     btnPrev.disabled = ply <= 0;
     btnNext.disabled = ply >= total;
@@ -1670,6 +1691,7 @@
     renderGames();
     if (!game) {
       analysisPanel.hidden = true;
+      analysisSeekId = null;
       continueChoice.hidden = true;
       boardSvg.innerHTML = "";
       boardSvg.style.transform = "";
@@ -1702,6 +1724,27 @@
       syncView();
       return;
     }
+    if (!choosingStand()) persistSession();
+    presentStand("");
+  }
+
+  function plyFromProgressX(clientX) {
+    const total = record ? record.actions.length : 0;
+    const rect = analysisProgressTrack.getBoundingClientRect();
+    if (total <= 0 || rect.width <= 0) return 0;
+    const ratio = (clientX - rect.left) / rect.width;
+    return Math.round(Math.max(0, Math.min(1, ratio)) * total);
+  }
+
+  function seekAnalysis(event) {
+    if (analysisSeekId !== event.pointerId) return;
+    setPly(plyFromProgressX(event.clientX));
+  }
+
+  function stopAnalysisSeek(event) {
+    if (!choosingStand() || analysisSeekId !== event.pointerId) return;
+    analysisSeekId = null;
+    if (!canAnalyze()) return;
     persistSession();
     presentStand("");
   }
@@ -1834,6 +1877,18 @@
   btnLast.addEventListener("click", function () {
     setPly(record ? record.actions.length : 0);
   });
+  analysisProgress.addEventListener("pointerdown", function (event) {
+    if (!canAnalyze() || event.button !== 0 || choosingStand()) return;
+    event.preventDefault();
+    analysisSeekId = event.pointerId;
+    analysisProgress.focus();
+    analysisProgress.setPointerCapture(event.pointerId);
+    seekAnalysis(event);
+  });
+  analysisProgress.addEventListener("pointermove", seekAnalysis);
+  analysisProgress.addEventListener("pointerup", stopAnalysisSeek);
+  analysisProgress.addEventListener("pointercancel", stopAnalysisSeek);
+  analysisProgress.addEventListener("lostpointercapture", stopAnalysisSeek);
   btnExport.addEventListener("click", exportGames);
   btnImport.addEventListener("click", function () {
     importFile.click();
@@ -1953,12 +2008,12 @@
       return;
     }
     if (!topOverlay() && canAnalyze()) {
-      if (event.key === "ArrowLeft") {
+      if (event.key === "ArrowLeft" || event.key === "ArrowDown") {
         event.preventDefault();
         setPly(ply - 1);
         return;
       }
-      if (event.key === "ArrowRight") {
+      if (event.key === "ArrowRight" || event.key === "ArrowUp") {
         event.preventDefault();
         setPly(ply + 1);
         return;

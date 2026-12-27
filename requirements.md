@@ -3,7 +3,7 @@
 Dieses Dokument sammelt alle bisher aufgetauchten Anforderungen an Tridor.
 Maßgeblich ist der aktuelle Stand. Frühere Fassungen, die später ersetzt wurden, stehen in Abschnitt 16.
 
-Begriffe folgen dem Glossar der Spielanleitung: Figur, Barrikade, Feld, Zug, Zielfeld, Partie, Partienliste, Startzeitstempel, Analyse, Stand, Rangliste.
+Begriffe folgen dem Glossar der Spielanleitung: Figur, Barrikade, Feld, Zug, Zielfeld, Partie, Partienliste, Startzeitstempel, Analyse, Stand, Fortschrittsbalken, Rangliste.
 
 ---
 
@@ -205,8 +205,8 @@ Begriffe folgen dem Glossar der Spielanleitung: Figur, Barrikade, Feld, Zug, Zie
 - **R-183** Wird das Browserfenster während einer Partie geschlossen, liegt diese Partie nach dem nächsten Öffnen in der Liste und ist bis zum letzten Stand analysierbar.
 - **R-184** Unter **Spieler** steht die Liste **Partien**. Ein Klick lädt die Partie in die Analyse.
 - **R-185** Laden öffnet die gespeicherte Partie in der Analyse am letzten Stand. Eine geladene Partie wird nicht fortgesetzt; aus einem Stand entsteht eine neue Partie.
-- **R-186** In der Analyse kann der Stand vor und zurück gewechselt werden. Vor und Zurück gibt es nur in der Analyse.
-- **R-187** Die Analyse zeigt den Stand mit einem Fortschrittsbalken und Symboltasten für Anfang, Zurück, Vor und Ende.
+- **R-186** In der Analyse kann der Stand vor, zurück und direkt gewechselt werden. Vor und Zurück gibt es nur in der Analyse.
+- **R-187** Die Analyse zeigt den Stand mit einem Fortschrittsbalken und Symboltasten für Anfang, Zurück, Vor und Ende. Ein Klick oder Ziehen auf dem Fortschrittsbalken wählt den Stand direkt.
 - **R-188** Aus jedem Analysestand beginnt **Neue Partie mit diesem Stand** eine neue laufende Partie.
 - **R-189** Die Partienliste nennt den Startzeitstempel, N, die Zahl der Züge und einen kurzen Status.
 - **R-190** Der Status steht kurz als **...**, **1.** oder **1.2.3.** Unvollendet wird an dieser Stelle durch **...** abgekürzt.

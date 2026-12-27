@@ -68,8 +68,13 @@
               <ul id="game-list" class="game-list" hidden></ul>
               <div id="analysis-panel" class="analysis-panel" hidden>
                 <p id="analysis-step" class="analysis-step"></p>
-                <div id="analysis-progress" class="analysis-progress" role="progressbar" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-label="Fortschritt der Analyse">
-                  <span id="analysis-progress-fill" class="analysis-progress-fill"></span>
+                <div id="analysis-progress" class="analysis-progress" role="slider" tabindex="0" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-label="Stand der Analyse">
+                  <span id="analysis-progress-track" class="analysis-progress-track">
+                    <span class="analysis-progress-clip">
+                      <span id="analysis-progress-fill" class="analysis-progress-fill"></span>
+                    </span>
+                    <span id="analysis-progress-thumb" class="analysis-progress-thumb"></span>
+                  </span>
                 </div>
                 <div class="analysis-nav">
                   <button type="button" id="btn-first" class="btn btn-ghost analysis-btn" aria-label="Anfang" title="Anfang">
@@ -270,7 +275,11 @@
             </div>
             <div>
               <dt>Analyse</dt>
-              <dd>Betrachten einer gespeicherten Partie, Entscheidung um Entscheidung vor und zurück.</dd>
+              <dd>Betrachten einer gespeicherten Partie. Der Stand lässt sich vor, zurück oder direkt wählen.</dd>
+            </div>
+            <div>
+              <dt>Fortschrittsbalken</dt>
+              <dd>Anzeige des Stands in der Analyse. Ein Klick oder Ziehen wählt den Stand direkt.</dd>
             </div>
             <div>
               <dt>Stand</dt>
@@ -385,7 +394,7 @@
             <li>Anleitung: jederzeit über den Knopf Anleitung öffnen.</li>
             <li>Neue Partie: Einstellungen für N, B, Farbe und Position erneut wählen. Abbrechen kehrt zur aktuellen Ansicht zurück.</li>
             <li>Partien: gespeicherte Partien stehen unter Spieler. Ein Klick lädt die Partie in die Analyse. Exportieren speichert die Partienliste als Datei. Importieren übernimmt die übrigen Partien und lässt Partien mit demselben Startzeitstempel aus.</li>
-            <li>Analyse: Anfang, Zurück, Vor und Ende wechseln den Stand. Vor und Zurück gibt es nur in der Analyse.</li>
+            <li>Analyse: Anfang, Zurück, Vor und Ende wechseln den Stand. Ein Klick oder Ziehen auf dem Fortschrittsbalken wählt den Stand direkt. Vor und Zurück gibt es nur in der Analyse.</li>
             <li>Neue Partie mit diesem Stand: beginnt eine neue Partie mit dem sichtbaren Stand der Analyse.</li>
           </ul>
         </div>

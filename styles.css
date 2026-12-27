@@ -437,7 +437,31 @@ body.is-dragging-barricade {
 }
 
 .analysis-progress {
+  --thumb-size: 14px;
+  position: relative;
+  height: 20px;
+  padding: 0 calc(var(--thumb-size) / 2);
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+}
+
+.analysis-progress:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.analysis-progress-track {
+  position: relative;
+  display: block;
+  top: 50%;
   height: 8px;
+  transform: translateY(-50%);
+}
+
+.analysis-progress-clip {
+  display: block;
+  height: 100%;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: #3a3127;
@@ -449,6 +473,19 @@ body.is-dragging-barricade {
   height: 100%;
   width: 0;
   background: var(--accent);
+}
+
+.analysis-progress-thumb {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: var(--thumb-size);
+  height: var(--thumb-size);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--accent);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
 }
 
 .analysis-nav {
