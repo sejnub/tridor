@@ -247,7 +247,7 @@ select {
 }
 
 .barricade-token:active,
-body.is-dragging-wall .barricade-token {
+body.is-dragging-barricade .barricade-token {
   cursor: grabbing;
 }
 
@@ -272,7 +272,7 @@ body.is-dragging-wall .barricade-token {
   display: none;
 }
 
-body.is-dragging-wall {
+body.is-dragging-barricade {
   user-select: none;
   cursor: grabbing;
 }
@@ -539,10 +539,6 @@ body.is-dragging-wall {
   border-radius: 50%;
 }
 
-.podium-piece[hidden] {
-  visibility: hidden;
-}
-
 .podium-step {
   display: flex;
   align-items: flex-start;
@@ -621,7 +617,7 @@ body.is-dragging-wall {
   stroke-dasharray: 0.12 0.08;
 }
 
-.edge-wall {
+.edge-barricade {
   stroke-width: 0.14;
   stroke-linecap: round;
   pointer-events: none;
@@ -635,18 +631,18 @@ body.is-dragging-wall {
   pointer-events: none;
 }
 
-.piece {
+.figure {
   pointer-events: none;
   stroke: none;
   transform-box: fill-box;
   transform-origin: center;
 }
 
-.piece.is-current {
-  animation: piece-pulse 1.5s ease-in-out infinite;
+.figure.is-current {
+  animation: figure-pulse 1.5s ease-in-out infinite;
 }
 
-@keyframes piece-pulse {
+@keyframes figure-pulse {
   0%,
   100% { transform: scale(0.9); }
   50% { transform: scale(1.1); }

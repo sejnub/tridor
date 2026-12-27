@@ -25,6 +25,10 @@
     };
   }
 
+  function samePoint(a, b) {
+    return Math.abs(a.x - b.x) < 1e-9 && Math.abs(a.y - b.y) < 1e-9;
+  }
+
   function sideOfEdge(a, b, n) {
     if (a.j === 0 && b.j === 0) return "bottom";
     if (a.i === 0 && b.i === 0) return "left";
@@ -43,6 +47,79 @@
     return sides.every(function (side) {
       return cell.outerSides.indexOf(side) !== -1;
     });
+  }
+
+  function sideVertices(n, side) {
+    const verts = [];
+    if (side === "bottom") {
+      for (let i = 0; i <= n; i += 1) verts.push({ i: i, j: 0 });
+    } else if (side === "left") {
+      for (let j = 0; j <= n; j += 1) verts.push({ i: 0, j: j });
+    } else {
+      for (let j = 0; j <= n; j += 1) verts.push({ i: n - j, j: j });
+    }
+    return verts;
+  }
+
+  function lineIntersection(p1, d1, p2, d2) {
+    const cross = d1.x * d2.y - d1.y * d2.x;
+    if (Math.abs(cross) < 1e-9) return null;
+    const dx = p2.x - p1.x;
+    const dy = p2.y - p1.y;
+    const t = (dx * d2.y - dy * d2.x) / cross;
+    return { x: p1.x + t * d1.x, y: p1.y + t * d1.y };
+  }
+
+  function neighborSide(board, side, corner) {
+    return SIDES.find(function (other) {
+      if (other === side) return false;
+      const points = board.sidePoints[other];
+      return samePoint(points[0], corner) || samePoint(points[points.length - 1], corner);
+    }) || null;
+  }
+
+  function offsetSidePoints(board, side, distance) {
+    const points = board.sidePoints[side];
+    if (!points || points.length < 2) return [];
+    const normal = board.sideNormals[side];
+    const offset = points.map(function (point) {
+      return {
+        x: point.x + normal.x * distance,
+        y: point.y + normal.y * distance,
+      };
+    });
+    const dir = {
+      x: points[points.length - 1].x - points[0].x,
+      y: points[points.length - 1].y - points[0].y,
+    };
+
+    function miterAt(corner) {
+      const other = neighborSide(board, side, corner);
+      if (!other) return null;
+      const otherPoints = board.sidePoints[other];
+      const otherNormal = board.sideNormals[other];
+      return lineIntersection(
+        {
+          x: corner.x + normal.x * distance,
+          y: corner.y + normal.y * distance,
+        },
+        dir,
+        {
+          x: corner.x + otherNormal.x * distance,
+          y: corner.y + otherNormal.y * distance,
+        },
+        {
+          x: otherPoints[otherPoints.length - 1].x - otherPoints[0].x,
+          y: otherPoints[otherPoints.length - 1].y - otherPoints[0].y,
+        }
+      );
+    }
+
+    const startMiter = miterAt(points[0]);
+    const endMiter = miterAt(points[points.length - 1]);
+    if (startMiter) offset[0] = startMiter;
+    if (endMiter) offset[offset.length - 1] = endMiter;
+    return offset;
   }
 
   function generateBoard(n) {
@@ -95,6 +172,10 @@
       }
     }
 
+    if (cells.length !== n * n) {
+      throw new Error("Spielfeld unvollständig.");
+    }
+
     const neighbors = cells.map(function () {
       return [];
     });
@@ -137,6 +218,10 @@
       outerEdges.push(edge);
     });
 
+    if (innerEdges.length !== (3 * n * (n - 1)) / 2) {
+      throw new Error("Innere Kanten unvollständig.");
+    }
+
     const starts = CORNERS.map(function (corner) {
       const cell = cells.find(function (item) {
         return hasSides(item, corner);
@@ -161,7 +246,7 @@
       throw new Error("Zielfelder unvollständig.");
     }
 
-    return {
+    const board = {
       n: n,
       cells: cells,
       neighbors: neighbors,
@@ -174,11 +259,33 @@
       sides: SIDES,
       width: n,
       height: (n * SQRT3) / 2,
+      sidePoints: {},
+      sideNormals: {},
+      outerCorners: [rawPoint(0, 0), rawPoint(n, 0), rawPoint(0, n)],
     };
+
+    SIDES.forEach(function (side) {
+      board.sidePoints[side] = sideVertices(n, side).map(function (vert) {
+        return rawPoint(vert.i, vert.j);
+      });
+      const sample = outerEdges.find(function (edge) {
+        return edge.side === side;
+      });
+      const cell = cells[sample.cells[0]];
+      const dx = sample.mid.x - cell.center.x;
+      const dy = sample.mid.y - cell.center.y;
+      const len = Math.hypot(dx, dy) || 1;
+      board.sideNormals[side] = { x: dx / len, y: dy / len };
+    });
+
+    board.offsetSidePoints = function (side, distance) {
+      return offsetSidePoints(board, side, distance);
+    };
+
+    return board;
   }
 
   global.TridorBoard = {
     generateBoard: generateBoard,
-    SIDES: SIDES,
   };
 })(window);

@@ -12,7 +12,7 @@ Ein lokales Browserspiel, in dem drei Spieler auf einem gleichseitigen Dreieck g
 
 Jeder Spieler startet in einer Ecke und muss ein Zielfeld der gegenüberliegenden Seite erreichen. Unterwegs darf man ziehen oder Barrikaden setzen.
 
-Die erste Version ist ein Hotseat-Spiel im Browser: drei Personen spielen am selben Gerät nacheinander.
+Die erste Version ist ein Spiel am selben Gerät im Browser: drei Personen spielen nacheinander.
 
 ---
 
@@ -225,7 +225,7 @@ B = 0 ist erlaubt und ergibt ein reines Lauf- und Springspiel.
 
 ### 7.2 Modus
 
-- Hotseat am selben Gerät
+- Drei Personen spielen am selben Gerät
 - Keine KI in der ersten Version
 - Kein Online-Spiel in der ersten Version
 
@@ -302,7 +302,7 @@ Ohne Barrikaden braucht jeder Spieler bei N = 9 mindestens **16** eigene Züge b
 12. Der 1. Spieler zieht zuerst. Gespielt wird immer im Uhrzeigersinn.
 13. Keine legale Aktion: aussetzen
 14. Der erste Spieler auf einem eigenen Zielfeld gewinnt. Im Siegfenster kann gewählt werden, dass die beiden anderen um den 2. Platz weiterspielen
-15. Hotseat am selben Gerät
+15. Drei Personen spielen am selben Gerät
 16. HTML, CSS und JavaScript ohne Framework
 17. Erste Version: Kernspiel plus Einstellung von N, B, Farbe und Position
 18. Abrufbare Spielanleitung im Spiel

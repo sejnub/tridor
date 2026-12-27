@@ -6,9 +6,6 @@
   const modeHint = document.getElementById("mode-hint");
   const barricadeTray = document.getElementById("barricade-tray");
   const dragGhost = document.getElementById("drag-ghost");
-  if (!dragGhost) {
-    throw new Error("Zieh-Anzeige fehlt.");
-  }
   const setupOverlay = document.getElementById("setup-overlay");
   const rulesOverlay = document.getElementById("rules-overlay");
   const endOverlay = document.getElementById("end-overlay");
@@ -40,6 +37,8 @@
   const GOAL_STROKE = 0.16;
   const CELL_STROKE = 0.026;
   const PAD = 0.7;
+  const DEFAULT_HINT =
+    "Klicke ein Feld mit Punkt oder setze eine Barrikade per Rechtsklick auf eine innere Kante.";
 
   let game = null;
   let drag = null;
@@ -131,142 +130,16 @@
       .join(" ");
   }
 
-  function sameBoardPoint(a, b) {
-    return Math.abs(a.x - b.x) < 1e-9 && Math.abs(a.y - b.y) < 1e-9;
-  }
-
-  function sideNormal(board, side) {
-    const edge = board.outerEdges.find(function (item) {
-      return item.side === side;
-    });
-    if (!edge) return { x: 0, y: 0 };
-    const cell = board.cells[edge.cells[0]];
-    const dx = edge.mid.x - cell.center.x;
-    const dy = edge.mid.y - cell.center.y;
-    const len = Math.hypot(dx, dy) || 1;
-    return { x: dx / len, y: dy / len };
-  }
-
-  function orderedSidePoints(board, side) {
-    const unused = board.outerEdges.filter(function (edge) {
-      return edge.side === side;
-    });
-    if (!unused.length) return [];
-    const first = unused.pop();
-    const points = [first.points[0], first.points[1]];
-    while (unused.length) {
-      const end = points[points.length - 1];
-      const start = points[0];
-      let found = -1;
-      let append = null;
-      let prepend = null;
-      for (let i = 0; i < unused.length; i += 1) {
-        const edge = unused[i];
-        if (sameBoardPoint(edge.points[0], end)) {
-          append = edge.points[1];
-          found = i;
-          break;
-        }
-        if (sameBoardPoint(edge.points[1], end)) {
-          append = edge.points[0];
-          found = i;
-          break;
-        }
-        if (sameBoardPoint(edge.points[0], start)) {
-          prepend = edge.points[1];
-          found = i;
-          break;
-        }
-        if (sameBoardPoint(edge.points[1], start)) {
-          prepend = edge.points[0];
-          found = i;
-          break;
-        }
-      }
-      if (found === -1) break;
-      unused.splice(found, 1);
-      if (append) points.push(append);
-      if (prepend) points.unshift(prepend);
-    }
-    return points;
-  }
-
-  function lineIntersection(p1, d1, p2, d2) {
-    const cross = d1.x * d2.y - d1.y * d2.x;
-    if (Math.abs(cross) < 1e-9) return null;
-    const dx = p2.x - p1.x;
-    const dy = p2.y - p1.y;
-    const t = (dx * d2.y - dy * d2.x) / cross;
-    return { x: p1.x + t * d1.x, y: p1.y + t * d1.y };
-  }
-
-  function neighborSide(board, side, corner) {
-    const sides = ["bottom", "left", "right"];
-    for (let i = 0; i < sides.length; i += 1) {
-      if (sides[i] === side) continue;
-      const points = orderedSidePoints(board, sides[i]);
-      if (
-        points.length &&
-        (sameBoardPoint(points[0], corner) ||
-          sameBoardPoint(points[points.length - 1], corner))
-      ) {
-        return sides[i];
-      }
-    }
-    return null;
-  }
-
-  function offsetSidePoints(board, side, distance) {
-    const points = orderedSidePoints(board, side);
-    if (points.length < 2) return [];
-    const normal = sideNormal(board, side);
-    const offset = points.map(function (point) {
-      return {
-        x: point.x + normal.x * distance,
-        y: point.y + normal.y * distance,
-      };
-    });
-    const dir = {
-      x: points[points.length - 1].x - points[0].x,
-      y: points[points.length - 1].y - points[0].y,
-    };
-
-    function miterAt(corner) {
-      const other = neighborSide(board, side, corner);
-      if (!other) return null;
-      const otherPoints = orderedSidePoints(board, other);
-      const otherNormal = sideNormal(board, other);
-      const otherDir = {
-        x: otherPoints[otherPoints.length - 1].x - otherPoints[0].x,
-        y: otherPoints[otherPoints.length - 1].y - otherPoints[0].y,
-      };
-      return lineIntersection(
-        {
-          x: corner.x + normal.x * distance,
-          y: corner.y + normal.y * distance,
-        },
-        dir,
-        {
-          x: corner.x + otherNormal.x * distance,
-          y: corner.y + otherNormal.y * distance,
-        },
-        otherDir
-      );
-    }
-
-    const startMiter = miterAt(points[0]);
-    const endMiter = miterAt(points[points.length - 1]);
-    if (startMiter) offset[0] = startMiter;
-    if (endMiter) offset[offset.length - 1] = endMiter;
-    return offset;
-  }
-
   function gameOver() {
     return !game || game.isOver();
   }
 
+  function currentPlayer() {
+    return game.current;
+  }
+
   function canUseBarricade() {
-    return !gameOver() && game.legalBarricades().length > 0;
+    return !gameOver() && game.hasLegalBarricade(currentPlayer());
   }
 
   function aimingBarricade() {
@@ -285,8 +158,7 @@
 
   function updateHint() {
     if (!game) {
-      modeHint.textContent =
-        "Klicke ein Feld mit Punkt oder setze eine Barrikade per Rechtsklick auf eine innere Kante.";
+      modeHint.textContent = DEFAULT_HINT;
       return;
     }
     if (game.isOver()) {
@@ -297,18 +169,17 @@
       modeHint.textContent = "Klicke eine innere Kante, um die Barrikade zu setzen.";
       return;
     }
-    const canMove = game.legalMoves(game.current).length > 0;
-    const canWall = canUseBarricade();
-    const hasWalls = game.barricadesLeft[game.current] > 0;
-    if (canMove && canWall) {
-      modeHint.textContent =
-        "Klicke ein Feld mit Punkt oder setze eine Barrikade per Rechtsklick auf eine innere Kante.";
-    } else if (canMove && hasWalls) {
+    const canMove = game.legalMoves(currentPlayer()).length > 0;
+    const canBarricade = canUseBarricade();
+    const hasBarricades = game.barricadesLeft[currentPlayer()] > 0;
+    if (canMove && canBarricade) {
+      modeHint.textContent = DEFAULT_HINT;
+    } else if (canMove && hasBarricades) {
       modeHint.textContent =
         "Klicke ein Feld mit Punkt. Derzeit ist keine Barrikade setzbar.";
     } else if (canMove) {
       modeHint.textContent = "Klicke ein Feld mit Punkt.";
-    } else if (canWall) {
+    } else if (canBarricade) {
       modeHint.textContent =
         "Setze eine Barrikade per Rechtsklick auf eine innere Kante.";
     } else {
@@ -325,8 +196,7 @@
   }
 
   function sideColor(side) {
-    const player = game.playerForGoalSide(side);
-    return player === -1 ? "#5a4a38" : colorOf(player).color;
+    return colorOf(game.playerForGoalSide(side)).color;
   }
 
   function fillSelect(select, items, selected) {
@@ -417,15 +287,9 @@
     let guard = 0;
     while (guard < PLAYERS.length && game.passIfStuck()) {
       const passer = turnName(game.lastAction.player);
-      if (game.stalemate) {
-        notes.push(passer + " konnte weder ziehen noch eine Barrikade setzen und setzt aus.");
-      } else {
-        notes.push(
-          passer +
-            " konnte weder ziehen noch eine Barrikade setzen und setzt aus. " +
-            turnName(game.current) +
-            " ist am Zug."
-        );
+      notes.push(passer + " konnte weder ziehen noch eine Barrikade setzen und setzt aus.");
+      if (!game.stalemate) {
+        notes[notes.length - 1] += " " + turnName(game.current) + " ist am Zug.";
       }
       guard += 1;
     }
@@ -446,13 +310,7 @@
   function fillPodiumPlace(place, pieceId) {
     const piece = document.getElementById(pieceId);
     const player = playerForPlace(place);
-    if (player === undefined) {
-      piece.hidden = true;
-      piece.removeAttribute("aria-label");
-      return;
-    }
     const color = colorOf(player);
-    piece.hidden = false;
     piece.style.background = color.color;
     piece.setAttribute(
       "aria-label",
@@ -460,10 +318,12 @@
     );
   }
 
+  function rankingComplete() {
+    return Boolean(game && game.continuingForSecond && game.finishOrder.length >= 2);
+  }
+
   function renderPodium() {
-    const showPodium = Boolean(
-      game && game.playForSecond && game.finishOrder.length >= 2
-    );
+    const showPodium = rankingComplete();
     endPodium.hidden = !showPodium;
     endText.hidden = showPodium;
     if (!showPodium) return;
@@ -472,22 +332,8 @@
     fillPodiumPlace(3, "podium-third-piece");
   }
 
-  function showEnd(title, text) {
-    const canContinue = Boolean(game && game.canContinueForSecond());
-    endTitle.textContent = title;
-    endText.textContent = text;
-    renderPodium();
-    endContinue.hidden = !canContinue;
-    endNew.classList.toggle("btn-primary", !canContinue);
-    endNew.classList.toggle("btn-ghost", canContinue);
-    show(endOverlay);
-    if (canContinue) endContinue.focus();
-  }
-
   function winnerHeadline(player) {
-    const name = colorOf(player).name;
-    const adjective = name === "Blau" ? "Blauer" : name === "Gelb" ? "Gelber" : "Roter";
-    return adjective + " Spieler gewinnt";
+    return colorOf(player).adjective + " Spieler gewinnt";
   }
 
   function winText(player) {
@@ -499,39 +345,11 @@
     );
   }
 
-  function rankingText() {
-    return game.order
-      .slice()
-      .sort(function (a, b) {
-        const placeA = game.placeOf(a);
-        const placeB = game.placeOf(b);
-        if (placeA === null && placeB === null) return 0;
-        if (placeA === null) return 1;
-        if (placeB === null) return -1;
-        return placeA - placeB;
-      })
-      .map(function (player) {
-        const place = game.placeOf(player);
-        if (place === null) {
-          return turnName(player) + ": ohne Platz";
-        }
-        return place + ". Platz: " + turnName(player);
-      })
-      .join(" · ");
-  }
-
-  function endMessage() {
-    if (game.stalemate) return stalemateText();
-    if (game.playForSecond && game.finishOrder.length >= 2) {
-      return rankingText() + ".";
-    }
-    return winText(game.winner);
-  }
-
   function stalemateText() {
-    if (game.winner !== null) {
+    const first = game.firstFinisher();
+    if (first !== null) {
       return (
-        turnName(game.winner) +
+        turnName(first) +
         " hat den 1. Platz. Die übrigen Spieler können nicht mehr ziehen. Der 2. Platz bleibt offen."
       );
     }
@@ -540,11 +358,47 @@
 
   function firstPlaceText() {
     return (
-      turnName(game.winner) +
+      turnName(game.firstFinisher()) +
       " hat den 1. Platz. " +
       turnName(game.current) +
       " ist am Zug. Es geht um den 2. Platz."
     );
+  }
+
+  function endPresentation() {
+    if (game.stalemate) {
+      return {
+        title: "Partie beendet",
+        text: stalemateText(),
+        status: stalemateText(),
+      };
+    }
+    if (rankingComplete()) {
+      return {
+        title: "Partie beendet",
+        text: "",
+        status: "Partie beendet.",
+      };
+    }
+    const first = game.firstFinisher();
+    return {
+      title: winnerHeadline(first),
+      text: winText(first),
+      status: winnerHeadline(first) + ".",
+    };
+  }
+
+  function showEnd() {
+    const view = endPresentation();
+    const canContinue = game.canContinueForSecond();
+    endTitle.textContent = view.title;
+    endText.textContent = view.text;
+    renderPodium();
+    endContinue.hidden = !canContinue;
+    endNew.classList.toggle("btn-primary", !canContinue);
+    endNew.classList.toggle("btn-ghost", canContinue);
+    show(endOverlay);
+    if (canContinue) endContinue.focus();
   }
 
   function renderPlayers() {
@@ -583,37 +437,29 @@
   }
 
   function renderTurn() {
-    if (game.isOver() && game.winner !== null && game.playForSecond && game.finishOrder.length >= 2) {
-      const color = colorOf(game.winner);
+    if (!game.isOver()) {
+      const color = colorOf(game.current);
       turnBox.innerHTML =
         '<span class="swatch" style="background:' +
         color.color +
         '"></span><span>' +
-        turnName(game.winner) +
-        " hat den 1. Platz</span>";
-      return;
-    }
-    if (game.winner !== null && game.isOver()) {
-      const color = colorOf(game.winner);
-      turnBox.innerHTML =
-        '<span class="swatch" style="background:' +
-        color.color +
-        '"></span><span>' +
-        turnName(game.winner) +
-        (game.playForSecond ? " hat den 1. Platz" : " gewinnt") +
+        turnName(game.current) +
         "</span>";
       return;
     }
-    if (game.stalemate) {
+    const first = game.firstFinisher();
+    if (first === null) {
       turnBox.innerHTML = "<span>Kein Sieger</span>";
       return;
     }
-    const color = colorOf(game.current);
+    const color = colorOf(first);
+    const continued = game.continuingForSecond || game.finishOrder.length >= 2;
     turnBox.innerHTML =
       '<span class="swatch" style="background:' +
       color.color +
       '"></span><span>' +
-      turnName(game.current) +
+      turnName(first) +
+      (continued ? " hat den 1. Platz" : " gewinnt") +
       "</span>";
   }
 
@@ -622,7 +468,7 @@
     if (!game || gameOver()) {
       return;
     }
-    const left = game.barricadesLeft[game.current];
+    const left = game.barricadesLeft[currentPlayer()];
     if (left <= 0) {
       const empty = document.createElement("p");
       empty.className = "tray-empty";
@@ -630,7 +476,7 @@
       barricadeTray.appendChild(empty);
       return;
     }
-    const color = mutedBarricadeColor(colorOf(game.current).color);
+    const color = mutedBarricadeColor(colorOf(currentPlayer()).color);
     const canPlace = canUseBarricade();
     for (let i = 0; i < left; i += 1) {
       const token = document.createElement("button");
@@ -706,10 +552,10 @@
     preview.setAttribute("x2", b.x);
     preview.setAttribute("y2", b.y);
     preview.setAttribute("class", "edge-preview");
-    if (game.canPlaceBarricade(edge.key)) {
+    if (game.canPlaceBarricade(edge.key, currentPlayer())) {
       preview.setAttribute(
         "stroke",
-        mutedBarricadeColor(colorOf(game.current).color)
+        mutedBarricadeColor(colorOf(currentPlayer()).color)
       );
     } else {
       preview.classList.add("is-illegal");
@@ -725,7 +571,7 @@
   function cancelDrag() {
     if (!drag) return;
     drag = null;
-    document.body.classList.remove("is-dragging-wall");
+    document.body.classList.remove("is-dragging-barricade");
     hide(dragGhost);
     clearDragPreview();
     if (game) renderBoard();
@@ -733,9 +579,9 @@
 
   function suppressNextBoardClick() {
     ignoreBoardClick = true;
-    window.setTimeout(function () {
+    window.requestAnimationFrame(function () {
       ignoreBoardClick = false;
-    }, 100);
+    });
   }
 
   function onBarricadePointerDown(event) {
@@ -747,8 +593,8 @@
       startY: event.clientY,
       moved: false,
     };
-    document.body.classList.add("is-dragging-wall");
-    dragGhost.style.background = mutedBarricadeColor(colorOf(game.current).color);
+    document.body.classList.add("is-dragging-barricade");
+    dragGhost.style.background = mutedBarricadeColor(colorOf(currentPlayer()).color);
     moveGhost(event.clientX, event.clientY);
     show(dragGhost);
     renderBoard();
@@ -777,7 +623,7 @@
   function rejectBarricade(edgeKey) {
     if (game.blocked.has(edgeKey)) {
       statusLine.textContent = "Auf dieser Kante liegt bereits eine Barrikade.";
-    } else if (game.barricadesLeft[game.current] <= 0) {
+    } else if (game.barricadesLeft[currentPlayer()] <= 0) {
       statusLine.textContent = "Du hast keine Barrikaden mehr.";
     } else if (!game.isInnerEdge(edgeKey)) {
       statusLine.textContent = "Barrikaden dürfen nur auf innere Kanten.";
@@ -814,7 +660,7 @@
     const moved = drag.moved;
     const edge = nearestInnerEdge(clientToSvg(event.clientX, event.clientY));
     drag = null;
-    document.body.classList.remove("is-dragging-wall");
+    document.body.classList.remove("is-dragging-barricade");
     hide(dragGhost);
     clearDragPreview();
     suppressNextBoardClick();
@@ -830,16 +676,22 @@
     renderBoard();
   }
 
+  function consumeIgnoredBoardClick() {
+    if (!ignoreBoardClick) return false;
+    ignoreBoardClick = false;
+    return true;
+  }
+
   function onBoardClick(event) {
-    if (ignoreBoardClick || drag || gameOver()) return;
+    if (consumeIgnoredBoardClick() || drag || gameOver()) return;
     if (!selectedBarricade) return;
     tryPlaceAt(event.clientX, event.clientY);
   }
 
   function onBoardContextMenu(event) {
     event.preventDefault();
-    if (ignoreBoardClick || drag || gameOver()) return;
-    if (!canUseBarricade() && game.barricadesLeft[game.current] <= 0) {
+    if (consumeIgnoredBoardClick() || drag || gameOver()) return;
+    if (!canUseBarricade() && game.barricadesLeft[currentPlayer()] <= 0) {
       statusLine.textContent = "Du hast keine Barrikaden mehr.";
       return;
     }
@@ -852,10 +704,45 @@
   }
 
   function tryMove(cellId) {
-    if (ignoreBoardClick || drag || gameOver() || selectedBarricade) return;
+    if (consumeIgnoredBoardClick() || drag || gameOver() || selectedBarricade) return;
     if (game.moveTo(cellId)) {
       afterAction();
     }
+  }
+
+  function svgEl(name) {
+    return document.createElementNS("http://www.w3.org/2000/svg", name);
+  }
+
+  function goalPaint(cell, defs) {
+    const owners = game.goalPlayersForCell(cell.id);
+    if (owners.length === 1) {
+      return colorOf(owners[0]).goalFill;
+    }
+    if (owners.length !== 2 || cell.outerEdges.length !== 2) {
+      return null;
+    }
+    const from = svgPoint(cell.outerEdges[0].mid, game.board);
+    const to = svgPoint(cell.outerEdges[1].mid, game.board);
+    const gradient = svgEl("linearGradient");
+    const id = "goal-split-" + cell.id;
+    gradient.setAttribute("id", id);
+    gradient.setAttribute("gradientUnits", "userSpaceOnUse");
+    gradient.setAttribute("x1", from.x);
+    gradient.setAttribute("y1", from.y);
+    gradient.setAttribute("x2", to.x);
+    gradient.setAttribute("y2", to.y);
+    [
+      colorOf(game.playerForGoalSide(cell.outerEdges[0].side)).goalFill,
+      colorOf(game.playerForGoalSide(cell.outerEdges[1].side)).goalFill,
+    ].forEach(function (fill, index) {
+      const stop = svgEl("stop");
+      stop.setAttribute("offset", index === 0 ? "0%" : "100%");
+      stop.setAttribute("stop-color", fill);
+      gradient.appendChild(stop);
+    });
+    defs.appendChild(gradient);
+    return "url(#" + id + ")";
   }
 
   function renderBoard() {
@@ -867,47 +754,24 @@
     boardSvg.style.aspectRatio = width + " / " + height;
     boardSvg.innerHTML = "";
 
-    const defs = document.createElementNS("http://www.w3.org/2000/svg", "defs");
+    const defs = svgEl("defs");
     boardSvg.appendChild(defs);
 
-    const legalMoves = gameOver() || selectedBarricade ? [] : game.legalMoves(game.current);
-    const legalWalls = aimingBarricade() && canUseBarricade()
-      ? new Set(game.legalBarricades())
+    const legalMoves = gameOver() || selectedBarricade ? [] : game.legalMoves(currentPlayer());
+    const legalBarricades = aimingBarricade() && canUseBarricade()
+      ? new Set(game.legalBarricades(currentPlayer()))
       : new Set();
 
     board.cells.forEach(function (cell) {
-      const polygon = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+      const polygon = svgEl("polygon");
       polygon.setAttribute("points", polygonPoints(cell, board));
       polygon.setAttribute("class", "cell");
       polygon.dataset.cell = String(cell.id);
 
-      const owners = game.goalPlayersForCell(cell.id);
-      if (owners.length === 1) {
+      const fill = goalPaint(cell, defs);
+      if (fill) {
         polygon.classList.add("is-goal");
-        polygon.style.setProperty("--goal-fill", colorOf(owners[0]).goalFill);
-      } else if (owners.length === 2 && cell.outerEdges.length === 2) {
-        const from = svgPoint(cell.outerEdges[0].mid, board);
-        const to = svgPoint(cell.outerEdges[1].mid, board);
-        const gradient = document.createElementNS("http://www.w3.org/2000/svg", "linearGradient");
-        const id = "goal-split-" + cell.id;
-        gradient.setAttribute("id", id);
-        gradient.setAttribute("gradientUnits", "userSpaceOnUse");
-        gradient.setAttribute("x1", from.x);
-        gradient.setAttribute("y1", from.y);
-        gradient.setAttribute("x2", to.x);
-        gradient.setAttribute("y2", to.y);
-        [
-          colorOf(game.playerForGoalSide(cell.outerEdges[0].side)).goalFill,
-          colorOf(game.playerForGoalSide(cell.outerEdges[1].side)).goalFill,
-        ].forEach(function (fill, index) {
-          const stop = document.createElementNS("http://www.w3.org/2000/svg", "stop");
-          stop.setAttribute("offset", index === 0 ? "0%" : "100%");
-          stop.setAttribute("stop-color", fill);
-          gradient.appendChild(stop);
-        });
-        defs.appendChild(gradient);
-        polygon.classList.add("is-goal");
-        polygon.style.setProperty("--goal-fill", "url(#" + id + ")");
+        polygon.style.setProperty("--goal-fill", fill);
       }
 
       if (legalMoves.indexOf(cell.id) !== -1) {
@@ -932,7 +796,7 @@
     legalMoves.forEach(function (cellId) {
       const cell = board.cells[cellId];
       const center = svgPoint(cell.center, board);
-      const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      const dot = svgEl("circle");
       dot.setAttribute("cx", center.x);
       dot.setAttribute("cy", center.y);
       dot.setAttribute("r", 0.075);
@@ -941,13 +805,12 @@
     });
 
     board.sides.forEach(function (side) {
-      const points = offsetSidePoints(
-        board,
+      const points = board.offsetSidePoints(
         side,
         GOAL_STROKE / 2 - CELL_STROKE / 2
       );
       if (points.length < 2) return;
-      const line = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
+      const line = svgEl("polyline");
       line.setAttribute(
         "points",
         points
@@ -967,20 +830,17 @@
       const b = svgPoint(edge.points[1], board);
 
       if (game.blocked.has(edge.key)) {
-        const wall = document.createElementNS("http://www.w3.org/2000/svg", "line");
-        const owner = game.wallOwner.get(edge.key);
-        wall.setAttribute("x1", a.x);
-        wall.setAttribute("y1", a.y);
-        wall.setAttribute("x2", b.x);
-        wall.setAttribute("y2", b.y);
-        wall.setAttribute("class", "edge-wall");
-        wall.setAttribute(
-          "stroke",
-          mutedBarricadeColor(owner === undefined ? "#2b2118" : colorOf(owner).color)
-        );
-        boardSvg.appendChild(wall);
-      } else if (legalWalls.has(edge.key)) {
-        const mark = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        const barricade = svgEl("line");
+        const owner = game.barricadeOwner.get(edge.key);
+        barricade.setAttribute("x1", a.x);
+        barricade.setAttribute("y1", a.y);
+        barricade.setAttribute("x2", b.x);
+        barricade.setAttribute("y2", b.y);
+        barricade.setAttribute("class", "edge-barricade");
+        barricade.setAttribute("stroke", mutedBarricadeColor(colorOf(owner).color));
+        boardSvg.appendChild(barricade);
+      } else if (legalBarricades.has(edge.key)) {
+        const mark = svgEl("line");
         mark.setAttribute("x1", a.x);
         mark.setAttribute("y1", a.y);
         mark.setAttribute("x2", b.x);
@@ -993,35 +853,24 @@
     game.positions.forEach(function (cellId, player) {
       const cell = board.cells[cellId];
       const center = svgPoint(cell.center, board);
-      const piece = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-      piece.setAttribute("cx", center.x);
-      piece.setAttribute("cy", center.y);
-      piece.setAttribute("r", 0.22);
-      piece.setAttribute(
+      const figure = svgEl("circle");
+      figure.setAttribute("cx", center.x);
+      figure.setAttribute("cy", center.y);
+      figure.setAttribute("r", 0.22);
+      figure.setAttribute(
         "class",
-        "piece" + (!game.isOver() && player === game.current ? " is-current" : "")
+        "figure" + (!game.isOver() && player === game.current ? " is-current" : "")
       );
-      piece.setAttribute("fill", colorOf(player).color);
-      boardSvg.appendChild(piece);
+      figure.setAttribute("fill", colorOf(player).color);
+      boardSvg.appendChild(figure);
     });
   }
 
   function showGameEnd() {
-    if (game.stalemate) {
-      statusLine.textContent = stalemateText();
-      render();
-      showEnd("Partie beendet", endMessage());
-      return;
-    }
-    if (game.playForSecond && game.finishOrder.length >= 2) {
-      statusLine.textContent = "Partie beendet.";
-      render();
-      showEnd("Partie beendet", endMessage());
-      return;
-    }
-    statusLine.textContent = winnerHeadline(game.winner) + ".";
+    const view = endPresentation();
+    statusLine.textContent = view.status;
     render();
-    showEnd(winnerHeadline(game.winner), endMessage());
+    showEnd();
   }
 
   function continueForSecond() {
@@ -1062,23 +911,11 @@
   }
 
   function triangleCorners() {
-    const raw = [];
-    boardSvg.querySelectorAll(".side-goal").forEach(function (line) {
-      const points = line.points;
-      if (!points || points.numberOfItems < 2) return;
-      [points.getItem(0), points.getItem(points.numberOfItems - 1)].forEach(function (point) {
-        const client = svgPointToClient(point);
-        if (client) raw.push(client);
-      });
+    if (!game) return null;
+    const corners = game.board.outerCorners.map(function (point) {
+      return svgPointToClient(svgPoint(point, game.board));
     });
-    const corners = [];
-    raw.forEach(function (point) {
-      const known = corners.some(function (other) {
-        return Math.hypot(other.x - point.x, other.y - point.y) < 2;
-      });
-      if (!known) corners.push(point);
-    });
-    return corners.length === 3 ? corners : null;
+    return corners.every(Boolean) ? corners : null;
   }
 
   function pointInTriangle(point, a, b, c) {
@@ -1231,6 +1068,22 @@
     return false;
   }
 
+  function readSetup() {
+    const nRaw = inputN.value.trim();
+    const bRaw = inputB.value.trim();
+    const settings = {
+      n: nRaw === "" ? NaN : Number(nRaw),
+      b: bRaw === "" ? NaN : Number(bRaw),
+      first: Number(inputFirstSeat.value),
+      firstColor: Number(inputFirstColor.value),
+      secondColor: Number(inputSecondColor.value),
+    };
+    return {
+      settings: settings,
+      error: TridorGame.settingsError(settings),
+    };
+  }
+
   document.getElementById("btn-rules").addEventListener("click", openRules);
   document.getElementById("setup-rules").addEventListener("click", openRules);
   document.getElementById("end-rules").addEventListener("click", openRules);
@@ -1315,38 +1168,21 @@
 
   setupForm.addEventListener("submit", function (event) {
     event.preventDefault();
-    const nRaw = inputN.value.trim();
-    const bRaw = inputB.value.trim();
-    const n = Number(nRaw);
-    const b = Number(bRaw);
-    const firstColor = Number(inputFirstColor.value);
-    const first = Number(inputFirstSeat.value);
-    const secondColor = Number(inputSecondColor.value);
-    if (nRaw === "" || !Number.isInteger(n) || n < LIMITS.nMin || n > LIMITS.nMax) {
+    const parsed = readSetup();
+    if (parsed.error) {
       setupError.hidden = false;
-      setupError.textContent =
-        "N muss eine ganze Zahl von " + LIMITS.nMin + " bis " + LIMITS.nMax + " sein.";
-      return;
-    }
-    if (bRaw === "" || !Number.isInteger(b) || b < LIMITS.bMin || b > LIMITS.bMax) {
-      setupError.hidden = false;
-      setupError.textContent =
-        "B muss eine ganze Zahl von " + LIMITS.bMin + " bis " + LIMITS.bMax + " sein.";
-      return;
-    }
-    if (!COLORS[firstColor] || !COLORS[secondColor] || firstColor === secondColor) {
-      setupError.hidden = false;
-      setupError.textContent = "Bitte zwei verschiedene Farben wählen.";
-      return;
-    }
-    if (!Number.isInteger(first) || !PLAYERS[first]) {
-      setupError.hidden = false;
-      setupError.textContent = "Bitte eine Position wählen.";
+      setupError.textContent = parsed.error;
       return;
     }
     setupError.hidden = true;
     setupError.textContent = "";
-    startGame(n, b, first, firstColor, secondColor);
+    startGame(
+      parsed.settings.n,
+      parsed.settings.b,
+      parsed.settings.first,
+      parsed.settings.firstColor,
+      parsed.settings.secondColor
+    );
   });
 
   rulesOverlay.addEventListener("click", function (event) {
