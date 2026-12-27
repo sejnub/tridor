@@ -57,7 +57,7 @@
   const DRAG_THRESHOLD = 5;
   const GOAL_STROKE = 0.16;
   const CELL_STROKE = 0.026;
-  const PAD = 0.7;
+  const PAD = 0.24;
   const DEFAULT_HINT =
     "Klicke ein Feld mit Punkt oder setze eine Barrikade per Rechtsklick auf eine innere Kante.";
 
@@ -1557,42 +1557,92 @@
     return false;
   }
 
+  const BOARD_EDGE_GAP = 8;
+  const HUD_BOARD_GAP = 8;
+
   function hudOverlapsBoard() {
     const triangle = triangleCorners();
     if (!triangle) return false;
-    const gap = 10;
     const cards = hudCardRects();
     for (let i = 0; i < cards.length; i += 1) {
       const rect = {
-        left: cards[i].left - gap,
-        top: cards[i].top - gap,
-        right: cards[i].right + gap,
-        bottom: cards[i].bottom + gap,
+        left: cards[i].left - HUD_BOARD_GAP,
+        top: cards[i].top - HUD_BOARD_GAP,
+        right: cards[i].right + HUD_BOARD_GAP,
+        bottom: cards[i].bottom + HUD_BOARD_GAP,
       };
       if (rectHitsTriangle(rect, triangle)) return true;
     }
     return false;
   }
 
+  function setBoardTransform(scale, x, y) {
+    boardSvg.style.transform =
+      scale === 1 && x === 0 && y === 0
+        ? ""
+        : "translate(" + x + "px, " + y + "px) scale(" + scale + ")";
+  }
+
+  function boardInsidePanel() {
+    const triangle = triangleCorners();
+    const panel = boardSvg.parentElement.getBoundingClientRect();
+    if (!triangle) return false;
+    return triangle.every(function (point) {
+      return (
+        point.x >= panel.left + BOARD_EDGE_GAP &&
+        point.x <= panel.right - BOARD_EDGE_GAP &&
+        point.y >= panel.top + BOARD_EDGE_GAP &&
+        point.y <= panel.bottom - BOARD_EDGE_GAP
+      );
+    });
+  }
+
+  function boardFits(scale, x, y) {
+    setBoardTransform(scale, x, y);
+    return boardInsidePanel() && !hudOverlapsBoard();
+  }
+
+  function bestBoardShift(scale) {
+    let best = null;
+    function consider(x, y) {
+      if (!boardFits(scale, x, y)) return;
+      const dist = x * x + y * y;
+      if (!best || dist < best.dist) best = { x: x, y: y, dist: dist };
+    }
+    for (let y = -160; y <= 160; y += 8) {
+      for (let x = -160; x <= 160; x += 8) consider(x, y);
+    }
+    if (!best) return null;
+    const origin = best;
+    for (let y = origin.y - 8; y <= origin.y + 8; y += 2) {
+      for (let x = origin.x - 8; x <= origin.x + 8; x += 2) consider(x, y);
+    }
+    return best;
+  }
+
   function fitBoardToHud() {
     if (!game || !boardSvg.parentElement) return;
     boardSvg.style.transform = "";
     if (window.matchMedia("(max-width: 900px)").matches) return;
-    if (!hudOverlapsBoard()) return;
+    if (boardFits(1, 0, 0)) return;
     let low = 0.55;
     let high = 1;
-    let best = 0.55;
-    for (let i = 0; i < 10; i += 1) {
+    let best = null;
+    for (let i = 0; i < 12; i += 1) {
       const mid = (low + high) / 2;
-      boardSvg.style.transform = "scale(" + mid + ")";
-      if (hudOverlapsBoard()) {
-        high = mid;
-      } else {
-        best = mid;
+      const shift = bestBoardShift(mid);
+      if (shift) {
+        best = { scale: mid, x: shift.x, y: shift.y };
         low = mid;
+      } else {
+        high = mid;
       }
     }
-    boardSvg.style.transform = "scale(" + best + ")";
+    if (best) {
+      setBoardTransform(best.scale, best.x, best.y);
+      return;
+    }
+    boardSvg.style.transform = "scale(0.55)";
   }
 
   function pad2(value) {

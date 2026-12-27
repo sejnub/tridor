@@ -171,7 +171,7 @@ select {
   flex: 1;
   min-height: 0;
   height: 100%;
-  padding: 18px;
+  padding: 8px;
   border-radius: 18px;
   overflow: hidden;
 }

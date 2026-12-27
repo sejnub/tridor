@@ -268,7 +268,7 @@ Die erste Version enthält:
 
 ### 7.5 Darstellung
 
-- Das große Dreieck zeigt nach oben.
+- Das große Dreieck zeigt nach oben. Der Abstand zum Rand des Spielfeldbereichs bleibt klein.
 - Kleine Dreiecke sind als Felder erkennbar.
 - Barrikaden liegen sichtbar auf der gesperrten Kante und tragen die abgeschwächte Farbe des Spielers, der sie gesetzt hat.
 - Die drei Figuren stehen mittig auf ihrem Feld.

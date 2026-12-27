@@ -169,7 +169,7 @@ Begriffe folgen dem Glossar der Spielanleitung: Figur, Barrikade, Feld, Zug, Zie
 
 ## 9. Darstellung
 
-- **R-150** Das Spielfeld füllt das Browserfenster ohne feste Pixel-Obergrenze.
+- **R-150** Das Spielfeld füllt das Browserfenster ohne feste Pixel-Obergrenze. Der Abstand zum Rand des Spielfeldbereichs bleibt klein.
 - **R-151** Kleine Dreiecke sind als Felder erkennbar.
 - **R-152** Normale Felder haben denselben Farbton, ohne Wechsel zwischen Nachbarfeldern.
 - **R-153** Das Raster ist kontrastarm, damit die Barrikaden stärker hervortreten.
