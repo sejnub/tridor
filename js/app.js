@@ -972,6 +972,7 @@
   }
 
   function placeBoardMenu(clientX, clientY) {
+    setBoardMenuPosition(8, 8);
     const box = boardMenu.getBoundingClientRect();
     const width = box.width;
     const height = box.height;

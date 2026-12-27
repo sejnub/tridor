@@ -488,10 +488,16 @@ body.is-dragging-barricade {
 .board-menu {
   position: fixed;
   z-index: 25;
+  width: max-content;
+  max-width: calc(100vw - 16px);
   padding: 8px;
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 12px;
+}
+
+.board-menu .btn {
+  white-space: nowrap;
 }
 
 .board-menu[hidden] {
