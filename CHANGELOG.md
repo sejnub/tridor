@@ -4,7 +4,7 @@
 
 ### Hinzugefügt
 
-- Plan für Tritor: Quoridor für drei Personen auf einem gleichseitigen Dreieck der Kantenlänge N.
+- Plan für Tridor: Quoridor für drei Personen auf einem gleichseitigen Dreieck der Kantenlänge N.
 - Spielbare Browser-Version mit HTML, CSS und JavaScript, ohne Framework.
 - Einstellungsdialog für N (3–12), B (0–20), Farbe und Position.
 - Dreiecksgitter, drei Figuren, Zielseiten, Züge, Sprünge, Barrikaden, Wegprüfung, Aussetzen und Sieg.
@@ -29,3 +29,4 @@
 - Die Figur des Spielers, der am Zug ist, pulsiert um ihren normalen Radius.
 - Die Obergrenze für B ist 100.
 - Im Einstellungsdialog hat jeder Spieler eine Zeile mit Farbe und Position. Wählbar sind Farbe und Position des 1. Spielers und die Farbe des 2. Spielers.
+- Das Spiel heißt Tridor.
