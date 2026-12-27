@@ -1406,15 +1406,14 @@
   function hudOverlapsBoard() {
     const triangle = triangleCorners();
     if (!triangle) return false;
-    const cards = boardSvg.parentElement.querySelectorAll(".hud-left .card, .hud-right .card");
     const gap = 10;
+    const cards = hudCardRects();
     for (let i = 0; i < cards.length; i += 1) {
-      const box = cards[i].getBoundingClientRect();
       const rect = {
-        left: box.left - gap,
-        top: box.top - gap,
-        right: box.right + gap,
-        bottom: box.bottom + gap,
+        left: cards[i].left - gap,
+        top: cards[i].top - gap,
+        right: cards[i].right + gap,
+        bottom: cards[i].bottom + gap,
       };
       if (rectHitsTriangle(rect, triangle)) return true;
     }
@@ -1529,6 +1528,7 @@
       analysisPanel.hidden = true;
       continueChoice.hidden = true;
       boardSvg.innerHTML = "";
+      boardSvg.style.transform = "";
       turnBox.innerHTML = "";
       playerList.innerHTML = "";
       barricadeTray.innerHTML = "";
