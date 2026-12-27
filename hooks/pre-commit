@@ -1,0 +1,14 @@
+#!/bin/sh
+# Setzt vor jedem Commit die Versionszeit in index.html.
+root=$(git rev-parse --show-toplevel) || exit 1
+script="$root/hooks/update-commit-stamp.py"
+
+if command -v py >/dev/null 2>&1; then
+  exec py -3 "$script"
+fi
+if command -v python >/dev/null 2>&1; then
+  exec python "$script"
+fi
+
+echo "pre-commit: Python fehlt, Zeitstempel nicht gesetzt." >&2
+exit 1

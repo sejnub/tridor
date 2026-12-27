@@ -4,6 +4,7 @@
 
 ### Hinzugefügt
 
+- Vor jedem Commit setzt ein Hook die Zeit neben der Marke auf die aktuelle lokale Zeit.
 - Rechts neben Marke und Untertitel stehen Datum und Uhrzeit des letzten Commits.
 - iPad-Bedienung mit Finger oder Stift: Langes Drücken ersetzt den Rechtsklick auf einer inneren Kante oder auf der freien Fläche um das Spielfeld. **Letzten Zug rückgängig machen** steht auch in **Aktion**.
 - Beim Ziehen liegt der Zielpunkt für die Barrikade 90 Pixel rechts vom Finger oder der Stiftspitze. Loslassen setzt die Barrikade auf die markierte Kante. Eine gestrichelte Vorschau kennzeichnet eine unzulässige Kante. Mit der Maus bleibt das Ziel direkt am Zeiger.
