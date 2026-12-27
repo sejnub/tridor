@@ -7,6 +7,11 @@
   --cell: #f2ead8;
   --board-line: #c8b89e;
   --accent: #e8c27a;
+  --font-sans: "Segoe UI", "Trebuchet MS", sans-serif;
+  --font-display: Palatino, "Palatino Linotype", Georgia, serif;
+  --text: 14px;
+  --text-sm: 12px;
+  --leading: 1.45;
 }
 
 * {
@@ -19,7 +24,9 @@ body {
   height: 100%;
   background: var(--bg);
   color: var(--ink);
-  font-family: "Segoe UI", "Trebuchet MS", sans-serif;
+  font-family: var(--font-sans);
+  font-size: var(--text);
+  line-height: var(--leading);
 }
 
 body {
@@ -32,6 +39,7 @@ button,
 input,
 select {
   font: inherit;
+  line-height: 1.2;
 }
 
 .topbar {
@@ -65,9 +73,11 @@ select {
 }
 
 .brand h1 {
-  font-family: Palatino, "Palatino Linotype", Georgia, serif;
+  font-family: var(--font-display);
   font-size: 32px;
+  font-weight: 700;
   letter-spacing: 0.04em;
+  line-height: 1.1;
 }
 
 .brand p,
@@ -81,7 +91,8 @@ select {
 
 .brand p {
   margin: 2px 0 0;
-  font-size: 14px;
+  font-size: var(--text);
+  line-height: 1.3;
 }
 
 .top-actions,
@@ -167,20 +178,36 @@ select {
   padding: 16px;
 }
 
-.card h2 {
-  font-size: 14px;
+.card h2,
+.rules-body h3 {
+  font-size: var(--text);
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--accent);
+  line-height: 1.2;
+}
+
+.card h2 {
   margin-bottom: 12px;
+}
+
+.dialog h2 {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
 }
 
 .turn-box {
   display: flex;
   align-items: center;
   gap: 10px;
+  font-family: var(--font-display);
   font-size: 22px;
-  font-family: Palatino, "Palatino Linotype", Georgia, serif;
+  font-weight: 400;
+  line-height: 1.25;
 }
 
 .turn-box.is-ranking {
@@ -212,8 +239,8 @@ select {
 .status-line,
 .hint {
   margin: 10px 0 0;
-  font-size: 14px;
-  line-height: 1.45;
+  font-size: var(--text);
+  line-height: var(--leading);
 }
 
 .btn {
@@ -301,7 +328,7 @@ body.is-dragging-barricade {
 .tray-empty {
   margin: 0;
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--text);
 }
 
 .continue-choice {
@@ -373,8 +400,8 @@ body.is-dragging-barricade {
 .analysis-step {
   margin: 0;
   color: var(--muted);
-  font-size: 14px;
-  line-height: 1.45;
+  font-size: var(--text);
+  line-height: var(--leading);
 }
 
 .game-list {
@@ -416,6 +443,8 @@ body.is-dragging-barricade {
   border-radius: 12px;
   padding: 8px 10px;
   cursor: pointer;
+  font-size: var(--text);
+  line-height: 1.3;
 }
 
 .game-load:hover,
@@ -426,6 +455,8 @@ body.is-dragging-barricade {
 .game-load small {
   display: block;
   color: var(--muted);
+  font-size: var(--text-sm);
+  line-height: 1.35;
 }
 
 .analysis-panel {
@@ -528,7 +559,8 @@ body.is-dragging-barricade {
   grid-template-columns: 16px 1fr auto;
   gap: 8px;
   align-items: center;
-  font-size: 14px;
+  font-size: var(--text);
+  line-height: 1.3;
 }
 
 .player-list li.is-current strong {
@@ -542,6 +574,8 @@ body.is-dragging-barricade {
 .player-list small {
   display: block;
   color: var(--muted);
+  font-size: var(--text-sm);
+  line-height: 1.35;
 }
 
 .overlay {
@@ -612,8 +646,6 @@ body.is-dragging-barricade {
 
 .rules-body h3 {
   margin: 18px 0 8px;
-  color: var(--accent);
-  font-size: 16px;
 }
 
 .rules-body h3:first-child {
@@ -623,7 +655,8 @@ body.is-dragging-barricade {
 .rules-body p,
 .rules-body li,
 .rules-body dd {
-  line-height: 1.5;
+  font-size: var(--text);
+  line-height: var(--leading);
 }
 
 .glossary {
@@ -635,7 +668,7 @@ body.is-dragging-barricade {
 
 .glossary div {
   display: grid;
-  grid-template-columns: 120px 1fr;
+  grid-template-columns: 160px 1fr;
   gap: 10px;
   padding-bottom: 8px;
   border-bottom: 1px solid var(--line);
@@ -644,7 +677,9 @@ body.is-dragging-barricade {
 .glossary dt {
   margin: 0;
   color: var(--ink);
+  font-size: var(--text);
   font-weight: 700;
+  line-height: var(--leading);
 }
 
 .glossary dd {
@@ -659,6 +694,11 @@ body.is-dragging-barricade {
   }
 }
 
+.dialog p {
+  font-size: var(--text);
+  line-height: var(--leading);
+}
+
 .dialog label,
 .setup-player {
   display: flex;
@@ -666,6 +706,7 @@ body.is-dragging-barricade {
   gap: 6px;
   margin: 14px 0;
   color: var(--muted);
+  font-size: var(--text);
 }
 
 .dialog input,
@@ -801,8 +842,10 @@ body.is-dragging-barricade {
   padding-top: 8px;
   background: #4a3d30;
   color: var(--accent);
-  font-family: Palatino, "Palatino Linotype", Georgia, serif;
+  font-family: var(--font-display);
   font-size: 22px;
+  font-weight: 400;
+  line-height: 1;
 }
 
 .podium-first .podium-step {

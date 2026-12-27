@@ -185,6 +185,7 @@ Begriffe folgen dem Glossar der Spielanleitung: Figur, Barrikade, Feld, Zug, Zie
 - **R-163** Aktueller Spieler und verbleibende Barrikaden sind sichtbar.
 - **R-164** Im Kasten **Am Zug** steht, der wievielte Zug der aktuelle gerade ist. Gezählt werden nur Züge, nicht das Aussetzen und nicht die Wahl zum 2. Platz.
 - **R-165** Ist die Partie beendet und wurde der 2. Platz ausgespielt, zeigt der Kasten **Am Zug** die volle Rangliste mit 1., 2. und 3. Platz.
+- **R-168** Die Oberfläche verwendet zwei Schriften: eine Serifenschrift für Marke, Dialogtitel, Am Zug und Podestzahlen, eine serifenlose Schrift für die übrige Bedienung. Fließtext, Knöpfe, Formulare und Kastenüberschriften teilen dieselbe Grundgröße.
 
 ---
 
