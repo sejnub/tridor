@@ -5,12 +5,8 @@
   --ink: #f4ead8;
   --muted: #cbbba3;
   --line: #4a3d30;
-  --up: #f2ead8;
-  --down: #f2ead8;
+  --cell: #f2ead8;
   --board-line: #c8b89e;
-  --p1: #c44536;
-  --p2: #2a6f7f;
-  --p3: #c4922a;
   --accent: #e8c27a;
 }
 
@@ -151,12 +147,8 @@ select {
   gap: 14px;
   width: min(280px, 32%);
   max-height: 100%;
-  pointer-events: none;
-}
-
-.hud-left,
-.hud-right {
   overflow: visible;
+  pointer-events: none;
 }
 
 .hud-left .card,
@@ -275,7 +267,6 @@ body.is-dragging-wall .barricade-token {
   transform: translate(-50%, -50%);
 }
 
-.barricade-ghost.hidden,
 .barricade-ghost[hidden] {
   display: none;
 }
@@ -332,7 +323,6 @@ body.is-dragging-wall {
   z-index: 30;
 }
 
-.overlay.hidden,
 .overlay[hidden] {
   display: none;
 }
@@ -528,16 +518,16 @@ body.is-dragging-wall {
 }
 
 .cell {
+  fill: var(--cell);
   stroke: var(--board-line);
   stroke-width: 0.026;
   cursor: default;
 }
 
-.cell.kind-up { fill: var(--up); }
-.cell.kind-down { fill: var(--down); }
-.cell.is-goal-0 { fill: #efd2cb; }
-.cell.is-goal-1 { fill: #efe0b8; }
-.cell.is-goal-2 { fill: #cfe0e3; }
+.cell.is-goal {
+  fill: var(--goal-fill);
+}
+
 .cell.is-legal {
   cursor: pointer;
 }

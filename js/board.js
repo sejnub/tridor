@@ -1,5 +1,12 @@
 (function (global) {
   const SQRT3 = Math.sqrt(3);
+  const SIDES = ["left", "right", "bottom"];
+  const CORNERS = [
+    ["bottom", "left"],
+    ["bottom", "right"],
+    ["left", "right"],
+  ];
+  const GOAL_SIDES = ["right", "left", "bottom"];
 
   function vertexKey(i, j) {
     return i + "," + j;
@@ -32,24 +39,32 @@
     };
   }
 
+  function hasSides(cell, sides) {
+    return sides.every(function (side) {
+      return cell.outerSides.indexOf(side) !== -1;
+    });
+  }
+
   function generateBoard(n) {
+    if (!Number.isInteger(n) || n < 3) {
+      throw new Error("N muss eine ganze Zahl ab 3 sein.");
+    }
+
     const cells = [];
     const edgeMap = new Map();
 
-    function addCell(kind, verts) {
+    function addCell(verts) {
       const id = cells.length;
       const points = verts.map(function (v) {
         return rawPoint(v.i, v.j);
       });
-      const cell = {
+      cells.push({
         id: id,
-        kind: kind,
         verts: verts,
         points: points,
         center: centroid(points),
         outerSides: [],
-      };
-      cells.push(cell);
+      });
 
       for (let e = 0; e < 3; e += 1) {
         const a = verts[e];
@@ -64,14 +79,14 @@
 
     for (let j = 0; j < n; j += 1) {
       for (let i = 0; i < n - j; i += 1) {
-        addCell("up", [
+        addCell([
           { i: i, j: j },
           { i: i + 1, j: j },
           { i: i, j: j + 1 },
         ]);
       }
       for (let i = 0; i < n - j - 1; i += 1) {
-        addCell("down", [
+        addCell([
           { i: i + 1, j: j },
           { i: i, j: j + 1 },
           { i: i + 1, j: j + 1 },
@@ -81,6 +96,9 @@
 
     const neighbors = cells.map(function () {
       return [];
+    });
+    const edgeBetween = cells.map(function () {
+      return new Map();
     });
     const innerEdges = [];
     const outerEdges = [];
@@ -97,44 +115,61 @@
         const b = edge.cells[1];
         neighbors[a].push(b);
         neighbors[b].push(a);
+        edgeBetween[a].set(b, edge.key);
+        edgeBetween[b].set(a, edge.key);
         innerEdges.push(edge);
         innerEdgeKeys.add(edge.key);
-      } else if (edge.cells.length === 1) {
-        const side = sideOfEdge(edge.a, edge.b, n);
-        edge.side = side;
-        cells[edge.cells[0]].outerSides.push(side);
-        outerEdges.push(edge);
+        return;
       }
+
+      if (edge.cells.length !== 1) {
+        throw new Error("Ungültige Kante auf dem Spielfeld.");
+      }
+
+      const side = sideOfEdge(edge.a, edge.b, n);
+      if (!side) {
+        throw new Error("Äußere Kante ohne Seite.");
+      }
+      edge.side = side;
+      cells[edge.cells[0]].outerSides.push(side);
+      outerEdges.push(edge);
     });
 
-    const starts = [null, null, null];
-    const goals = [[], [], []];
-
-    cells.forEach(function (cell) {
-      const sides = cell.outerSides;
-      if (sides.indexOf("bottom") !== -1 && sides.indexOf("left") !== -1) {
-        starts[0] = cell.id;
+    const starts = CORNERS.map(function (corner) {
+      const cell = cells.find(function (item) {
+        return hasSides(item, corner);
+      });
+      if (!cell) {
+        throw new Error("Startecke fehlt.");
       }
-      if (sides.indexOf("bottom") !== -1 && sides.indexOf("right") !== -1) {
-        starts[1] = cell.id;
-      }
-      if (sides.indexOf("left") !== -1 && sides.indexOf("right") !== -1) {
-        starts[2] = cell.id;
-      }
-      if (sides.indexOf("right") !== -1) goals[0].push(cell.id);
-      if (sides.indexOf("left") !== -1) goals[1].push(cell.id);
-      if (sides.indexOf("bottom") !== -1) goals[2].push(cell.id);
+      return cell.id;
     });
+
+    const goals = GOAL_SIDES.map(function (side) {
+      return cells
+        .filter(function (cell) {
+          return cell.outerSides.indexOf(side) !== -1;
+        })
+        .map(function (cell) {
+          return cell.id;
+        });
+    });
+
+    if (goals.some(function (list) { return list.length !== n; })) {
+      throw new Error("Zielfelder unvollständig.");
+    }
 
     return {
       n: n,
       cells: cells,
       neighbors: neighbors,
+      edgeBetween: edgeBetween,
       innerEdges: innerEdges,
       outerEdges: outerEdges,
       innerEdgeKeys: innerEdgeKeys,
       starts: starts,
       goals: goals,
+      sides: SIDES,
       width: n,
       height: (n * SQRT3) / 2,
     };
@@ -142,6 +177,6 @@
 
   global.TritorBoard = {
     generateBoard: generateBoard,
-    edgeKey: edgeKey,
+    SIDES: SIDES,
   };
 })(window);

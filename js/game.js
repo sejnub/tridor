@@ -10,31 +10,60 @@
     { name: "Blau", color: "#2a6f7f", goalFill: "#cfe0e3" },
   ];
   const NEXT = [2, 0, 1];
+  const DEFAULTS = {
+    n: 9,
+    b: 10,
+    first: 2,
+    firstColor: 2,
+    secondColor: 1,
+  };
+  const LIMITS = {
+    nMin: 3,
+    nMax: 12,
+    bMin: 0,
+    bMax: 20,
+  };
 
-  function cloneSet(set) {
-    return new Set(set);
+  function isIndex(value, list) {
+    return Number.isInteger(value) && value >= 0 && value < list.length;
   }
 
-  function isPlayer(value) {
-    return value === 0 || value === 1 || value === 2;
+  function remainingColor(firstColor, secondColor) {
+    return COLORS.findIndex(function (_color, index) {
+      return index !== firstColor && index !== secondColor;
+    });
+  }
+
+  function otherColors(color) {
+    return COLORS.map(function (_item, index) {
+      return index;
+    }).filter(function (index) {
+      return index !== color;
+    });
   }
 
   function Game(options) {
-    const n = options && options.n;
-    const b = options && options.b;
-    const first = options && options.first !== undefined ? options.first : 2;
-    const firstColor = options && options.firstColor !== undefined ? options.firstColor : 2;
-    const secondColor = options && options.secondColor !== undefined ? options.secondColor : 1;
-    if (!Number.isInteger(n) || n < 3 || n > 12) {
-      throw new Error("N muss eine ganze Zahl von 3 bis 12 sein.");
+    const settings = options || {};
+    const n = settings.n !== undefined ? settings.n : DEFAULTS.n;
+    const b = settings.b !== undefined ? settings.b : DEFAULTS.b;
+    const first = settings.first !== undefined ? settings.first : DEFAULTS.first;
+    const firstColor = settings.firstColor !== undefined ? settings.firstColor : DEFAULTS.firstColor;
+    const secondColor = settings.secondColor !== undefined ? settings.secondColor : DEFAULTS.secondColor;
+
+    if (!Number.isInteger(n) || n < LIMITS.nMin || n > LIMITS.nMax) {
+      throw new Error(
+        "N muss eine ganze Zahl von " + LIMITS.nMin + " bis " + LIMITS.nMax + " sein."
+      );
     }
-    if (!Number.isInteger(b) || b < 0 || b > 20) {
-      throw new Error("B muss eine ganze Zahl von 0 bis 20 sein.");
+    if (!Number.isInteger(b) || b < LIMITS.bMin || b > LIMITS.bMax) {
+      throw new Error(
+        "B muss eine ganze Zahl von " + LIMITS.bMin + " bis " + LIMITS.bMax + " sein."
+      );
     }
-    if (!isPlayer(first)) {
+    if (!isIndex(first, PLAYERS)) {
       throw new Error("Position muss oben, rechts oder links sein.");
     }
-    if (!isPlayer(firstColor) || !isPlayer(secondColor) || firstColor === secondColor) {
+    if (!isIndex(firstColor, COLORS) || !isIndex(secondColor, COLORS) || firstColor === secondColor) {
       throw new Error("Die Farben von 1. Spieler und 2. Spieler müssen verschieden sein.");
     }
 
@@ -44,13 +73,17 @@
     this.n = n;
     this.b = b;
     this.board = global.TritorBoard.generateBoard(this.n);
-    this.colors = [0, 0, 0];
+    this.colors = PLAYERS.map(function () {
+      return 0;
+    });
     this.colors[first] = firstColor;
     this.colors[second] = secondColor;
-    this.colors[third] = 3 - firstColor - secondColor;
+    this.colors[third] = remainingColor(firstColor, secondColor);
     this.order = [first, second, third];
     this.positions = this.board.starts.slice();
-    this.barricadesLeft = [this.b, this.b, this.b];
+    this.barricadesLeft = PLAYERS.map(function () {
+      return b;
+    });
     this.blocked = new Set();
     this.wallOwner = new Map();
     this.current = first;
@@ -59,38 +92,30 @@
     this.lastAction = null;
   }
 
+  Game.prototype.actor = function (player) {
+    return player === undefined ? this.current : player;
+  };
+
+  Game.prototype.isOver = function () {
+    return this.winner !== null || this.stalemate;
+  };
+
   Game.prototype.isInnerEdge = function (edgeKey) {
     return this.board.innerEdgeKeys.has(edgeKey);
   };
 
   Game.prototype.playerAt = function (cellId) {
-    for (let p = 0; p < 3; p += 1) {
-      if (this.positions[p] === cellId) return p;
-    }
-    return null;
-  };
-
-  Game.prototype.sharedEdge = function (cellA, cellB) {
-    const cell = this.board.cells[cellA];
-    const other = this.board.cells[cellB];
-    if (!cell || !other) return null;
-    for (let i = 0; i < 3; i += 1) {
-      const key = global.TritorBoard.edgeKey(cell.verts[i], cell.verts[(i + 1) % 3]);
-      for (let j = 0; j < 3; j += 1) {
-        if (key === global.TritorBoard.edgeKey(other.verts[j], other.verts[(j + 1) % 3])) {
-          return key;
-        }
-      }
-    }
-    return null;
+    const player = this.positions.indexOf(cellId);
+    return player === -1 ? null : player;
   };
 
   Game.prototype.edgeBetween = function (cellA, cellB) {
-    return this.sharedEdge(cellA, cellB);
+    const links = this.board.edgeBetween[cellA];
+    return links && links.has(cellB) ? links.get(cellB) : null;
   };
 
   Game.prototype.isBlocked = function (cellA, cellB, blocked) {
-    const key = this.sharedEdge(cellA, cellB);
+    const key = this.edgeBetween(cellA, cellB);
     if (!key) return true;
     return (blocked || this.blocked).has(key);
   };
@@ -99,10 +124,30 @@
     return this.board.goals[player].indexOf(cellId) !== -1;
   };
 
+  Game.prototype.playerForGoalSide = function (side) {
+    return PLAYERS.findIndex(function (player) {
+      return player.goalSide === side;
+    });
+  };
+
+  Game.prototype.goalSideForCell = function (cell) {
+    if (!cell || !cell.outerSides.length) return null;
+    if (cell.outerSides.length === 1) return cell.outerSides[0];
+    return this.board.sides.find(function (side) {
+      return cell.outerSides.indexOf(side) === -1;
+    }) || null;
+  };
+
+  Game.prototype.goalPlayerForCell = function (cell) {
+    const side = this.goalSideForCell(cell);
+    if (!side) return null;
+    const player = this.playerForGoalSide(side);
+    return player === -1 ? null : player;
+  };
+
   Game.prototype.hasPath = function (player, blocked) {
-    const goals = this.board.goals[player];
     const start = this.positions[player];
-    if (goals.indexOf(start) !== -1) return true;
+    if (this.isGoal(player, start)) return true;
 
     const seen = new Set([start]);
     const queue = [start];
@@ -116,7 +161,7 @@
         const next = nexts[i];
         if (seen.has(next)) continue;
         if (this.isBlocked(current, next, blocked)) continue;
-        if (goals.indexOf(next) !== -1) return true;
+        if (this.isGoal(player, next)) return true;
         seen.add(next);
         queue.push(next);
       }
@@ -125,81 +170,81 @@
   };
 
   Game.prototype.allHavePath = function (blocked) {
-    return this.hasPath(0, blocked) && this.hasPath(1, blocked) && this.hasPath(2, blocked);
+    return PLAYERS.every(function (_player, index) {
+      return this.hasPath(index, blocked);
+    }, this);
   };
 
-  Game.prototype.addJumpLands = function (from, via, moves) {
-    const lands = this.board.neighbors[via];
-    for (let i = 0; i < lands.length; i += 1) {
-      const land = lands[i];
-      if (land === from) continue;
-      if (this.isBlocked(via, land)) continue;
-      if (this.playerAt(land) !== null) continue;
-      moves.add(land);
+  Game.prototype.contactFigures = function (from) {
+    const figures = [];
+    const seen = new Set();
+
+    function add(cell) {
+      if (seen.has(cell)) return;
+      seen.add(cell);
+      figures.push(cell);
     }
+
+    const self = this;
+    this.board.neighbors[from].forEach(function (next) {
+      if (self.isBlocked(from, next) || self.playerAt(next) === null) return;
+      add(next);
+      self.board.neighbors[next].forEach(function (far) {
+        if (far === from || self.isBlocked(next, far) || self.playerAt(far) === null) return;
+        add(far);
+      });
+    });
+    return figures;
+  };
+
+  Game.prototype.addFreeNeighbors = function (from, cell, moves) {
+    this.board.neighbors[cell].forEach(function (land) {
+      if (land === from) return;
+      if (this.isBlocked(cell, land)) return;
+      if (this.playerAt(land) !== null) return;
+      moves.add(land);
+    }, this);
   };
 
   Game.prototype.legalMoves = function (player) {
-    if (this.winner !== null || this.stalemate) return [];
-    const from = this.positions[player];
+    if (this.isOver()) return [];
+    const who = this.actor(player);
+    const from = this.positions[who];
     const moves = new Set();
-    const neighbors = this.board.neighbors[from];
-
-    for (let i = 0; i < neighbors.length; i += 1) {
-      const next = neighbors[i];
-      if (this.isBlocked(from, next)) continue;
-      const occupant = this.playerAt(next);
-      if (occupant === null) {
-        moves.add(next);
-        continue;
-      }
-
-      this.addJumpLands(from, next, moves);
-
-      const beyond = this.board.neighbors[next];
-      for (let j = 0; j < beyond.length; j += 1) {
-        const far = beyond[j];
-        if (far === from) continue;
-        if (this.isBlocked(next, far)) continue;
-        if (this.playerAt(far) === null) continue;
-        this.addJumpLands(from, far, moves);
-      }
-    }
-
+    this.addFreeNeighbors(from, from, moves);
+    this.contactFigures(from).forEach(function (figure) {
+      this.addFreeNeighbors(from, figure, moves);
+    }, this);
     return Array.from(moves);
   };
 
   Game.prototype.canPlaceBarricade = function (edgeKey, player) {
-    const who = player === undefined ? this.current : player;
-    if (this.winner !== null || this.stalemate) return false;
+    const who = this.actor(player);
+    if (this.isOver()) return false;
     if (this.barricadesLeft[who] <= 0) return false;
     if (!this.isInnerEdge(edgeKey)) return false;
     if (this.blocked.has(edgeKey)) return false;
 
-    const nextBlocked = cloneSet(this.blocked);
+    const nextBlocked = new Set(this.blocked);
     nextBlocked.add(edgeKey);
     return this.allHavePath(nextBlocked);
   };
 
   Game.prototype.legalBarricades = function (player) {
-    const who = player === undefined ? this.current : player;
-    if (this.winner !== null || this.stalemate) return [];
-    if (this.barricadesLeft[who] <= 0) return [];
-
-    const legal = [];
-    const edges = this.board.innerEdges;
-    for (let i = 0; i < edges.length; i += 1) {
-      if (this.canPlaceBarricade(edges[i].key, who)) {
-        legal.push(edges[i].key);
-      }
-    }
-    return legal;
+    const who = this.actor(player);
+    if (this.isOver() || this.barricadesLeft[who] <= 0) return [];
+    return this.board.innerEdges
+      .filter(function (edge) {
+        return this.canPlaceBarricade(edge.key, who);
+      }, this)
+      .map(function (edge) {
+        return edge.key;
+      });
   };
 
   Game.prototype.hasLegalAction = function (player) {
-    const who = player === undefined ? this.current : player;
-    if (this.legalMoves(who).length > 0) return true;
-    return this.legalBarricades(who).length > 0;
+    const who = this.actor(player);
+    return this.legalMoves(who).length > 0 || this.legalBarricades(who).length > 0;
   };
 
   Game.prototype.advance = function () {
@@ -207,9 +252,8 @@
   };
 
   Game.prototype.moveTo = function (cellId) {
-    if (this.winner !== null || this.stalemate) return false;
-    const moves = this.legalMoves(this.current);
-    if (moves.indexOf(cellId) === -1) return false;
+    if (this.isOver()) return false;
+    if (this.legalMoves(this.current).indexOf(cellId) === -1) return false;
 
     this.positions[this.current] = cellId;
     this.lastAction = { type: "move", player: this.current, cellId: cellId };
@@ -234,11 +278,12 @@
   };
 
   Game.prototype.passIfStuck = function () {
-    if (this.winner !== null || this.stalemate) return false;
-    if (this.hasLegalAction(this.current)) return false;
+    if (this.isOver() || this.hasLegalAction(this.current)) return false;
     this.lastAction = { type: "pass", player: this.current };
     this.advance();
-    if (!this.hasLegalAction(0) && !this.hasLegalAction(1) && !this.hasLegalAction(2)) {
+    if (PLAYERS.every(function (_player, index) {
+      return !this.hasLegalAction(index);
+    }, this)) {
       this.stalemate = true;
     }
     return true;
@@ -247,5 +292,9 @@
   Game.PLAYERS = PLAYERS;
   Game.COLORS = COLORS;
   Game.NEXT = NEXT;
+  Game.DEFAULTS = DEFAULTS;
+  Game.LIMITS = LIMITS;
+  Game.otherColors = otherColors;
+  Game.remainingColor = remainingColor;
   global.TritorGame = Game;
 })(window);

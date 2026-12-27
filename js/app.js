@@ -27,14 +27,16 @@
   const PLAYERS = TritorGame.PLAYERS;
   const COLORS = TritorGame.COLORS;
   const NEXT = TritorGame.NEXT;
+  const DEFAULTS = TritorGame.DEFAULTS;
+  const LIMITS = TritorGame.LIMITS;
   const DROP_RADIUS = 0.36;
   const RIGHT_CLICK_RADIUS = 0.12;
   const DRAG_THRESHOLD = 5;
   const GOAL_STROKE = 0.16;
   const CELL_STROKE = 0.026;
+  const PAD = 0.7;
 
   let game = null;
-  let pad = 0.7;
   let drag = null;
   let selectedBarricade = false;
   let ignoreBoardClick = false;
@@ -61,12 +63,10 @@
 
   function show(el) {
     el.hidden = false;
-    el.classList.remove("hidden");
   }
 
   function hide(el) {
     el.hidden = true;
-    el.classList.add("hidden");
   }
 
   function overlayOpen(el) {
@@ -112,8 +112,8 @@
 
   function svgPoint(point, board) {
     return {
-      x: point.x + pad,
-      y: board.height - point.y + pad,
+      x: point.x + PAD,
+      y: board.height - point.y + PAD,
     };
   }
 
@@ -257,7 +257,7 @@
   }
 
   function gameOver() {
-    return !game || game.winner !== null || game.stalemate;
+    return !game || game.isOver();
   }
 
   function canUseBarricade() {
@@ -319,60 +319,51 @@
     return game.order.indexOf(player) + 1 + ". Spieler";
   }
 
-  function playerForGoalSide(side) {
-    if (side === "right") return 0;
-    if (side === "left") return 1;
-    if (side === "bottom") return 2;
-    return null;
-  }
-
-  function goalPlayerForCell(cell) {
-    const goalCount =
-      (cell.outerSides.indexOf("right") !== -1 ? 1 : 0) +
-      (cell.outerSides.indexOf("left") !== -1 ? 1 : 0) +
-      (cell.outerSides.indexOf("bottom") !== -1 ? 1 : 0);
-    if (goalCount > 1) {
-      if (cell.outerSides.indexOf("bottom") === -1) return 2;
-      if (cell.outerSides.indexOf("right") === -1) return 0;
-      return 1;
-    }
-    if (cell.outerSides.indexOf("right") !== -1) return 0;
-    if (cell.outerSides.indexOf("left") !== -1) return 1;
-    if (cell.outerSides.indexOf("bottom") !== -1) return 2;
-    return null;
-  }
-
   function sideColor(side) {
-    const player = playerForGoalSide(side);
-    return player === null ? "#5a4a38" : colorOf(player).color;
+    const player = game.playerForGoalSide(side);
+    return player === -1 ? "#5a4a38" : colorOf(player).color;
   }
 
-  function otherColors(color) {
-    return [0, 1, 2].filter(function (item) {
-      return item !== color;
-    });
-  }
-
-  function fillColorSelect(select, colors, selected) {
-    select.innerHTML = colors
-      .map(function (color) {
+  function fillSelect(select, items, selected) {
+    select.innerHTML = items
+      .map(function (item) {
         return (
           '<option value="' +
-          color +
+          item.value +
           '"' +
-          (color === selected ? " selected" : "") +
+          (item.value === selected ? " selected" : "") +
           ">" +
-          COLORS[color].name +
+          item.label +
           "</option>"
         );
       })
       .join("");
   }
 
+  function fillColorSelect(select, colors, selected) {
+    fillSelect(
+      select,
+      colors.map(function (color) {
+        return { value: color, label: COLORS[color].name };
+      }),
+      selected
+    );
+  }
+
+  function fillSeatSelect(select, selected) {
+    fillSelect(
+      select,
+      PLAYERS.map(function (player, index) {
+        return { value: index, label: player.seat };
+      }),
+      selected
+    );
+  }
+
   function syncSecondColor() {
     const firstColor = Number(inputFirstColor.value);
     const previous = Number(inputSecondColor.value);
-    const choices = otherColors(firstColor);
+    const choices = TritorGame.otherColors(firstColor);
     const selected = choices.indexOf(previous) !== -1 ? previous : choices[0];
     fillColorSelect(inputSecondColor, choices, selected);
     updateSetupRest();
@@ -382,7 +373,10 @@
     const first = Number(inputFirstSeat.value);
     const second = NEXT[first];
     const third = NEXT[second];
-    const thirdColor = 3 - Number(inputFirstColor.value) - Number(inputSecondColor.value);
+    const thirdColor = TritorGame.remainingColor(
+      Number(inputFirstColor.value),
+      Number(inputSecondColor.value)
+    );
     setupRest.textContent =
       "2. Spieler sitzt " +
       PLAYERS[second].seat +
@@ -394,7 +388,7 @@
   }
 
   function setTurnStatus() {
-    if (!game || game.winner !== null || game.stalemate) return;
+    if (!game || game.isOver()) return;
     if (game.lastAction && game.lastAction.type === "pass") return;
     statusLine.textContent =
       "N = " + game.n + " · " + turnName(game.current) + " ist am Zug.";
@@ -418,10 +412,10 @@
   }
 
   function maybePass() {
-    if (!game || game.winner !== null || game.stalemate) return;
+    if (!game || game.isOver()) return;
     const notes = [];
     let guard = 0;
-    while (guard < 6 && game.passIfStuck()) {
+    while (guard < PLAYERS.length && game.passIfStuck()) {
       const passer = turnName(game.lastAction.player);
       if (game.stalemate) {
         notes.push(passer + " konnte weder ziehen noch eine Barrikade setzen und setzt aus.");
@@ -434,7 +428,6 @@
         );
       }
       guard += 1;
-      if (game.stalemate) break;
     }
     if (game.stalemate) {
       notes.push("Niemand kann ziehen. Die Partie endet ohne Sieger.");
@@ -717,13 +710,7 @@
     clearDragPreview();
     suppressNextBoardClick();
     if (edge) {
-      if (game.placeBarricade(edge.key)) {
-        selectedBarricade = false;
-        afterAction();
-        return;
-      }
-      rejectBarricade(edge.key);
-      renderBoard();
+      tryPlaceEdge(edge.key);
       return;
     }
     if (!moved) {
@@ -765,8 +752,8 @@
   function renderBoard() {
     if (!game) return;
     const board = game.board;
-    const width = board.width + pad * 2;
-    const height = board.height + pad * 2;
+    const width = board.width + PAD * 2;
+    const height = board.height + PAD * 2;
     boardSvg.setAttribute("viewBox", "0 0 " + width + " " + height);
     boardSvg.style.aspectRatio = width + " / " + height;
     boardSvg.innerHTML = "";
@@ -779,11 +766,14 @@
     board.cells.forEach(function (cell) {
       const polygon = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
       polygon.setAttribute("points", polygonPoints(cell, board));
-      polygon.setAttribute("class", "cell kind-" + cell.kind);
+      polygon.setAttribute("class", "cell");
       polygon.dataset.cell = String(cell.id);
 
-      const goalPlayer = goalPlayerForCell(cell);
-      if (goalPlayer !== null) polygon.classList.add("is-goal-" + game.colors[goalPlayer]);
+      const goalPlayer = game.goalPlayerForCell(cell);
+      if (goalPlayer !== null) {
+        polygon.classList.add("is-goal");
+        polygon.style.setProperty("--goal-fill", colorOf(goalPlayer).goalFill);
+      }
 
       if (legalMoves.indexOf(cell.id) !== -1) {
         polygon.classList.add("is-legal");
@@ -815,7 +805,7 @@
       boardSvg.appendChild(dot);
     });
 
-    ["bottom", "left", "right"].forEach(function (side) {
+    board.sides.forEach(function (side) {
       const points = offsetSidePoints(
         board,
         side,
@@ -1136,11 +1126,24 @@
   inputB.addEventListener("input", function () {
     syncStepper(inputB);
   });
+  inputN.min = String(LIMITS.nMin);
+  inputN.max = String(LIMITS.nMax);
+  inputN.value = String(DEFAULTS.n);
+  inputB.min = String(LIMITS.bMin);
+  inputB.max = String(LIMITS.bMax);
+  inputB.value = String(DEFAULTS.b);
+  fillColorSelect(
+    inputFirstColor,
+    COLORS.map(function (_color, index) {
+      return index;
+    }),
+    DEFAULTS.firstColor
+  );
+  fillSeatSelect(inputFirstSeat, DEFAULTS.first);
+  fillColorSelect(inputSecondColor, TritorGame.otherColors(DEFAULTS.firstColor), DEFAULTS.secondColor);
+  syncSecondColor();
   syncStepper(inputN);
   syncStepper(inputB);
-  fillColorSelect(inputFirstColor, [0, 1, 2], 2);
-  fillColorSelect(inputSecondColor, [0, 1], 1);
-  syncSecondColor();
 
   inputFirstColor.addEventListener("change", syncSecondColor);
   inputFirstSeat.addEventListener("change", updateSetupRest);
@@ -1155,14 +1158,16 @@
     const firstColor = Number(inputFirstColor.value);
     const first = Number(inputFirstSeat.value);
     const secondColor = Number(inputSecondColor.value);
-    if (nRaw === "" || !Number.isInteger(n) || n < 3 || n > 12) {
+    if (nRaw === "" || !Number.isInteger(n) || n < LIMITS.nMin || n > LIMITS.nMax) {
       setupError.hidden = false;
-      setupError.textContent = "N muss eine ganze Zahl von 3 bis 12 sein.";
+      setupError.textContent =
+        "N muss eine ganze Zahl von " + LIMITS.nMin + " bis " + LIMITS.nMax + " sein.";
       return;
     }
-    if (bRaw === "" || !Number.isInteger(b) || b < 0 || b > 20) {
+    if (bRaw === "" || !Number.isInteger(b) || b < LIMITS.bMin || b > LIMITS.bMax) {
       setupError.hidden = false;
-      setupError.textContent = "B muss eine ganze Zahl von 0 bis 20 sein.";
+      setupError.textContent =
+        "B muss eine ganze Zahl von " + LIMITS.bMin + " bis " + LIMITS.bMax + " sein.";
       return;
     }
     if (!COLORS[firstColor] || !COLORS[secondColor] || firstColor === secondColor) {
@@ -1170,7 +1175,7 @@
       setupError.textContent = "Bitte zwei verschiedene Farben wählen.";
       return;
     }
-    if (!PLAYERS[first]) {
+    if (!Number.isInteger(first) || !PLAYERS[first]) {
       setupError.hidden = false;
       setupError.textContent = "Bitte eine Position wählen.";
       return;
