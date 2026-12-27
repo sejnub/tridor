@@ -6,7 +6,7 @@
 
 - Plan für Tritor: Quoridor für drei Personen auf einem gleichseitigen Dreieck der Kantenlänge N.
 - Spielbare Browser-Version mit HTML, CSS und JavaScript, ohne Framework.
-- Einstellungsdialog für N (3–12), B (0–20) und Startspieler.
+- Einstellungsdialog für N (3–12), B (0–20), Farbe und Position.
 - Dreiecksgitter, drei Figuren, Zielseiten, Züge, Sprünge, Barrikaden, Wegprüfung, Aussetzen und Sieg.
 - Abrufbare deutsche Spielanleitung mit Glossar.
 - Barrikaden in der abgeschwächten Farbe des Spielers, der sie gesetzt hat.
@@ -20,3 +20,8 @@
 - „Am Zug“ und „Aktion“ stehen links oben im Spielfeldbereich, „Spieler“ rechts oben.
 - Die drei Infokästen haben dieselbe eigene Farbe und keinen gemeinsamen Extra-Rahmen.
 - Oberfläche ohne Schatten, Verläufe und andere 3D-Effekte.
+- Eckfelder haben dieselbe Farbe wie die gegenüberliegenden Randfelder.
+- Springen: ein zweiter direkt anliegender Stein erweitert die Landung auf dessen freie Nachbarfelder.
+- Die Zahlenfelder im Einstellungsdialog haben eigene Auf- und Ab-Tasten im Stil der Oberfläche.
+- Der 1. Spieler ist derjenige, der zuerst zieht. Farbe und Position werden vor der Partie gewählt. Gespielt wird immer im Uhrzeigersinn.
+- Standard ist 1. Spieler Blau und oben, 2. Spieler Gelb.
