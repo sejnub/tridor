@@ -1,36 +1,59 @@
 (function (global) {
-  const PLAYER_META = [
-    { id: 0, name: "Spieler 1", corner: "unten links", goal: "rechten Seite", goalLabel: "rechte Seite", color: "#c44536" },
-    { id: 1, name: "Spieler 2", corner: "unten rechts", goal: "linken Seite", goalLabel: "linke Seite", color: "#2a6f7f" },
-    { id: 2, name: "Spieler 3", corner: "oben", goal: "unteren Seite", goalLabel: "untere Seite", color: "#c4922a" },
+  const PLAYERS = [
+    { seat: "links", goal: "rechten Seite", goalLabel: "rechte Seite", goalSide: "right" },
+    { seat: "rechts", goal: "linken Seite", goalLabel: "linke Seite", goalSide: "left" },
+    { seat: "oben", goal: "unteren Seite", goalLabel: "untere Seite", goalSide: "bottom" },
   ];
+  const COLORS = [
+    { name: "Rot", color: "#c44536", goalFill: "#efd2cb" },
+    { name: "Gelb", color: "#c4922a", goalFill: "#efe0b8" },
+    { name: "Blau", color: "#2a6f7f", goalFill: "#cfe0e3" },
+  ];
+  const NEXT = [2, 0, 1];
 
   function cloneSet(set) {
     return new Set(set);
   }
 
+  function isPlayer(value) {
+    return value === 0 || value === 1 || value === 2;
+  }
+
   function Game(options) {
     const n = options && options.n;
     const b = options && options.b;
-    const startPlayer = options && options.startPlayer;
+    const first = options && options.first !== undefined ? options.first : 2;
+    const firstColor = options && options.firstColor !== undefined ? options.firstColor : 2;
+    const secondColor = options && options.secondColor !== undefined ? options.secondColor : 1;
     if (!Number.isInteger(n) || n < 3 || n > 12) {
       throw new Error("N muss eine ganze Zahl von 3 bis 12 sein.");
     }
     if (!Number.isInteger(b) || b < 0 || b > 20) {
       throw new Error("B muss eine ganze Zahl von 0 bis 20 sein.");
     }
-    if (startPlayer !== 0 && startPlayer !== 1 && startPlayer !== 2) {
-      throw new Error("Startspieler muss 0, 1 oder 2 sein.");
+    if (!isPlayer(first)) {
+      throw new Error("Position muss oben, rechts oder links sein.");
     }
+    if (!isPlayer(firstColor) || !isPlayer(secondColor) || firstColor === secondColor) {
+      throw new Error("Die Farben von 1. Spieler und 2. Spieler müssen verschieden sein.");
+    }
+
+    const second = NEXT[first];
+    const third = NEXT[second];
 
     this.n = n;
     this.b = b;
     this.board = global.TritorBoard.generateBoard(this.n);
+    this.colors = [0, 0, 0];
+    this.colors[first] = firstColor;
+    this.colors[second] = secondColor;
+    this.colors[third] = 3 - firstColor - secondColor;
+    this.order = [first, second, third];
     this.positions = this.board.starts.slice();
     this.barricadesLeft = [this.b, this.b, this.b];
     this.blocked = new Set();
     this.wallOwner = new Map();
-    this.current = startPlayer;
+    this.current = first;
     this.winner = null;
     this.stalemate = false;
     this.lastAction = null;
@@ -180,7 +203,7 @@
   };
 
   Game.prototype.advance = function () {
-    this.current = (this.current + 1) % 3;
+    this.current = NEXT[this.current];
   };
 
   Game.prototype.moveTo = function (cellId) {
@@ -221,6 +244,8 @@
     return true;
   };
 
-  Game.PLAYER_META = PLAYER_META;
+  Game.PLAYERS = PLAYERS;
+  Game.COLORS = COLORS;
+  Game.NEXT = NEXT;
   global.TritorGame = Game;
 })(window);

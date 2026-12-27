@@ -75,14 +75,21 @@
           </span>
         </label>
         <label>
-          Startspieler
-          <select id="input-start">
-            <option value="random">Zufällig</option>
-            <option value="0">Spieler 1, unten links</option>
-            <option value="1">Spieler 2, unten rechts</option>
-            <option value="2">Spieler 3, oben</option>
-          </select>
+          1. Spieler
+          <span class="setup-pair">
+            <select id="input-first-color" aria-label="Farbe des 1. Spielers"></select>
+            <select id="input-first-seat" aria-label="Position des 1. Spielers">
+              <option value="0">links</option>
+              <option value="1">rechts</option>
+              <option value="2" selected>oben</option>
+            </select>
+          </span>
         </label>
+        <label>
+          2. Spieler
+          <select id="input-second-color" aria-label="Farbe des 2. Spielers"></select>
+        </label>
+        <p id="setup-rest" class="setup-rest"></p>
         <p id="setup-error" class="setup-error" hidden></p>
         <div class="dialog-actions">
           <button type="button" id="setup-cancel" class="btn btn-ghost" hidden>Abbrechen</button>
@@ -130,6 +137,14 @@
               <dd>Der Spielstein eines Spielers. Jeder Spieler hat genau eine Figur.</dd>
             </div>
             <div>
+              <dt>1. Spieler</dt>
+              <dd>Der Spieler, der zuerst am Zug ist. Farbe und Position werden vor der Partie gewählt.</dd>
+            </div>
+            <div>
+              <dt>Position</dt>
+              <dd>Die Startecke eines Spielers: links, rechts oder oben.</dd>
+            </div>
+            <div>
               <dt>Gegenseite</dt>
               <dd>Die Außenseite des großen Dreiecks gegenüber der eigenen Startecke.</dd>
             </div>
@@ -174,6 +189,10 @@
               <dd>Ein Zug ohne Aktion, wenn weder Ziehen noch eine Barrikade möglich ist.</dd>
             </div>
             <div>
+              <dt>Zugreihenfolge</dt>
+              <dd>Die Folge, in der die Spieler nacheinander am Zug sind. Gespielt wird immer im Uhrzeigersinn. Der 1. Spieler ist derjenige, der zuerst am Zug ist.</dd>
+            </div>
+            <div>
               <dt>Am selben Gerät</dt>
               <dd>Drei Personen spielen nacheinander an einem gemeinsamen Bildschirm.</dd>
             </div>
@@ -192,9 +211,9 @@
             die Gegenseite nur mit der Spitze berührt, zählt nicht.
           </p>
           <ul>
-            <li>Spieler 1 startet unten links und muss die rechte Seite erreichen.</li>
-            <li>Spieler 2 startet unten rechts und muss die linke Seite erreichen.</li>
-            <li>Spieler 3 startet oben und muss die untere Seite erreichen.</li>
+            <li>Wer links startet, muss die rechte Seite erreichen.</li>
+            <li>Wer rechts startet, muss die linke Seite erreichen.</li>
+            <li>Wer oben startet, muss die untere Seite erreichen.</li>
           </ul>
           <p>
             Die beiden Ecken der Gegenseite gehören zu den Zielfeldern, weil sie
@@ -210,10 +229,12 @@
 
           <h3>Ablauf</h3>
           <p>
-            Die Spieler sind reihum am Zug, in der Folge Spieler 1, Spieler 2,
-            Spieler 3. Der Startspieler wird vor der Partie festgelegt oder
-            zufällig gewählt. In einem Zug gibt es genau eine Aktion: ziehen
-            oder eine Barrikade setzen.
+            Die Partie beginnt mit dem 1. Spieler. Danach ist der
+            2. Spieler am Zug, dann der 3. Spieler, immer im Uhrzeigersinn.
+            Vor der Partie werden Farbe und Position des 1. Spielers und
+            die Farbe des 2. Spielers gewählt. Position und Farbe des
+            3. Spielers ergeben sich daraus. In einem Zug gibt es genau
+            eine Aktion: ziehen oder eine Barrikade setzen.
           </p>
 
           <h3>Ziehen</h3>
@@ -270,7 +291,7 @@
             <li>Ziehen: Feld mit Punkt anklicken oder mit Tab wählen und Enter drücken.</li>
             <li>Barrikade: Rechtsklick auf eine innere Kante, eine eigene Barrikade dorthin ziehen oder antippen und dann die Kante anklicken.</li>
             <li>Anleitung: jederzeit über den Knopf Anleitung öffnen.</li>
-            <li>Neue Partie: Einstellungen für N, B und Startspieler erneut wählen. Abbrechen kehrt zur laufenden Partie zurück.</li>
+            <li>Neue Partie: Einstellungen für N, B, Farbe und Position erneut wählen. Abbrechen kehrt zur laufenden Partie zurück.</li>
           </ul>
         </div>
       </article>

@@ -63,16 +63,21 @@ Die äußeren Kanten des großen Dreiecks sind geschlossen. Figuren bleiben imme
 - Jeder Spieler hat **eine Figur** in einer eigenen Farbe.
 - Jeder Spieler hat **B Barrikaden**.
 - Jedes Feld fasst nur **eine Figur**.
+- **1. Spieler**, **2. Spieler** und **3. Spieler** bezeichnen nur die Zugfolge. Der 1. Spieler ist derjenige, der zuerst am Zug ist.
 
-Feste Zuordnung, Blick auf das Dreieck mit Spitze nach oben:
+Feste Zuordnung der Positionen, Blick auf das Dreieck mit Spitze nach oben:
 
-| Spieler | Farbe | Startecke | Zielseite |
-|---------|--------|-----------|-----------|
-| 1 | unten links | untere linke Ecke | rechte Seite |
-| 2 | unten rechts | untere rechte Ecke | linke Seite |
-| 3 | oben | obere Ecke | untere Seite |
+| Position | Startecke | Zielseite |
+|----------|-----------|-----------|
+| links | untere linke Ecke | rechte Seite |
+| rechts | untere rechte Ecke | linke Seite |
+| oben | obere Ecke | untere Seite |
 
-Die Farben dürfen in der Oberfläche frei gewählt werden, müssen aber klar unterscheidbar sein.
+Die drei Farben sind Rot, Gelb und Blau.
+
+Vor der Partie werden Farbe und Position des 1. Spielers gewählt, außerdem die Farbe des 2. Spielers. Die Position des 2. Spielers ist die nächste Ecke im Uhrzeigersinn. Der 3. Spieler erhält die übrige Farbe und die übrige Position.
+
+Standard: 1. Spieler Blau und oben, 2. Spieler Gelb. Daraus folgt: 2. Spieler sitzt rechts, 3. Spieler ist Rot und sitzt links.
 
 ### 3.2 Start
 
@@ -90,11 +95,11 @@ Ein **Zielfeld** ist ein kleines Dreieck, das mit der eigenen Gegenseite eine **
 
 Jede Ecke teilt Kanten mit zwei Außenseiten. Deshalb gehören die beiden Ecken der Gegenseite zu den Zielfeldern:
 
-- Spieler 1 gewinnt auf jedem Feld mit ganzer Kante zur rechten Seite, also auch auf der oberen Ecke und auf der unteren rechten Ecke.
-- Spieler 2 gewinnt auf jedem Feld mit ganzer Kante zur linken Seite, also auch auf der oberen Ecke und auf der unteren linken Ecke.
-- Spieler 3 gewinnt auf jedem Feld mit ganzer Kante zur unteren Seite, also auch auf beiden unteren Ecken.
+- Wer links startet, gewinnt auf jedem Feld mit ganzer Kante zur rechten Seite, also auch auf der oberen Ecke und auf der unteren rechten Ecke.
+- Wer rechts startet, gewinnt auf jedem Feld mit ganzer Kante zur linken Seite, also auch auf der oberen Ecke und auf der unteren linken Ecke.
+- Wer oben startet, gewinnt auf jedem Feld mit ganzer Kante zur unteren Seite, also auch auf beiden unteren Ecken.
 
-Die obere Ecke ist damit Zielfeld für Spieler 1 und Spieler 2. Die untere linke Ecke ist Zielfeld für Spieler 2 und Spieler 3. Die untere rechte Ecke ist Zielfeld für Spieler 1 und Spieler 3.
+Die obere Ecke ist damit Zielfeld für die Spieler links und rechts. Die untere linke Ecke ist Zielfeld für die Spieler rechts und oben. Die untere rechte Ecke ist Zielfeld für die Spieler links und oben.
 
 Steht eine Figur noch auf ihrem Start, ist dieses Eckfeld für die anderen besetzt und kann von ihnen nicht betreten werden.
 
@@ -104,13 +109,13 @@ Steht eine Figur noch auf ihrem Start, ist dieses Eckfeld für die anderen beset
 
 ### 4.1 Reihenfolge
 
-Vor dem Spiel wird der Startspieler festgelegt. Standard ist ein **zufälliger Startspieler**.
+Die Partie beginnt mit dem **1. Spieler**. Gespielt wird immer **im Uhrzeigersinn**. Die Richtung ist nicht änderbar.
 
-Danach geht es in dieser festen Folge weiter:
+Folge:
 
-**Spieler 1 → Spieler 2 → Spieler 3 → Spieler 1 → …**
+**1. Spieler → 2. Spieler → 3. Spieler → 1. Spieler → …**
 
-Startet zum Beispiel Spieler 3, folgt Spieler 1, dann Spieler 2, dann wieder Spieler 3.
+Im Uhrzeigersinn folgen die Positionen so aufeinander: **links → oben → rechts → links**.
 
 ### 4.2 Wahl der Aktion
 
@@ -198,7 +203,8 @@ Vor jeder Partie gibt es einen Einstellungsdialog.
 |-----------|-----------|----------|---------|
 | **N** | Kantenlänge des großen Dreiecks | **9** | **3 bis 12** |
 | **B** | Barrikaden pro Spieler | **10** | **0 bis 20** |
-| **Startspieler** | Wer den ersten Zug macht | **zufällig** | zufällig oder Spieler 1, 2, 3 |
+| **1. Spieler** | Farbe und Position des zuerst ziehenden Spielers | **Blau, oben** | Rot, Gelb oder Blau; Position links, rechts oder oben |
+| **2. Spieler** | Farbe des als Zweiten ziehenden Spielers | **Gelb** | eine der beiden übrigen Farben |
 
 B = 0 ist erlaubt und ergibt ein reines Lauf- und Springspiel.
 
@@ -222,7 +228,7 @@ B = 0 ist erlaubt und ergibt ein reines Lauf- und Springspiel.
 
 Die erste Version enthält:
 
-- Einstellung von N, B und Startspieler
+- Einstellung von N, B, Farbe und Position
 - Zeichnen des Dreiecksgitters
 - Drei Figuren in den Ecken
 - Markierung der drei Zielseiten
@@ -270,7 +276,7 @@ Die erste Version enthält:
 | Weg zum Ziel muss erhalten bleiben | für alle drei Spieler muss ein Weg zu einem eigenen Zielfeld bleiben |
 | Zug: laufen oder Mauer setzen | Zug: laufen, springen oder Barrikade setzen |
 
-Ohne Barrikaden braucht jeder Spieler bei N = 9 mindestens **16** eigene Züge bis zum Ziel. Der Startspieler hätte in einem reinen Rennen den Vorteil. Die Barrikaden sind der Ausgleich.
+Ohne Barrikaden braucht jeder Spieler bei N = 9 mindestens **16** eigene Züge bis zum Ziel. Der 1. Spieler hätte in einem reinen Rennen den Vorteil, weil die Partie mit ihm beginnt. Die Barrikaden sind der Ausgleich.
 
 ---
 
@@ -278,7 +284,7 @@ Ohne Barrikaden braucht jeder Spieler bei N = 9 mindestens **16** eigene Züge b
 
 1. Standard **N = 9**, einstellbar von 3 bis 12
 2. Standard **B = 10**, einstellbar von 0 bis 20
-3. Start auf dem eindeutigen Eckdreieck, feste Eckzuordnung
+3. Start auf dem eindeutigen Eckdreieck. Positionen sind links, rechts und oben; die Farbe wird vor der Partie zugeordnet
 4. Sieg auf einem Zielfeld mit ganzer Kante zur Gegenseite; Spitzenkontakt zählt nicht
 5. Die beiden Ecken der Gegenseite sind Zielfelder
 6. Ein Feld fasst nur eine Figur
@@ -287,12 +293,12 @@ Ohne Barrikaden braucht jeder Spieler bei N = 9 mindestens **16** eigene Züge b
 9. Figuren verlassen das Spielfeld nicht
 10. Barrikaden nur auf freien inneren Kanten, eine Barrikade pro Kante
 11. Wegprüfung: jeder Spieler braucht einen Weg zu einem eigenen Zielfeld; Figuren zählen dabei nicht
-12. Startspieler standardmäßig zufällig, danach Spieler 1 → 2 → 3
+12. Der 1. Spieler zieht zuerst. Gespielt wird immer im Uhrzeigersinn.
 13. Keine legale Aktion: aussetzen
 14. Der erste Spieler auf einem eigenen Zielfeld gewinnt sofort
 15. Hotseat am selben Gerät
 16. HTML, CSS und JavaScript ohne Framework
-17. Erste Version: Kernspiel plus Einstellung von N, B und Startspieler
+17. Erste Version: Kernspiel plus Einstellung von N, B, Farbe und Position
 18. Abrufbare Spielanleitung im Spiel
 
 ---
@@ -302,7 +308,7 @@ Ohne Barrikaden braucht jeder Spieler bei N = 9 mindestens **16** eigene Züge b
 Die erste Browser-Version ist umgesetzt:
 
 1. Projekt mit HTML, CSS und JavaScript
-2. Einstellungsdialog für N, B und Startspieler
+2. Einstellungsdialog für N, B, Farbe und Position
 3. Dreiecksgitter mit Parameter N
 4. Drei Figuren in den Ecken
 5. Züge, Sprünge und Aussetzen

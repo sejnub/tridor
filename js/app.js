@@ -20,14 +20,13 @@
   const rulesClose = document.getElementById("rules-close");
   const inputN = document.getElementById("input-n");
   const inputB = document.getElementById("input-b");
-  const inputStart = document.getElementById("input-start");
-
-  const PLAYER_META = TritorGame.PLAYER_META;
-  const SIDE_COLORS = {
-    right: PLAYER_META[0].color,
-    left: PLAYER_META[1].color,
-    bottom: PLAYER_META[2].color,
-  };
+  const inputFirstColor = document.getElementById("input-first-color");
+  const inputFirstSeat = document.getElementById("input-first-seat");
+  const inputSecondColor = document.getElementById("input-second-color");
+  const setupRest = document.getElementById("setup-rest");
+  const PLAYERS = TritorGame.PLAYERS;
+  const COLORS = TritorGame.COLORS;
+  const NEXT = TritorGame.NEXT;
   const DROP_RADIUS = 0.36;
   const RIGHT_CLICK_RADIUS = 0.12;
   const DRAG_THRESHOLD = 5;
@@ -312,17 +311,105 @@
     }
   }
 
+  function colorOf(player) {
+    return COLORS[game.colors[player]];
+  }
+
+  function turnName(player) {
+    return game.order.indexOf(player) + 1 + ". Spieler";
+  }
+
+  function playerForGoalSide(side) {
+    if (side === "right") return 0;
+    if (side === "left") return 1;
+    if (side === "bottom") return 2;
+    return null;
+  }
+
+  function goalPlayerForCell(cell) {
+    const goalCount =
+      (cell.outerSides.indexOf("right") !== -1 ? 1 : 0) +
+      (cell.outerSides.indexOf("left") !== -1 ? 1 : 0) +
+      (cell.outerSides.indexOf("bottom") !== -1 ? 1 : 0);
+    if (goalCount > 1) {
+      if (cell.outerSides.indexOf("bottom") === -1) return 2;
+      if (cell.outerSides.indexOf("right") === -1) return 0;
+      return 1;
+    }
+    if (cell.outerSides.indexOf("right") !== -1) return 0;
+    if (cell.outerSides.indexOf("left") !== -1) return 1;
+    if (cell.outerSides.indexOf("bottom") !== -1) return 2;
+    return null;
+  }
+
+  function sideColor(side) {
+    const player = playerForGoalSide(side);
+    return player === null ? "#5a4a38" : colorOf(player).color;
+  }
+
+  function otherColors(color) {
+    return [0, 1, 2].filter(function (item) {
+      return item !== color;
+    });
+  }
+
+  function fillColorSelect(select, colors, selected) {
+    select.innerHTML = colors
+      .map(function (color) {
+        return (
+          '<option value="' +
+          color +
+          '"' +
+          (color === selected ? " selected" : "") +
+          ">" +
+          COLORS[color].name +
+          "</option>"
+        );
+      })
+      .join("");
+  }
+
+  function syncSecondColor() {
+    const firstColor = Number(inputFirstColor.value);
+    const previous = Number(inputSecondColor.value);
+    const choices = otherColors(firstColor);
+    const selected = choices.indexOf(previous) !== -1 ? previous : choices[0];
+    fillColorSelect(inputSecondColor, choices, selected);
+    updateSetupRest();
+  }
+
+  function updateSetupRest() {
+    const first = Number(inputFirstSeat.value);
+    const second = NEXT[first];
+    const third = NEXT[second];
+    const thirdColor = 3 - Number(inputFirstColor.value) - Number(inputSecondColor.value);
+    setupRest.textContent =
+      "2. Spieler sitzt " +
+      PLAYERS[second].seat +
+      ". 3. Spieler: " +
+      COLORS[thirdColor].name +
+      ", " +
+      PLAYERS[third].seat +
+      ".";
+  }
+
   function setTurnStatus() {
     if (!game || game.winner !== null || game.stalemate) return;
     if (game.lastAction && game.lastAction.type === "pass") return;
     statusLine.textContent =
-      "N = " + game.n + " · " + PLAYER_META[game.current].name + " ist am Zug.";
+      "N = " + game.n + " · " + turnName(game.current) + " ist am Zug.";
   }
 
-  function startGame(n, b, startPlayer) {
+  function startGame(n, b, first, firstColor, secondColor) {
     cancelDrag();
     selectedBarricade = false;
-    game = new TritorGame({ n: n, b: b, startPlayer: startPlayer });
+    game = new TritorGame({
+      n: n,
+      b: b,
+      first: first,
+      firstColor: firstColor,
+      secondColor: secondColor,
+    });
     hide(setupOverlay);
     hide(endOverlay);
     maybePass();
@@ -335,14 +422,14 @@
     const notes = [];
     let guard = 0;
     while (guard < 6 && game.passIfStuck()) {
-      const passer = PLAYER_META[game.lastAction.player].name;
+      const passer = turnName(game.lastAction.player);
       if (game.stalemate) {
         notes.push(passer + " konnte weder ziehen noch eine Barrikade setzen und setzt aus.");
       } else {
         notes.push(
           passer +
             " konnte weder ziehen noch eine Barrikade setzen und setzt aus. " +
-            PLAYER_META[game.current].name +
+            turnName(game.current) +
             " ist am Zug."
         );
       }
@@ -365,35 +452,39 @@
 
   function winText(player) {
     return (
-      PLAYER_META[player].name +
+      turnName(player) +
       " hat ein Zielfeld der " +
-      PLAYER_META[player].goal +
+      PLAYERS[player].goal +
       " erreicht."
     );
   }
 
   function renderPlayers() {
-    playerList.innerHTML = PLAYER_META.map(function (meta, index) {
+    playerList.innerHTML = game.order.map(function (player) {
       const current =
-        game.winner === null && !game.stalemate && game.current === index
+        game.winner === null && !game.stalemate && game.current === player
           ? ' class="is-current"'
           : "";
+      const color = colorOf(player);
+      const meta = PLAYERS[player];
       return (
         "<li" +
         current +
         ">" +
         '<span class="player-swatch" style="background:' +
-        meta.color +
+        color.color +
         '"></span>' +
         "<span><strong>" +
-        meta.name +
-        "</strong><small>Start " +
-        meta.corner +
+        turnName(player) +
+        "</strong><small>" +
+        color.name +
+        " · Start " +
+        meta.seat +
         " · Ziel " +
         meta.goalLabel +
         "</small></span>" +
         "<span>" +
-        game.barricadesLeft[index] +
+        game.barricadesLeft[player] +
         " B</span>" +
         "</li>"
       );
@@ -402,12 +493,12 @@
 
   function renderTurn() {
     if (game.winner !== null) {
-      const meta = PLAYER_META[game.winner];
+      const color = colorOf(game.winner);
       turnBox.innerHTML =
         '<span class="swatch" style="background:' +
-        meta.color +
+        color.color +
         '"></span><span>' +
-        meta.name +
+        turnName(game.winner) +
         " gewinnt</span>";
       return;
     }
@@ -415,12 +506,12 @@
       turnBox.innerHTML = "<span>Kein Sieger</span>";
       return;
     }
-    const meta = PLAYER_META[game.current];
+    const color = colorOf(game.current);
     turnBox.innerHTML =
       '<span class="swatch" style="background:' +
-      meta.color +
+      color.color +
       '"></span><span>' +
-      meta.name +
+      turnName(game.current) +
       "</span>";
   }
 
@@ -437,7 +528,7 @@
       barricadeTray.appendChild(empty);
       return;
     }
-    const color = mutedBarricadeColor(PLAYER_META[game.current].color);
+    const color = mutedBarricadeColor(colorOf(game.current).color);
     const canPlace = canUseBarricade();
     for (let i = 0; i < left; i += 1) {
       const token = document.createElement("button");
@@ -516,7 +607,7 @@
     if (game.canPlaceBarricade(edge.key)) {
       preview.setAttribute(
         "stroke",
-        mutedBarricadeColor(PLAYER_META[game.current].color)
+        mutedBarricadeColor(colorOf(game.current).color)
       );
     } else {
       preview.classList.add("is-illegal");
@@ -555,7 +646,7 @@
       moved: false,
     };
     document.body.classList.add("is-dragging-wall");
-    dragGhost.style.background = mutedBarricadeColor(PLAYER_META[game.current].color);
+    dragGhost.style.background = mutedBarricadeColor(colorOf(game.current).color);
     moveGhost(event.clientX, event.clientY);
     show(dragGhost);
     renderBoard();
@@ -691,17 +782,8 @@
       polygon.setAttribute("class", "cell kind-" + cell.kind);
       polygon.dataset.cell = String(cell.id);
 
-      const goalCount =
-        (cell.outerSides.indexOf("right") !== -1 ? 1 : 0) +
-        (cell.outerSides.indexOf("left") !== -1 ? 1 : 0) +
-        (cell.outerSides.indexOf("bottom") !== -1 ? 1 : 0);
-      if (goalCount > 1) {
-        if (cell.outerSides.indexOf("bottom") === -1) polygon.classList.add("is-goal-p3");
-        else if (cell.outerSides.indexOf("right") === -1) polygon.classList.add("is-goal-p1");
-        else polygon.classList.add("is-goal-p2");
-      } else if (cell.outerSides.indexOf("right") !== -1) polygon.classList.add("is-goal-p1");
-      else if (cell.outerSides.indexOf("left") !== -1) polygon.classList.add("is-goal-p2");
-      else if (cell.outerSides.indexOf("bottom") !== -1) polygon.classList.add("is-goal-p3");
+      const goalPlayer = goalPlayerForCell(cell);
+      if (goalPlayer !== null) polygon.classList.add("is-goal-" + game.colors[goalPlayer]);
 
       if (legalMoves.indexOf(cell.id) !== -1) {
         polygon.classList.add("is-legal");
@@ -751,7 +833,7 @@
           .join(" ")
       );
       line.setAttribute("class", "side-goal");
-      line.setAttribute("stroke", SIDE_COLORS[side] || "#5a4a38");
+      line.setAttribute("stroke", sideColor(side));
       boardSvg.appendChild(line);
     });
 
@@ -769,7 +851,7 @@
         wall.setAttribute("class", "edge-wall");
         wall.setAttribute(
           "stroke",
-          mutedBarricadeColor(PLAYER_META[owner] ? PLAYER_META[owner].color : "#2b2118")
+          mutedBarricadeColor(owner === undefined ? "#2b2118" : colorOf(owner).color)
         );
         boardSvg.appendChild(wall);
       } else if (legalWalls.has(edge.key)) {
@@ -791,7 +873,7 @@
       piece.setAttribute("cy", center.y);
       piece.setAttribute("r", 0.22);
       piece.setAttribute("class", "piece");
-      piece.setAttribute("fill", PLAYER_META[player].color);
+      piece.setAttribute("fill", colorOf(player).color);
       boardSvg.appendChild(piece);
     });
   }
@@ -799,7 +881,7 @@
   function afterAction() {
     selectedBarricade = false;
     if (game.winner !== null) {
-      statusLine.textContent = PLAYER_META[game.winner].name + " hat gewonnen.";
+      statusLine.textContent = turnName(game.winner) + " hat gewonnen.";
       render();
       showEnd("Partie beendet", winText(game.winner));
       return;
@@ -1056,6 +1138,13 @@
   });
   syncStepper(inputN);
   syncStepper(inputB);
+  fillColorSelect(inputFirstColor, [0, 1, 2], 2);
+  fillColorSelect(inputSecondColor, [0, 1], 1);
+  syncSecondColor();
+
+  inputFirstColor.addEventListener("change", syncSecondColor);
+  inputFirstSeat.addEventListener("change", updateSetupRest);
+  inputSecondColor.addEventListener("change", updateSetupRest);
 
   setupForm.addEventListener("submit", function (event) {
     event.preventDefault();
@@ -1063,7 +1152,9 @@
     const bRaw = inputB.value.trim();
     const n = Number(nRaw);
     const b = Number(bRaw);
-    const startValue = inputStart.value;
+    const firstColor = Number(inputFirstColor.value);
+    const first = Number(inputFirstSeat.value);
+    const secondColor = Number(inputSecondColor.value);
     if (nRaw === "" || !Number.isInteger(n) || n < 3 || n > 12) {
       setupError.hidden = false;
       setupError.textContent = "N muss eine ganze Zahl von 3 bis 12 sein.";
@@ -1074,10 +1165,19 @@
       setupError.textContent = "B muss eine ganze Zahl von 0 bis 20 sein.";
       return;
     }
+    if (!COLORS[firstColor] || !COLORS[secondColor] || firstColor === secondColor) {
+      setupError.hidden = false;
+      setupError.textContent = "Bitte zwei verschiedene Farben wählen.";
+      return;
+    }
+    if (!PLAYERS[first]) {
+      setupError.hidden = false;
+      setupError.textContent = "Bitte eine Position wählen.";
+      return;
+    }
     setupError.hidden = true;
     setupError.textContent = "";
-    const startPlayer = startValue === "random" ? Math.floor(Math.random() * 3) : Number(startValue);
-    startGame(n, b, startPlayer);
+    startGame(n, b, first, firstColor, secondColor);
   });
 
   rulesOverlay.addEventListener("click", function (event) {

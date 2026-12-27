@@ -431,6 +431,18 @@ body.is-dragging-wall {
   padding: 8px 10px;
 }
 
+.setup-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.setup-rest {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
 .stepper {
   display: flex;
   align-items: stretch;
@@ -523,9 +535,9 @@ body.is-dragging-wall {
 
 .cell.kind-up { fill: var(--up); }
 .cell.kind-down { fill: var(--down); }
-.cell.is-goal-p1 { fill: #efd2cb; }
-.cell.is-goal-p2 { fill: #cfe0e3; }
-.cell.is-goal-p3 { fill: #efe0b8; }
+.cell.is-goal-0 { fill: #efd2cb; }
+.cell.is-goal-1 { fill: #efe0b8; }
+.cell.is-goal-2 { fill: #cfe0e3; }
 .cell.is-legal {
   cursor: pointer;
 }
