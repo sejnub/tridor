@@ -360,11 +360,44 @@
     setupThirdSeat.textContent = PLAYERS[third].seat;
   }
 
+  function isZug(action) {
+    return Boolean(action && (action.type === "move" || action.type === "barricade"));
+  }
+
+  function zugCountUntil(item, limit) {
+    let count = 0;
+    const end = Math.max(0, Math.min(limit, item.actions.length));
+    for (let i = 0; i < end; i += 1) {
+      if (isZug(item.actions[i])) count += 1;
+    }
+    return count;
+  }
+
+  function zugCount(item) {
+    return zugCountUntil(item, item.actions.length);
+  }
+
+  function currentZugNumber() {
+    if (!record || !game || game.isOver()) return 0;
+    return zugCountUntil(record, ply) + 1;
+  }
+
+  function zugLabel() {
+    const number = currentZugNumber();
+    return number ? number + ". Zug" : "";
+  }
+
   function setTurnStatus() {
     if (!game) return;
     if (canAnalyze()) {
+      const zug = zugLabel();
       statusLine.textContent =
-        "Analyse · Stand " + ply + " von " + record.actions.length + ".";
+        "Analyse · Stand " +
+        ply +
+        " von " +
+        record.actions.length +
+        (zug ? " · " + zug : "") +
+        ".";
       return;
     }
     if (game.canContinueForSecond()) {
@@ -374,7 +407,13 @@
     if (!game.awaitingDecision()) return;
     if (game.lastAction && game.lastAction.type === "pass") return;
     statusLine.textContent =
-      "N = " + game.n + " · " + turnName(game.current) + " ist am Zug.";
+      "N = " +
+      game.n +
+      " · " +
+      zugLabel() +
+      " · " +
+      turnName(game.current) +
+      " ist am Zug.";
   }
 
   function passNotes(result) {
@@ -383,7 +422,8 @@
       let text =
         turnName(player) + " konnte weder ziehen noch eine Barrikade setzen und setzt aus.";
       if (!(result.stalemate && index === result.passes.length - 1)) {
-        text += " " + turnName(game.current) + " ist am Zug.";
+        const zug = zugLabel();
+        text += " " + (zug ? zug + " · " : "") + turnName(game.current) + " ist am Zug.";
       }
       return text;
     });
@@ -488,9 +528,11 @@
   }
 
   function firstPlaceText() {
+    const zug = zugLabel();
     return (
       turnName(game.firstFinisher()) +
       " hat den 1. Platz. " +
+      (zug ? zug + " · " : "") +
       turnName(game.current) +
       " ist am Zug. Es geht um den 2. Platz."
     );
@@ -837,10 +879,6 @@
     if (consumeIgnoredBoardClick() || drag || !canPlayMove()) return;
     if (!selectedBarricade) return;
     tryPlaceAt(event.clientX, event.clientY);
-  }
-
-  function isZug(action) {
-    return Boolean(action && (action.type === "move" || action.type === "barricade"));
   }
 
   function canUndoLastZug() {
@@ -1415,10 +1453,6 @@
       ":" +
       pad2(date.getMinutes())
     );
-  }
-
-  function zugCount(item) {
-    return item.actions.filter(isZug).length;
   }
 
   function recordStatus(item) {

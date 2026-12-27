@@ -272,6 +272,7 @@ Die erste Version enthält:
 - Die drei Figuren stehen mittig auf ihrem Feld.
 - Zielseiten sind farblich den Spielern zugeordnet.
 - Zielfelder tragen die Farbe des Spielers, dessen Ziel sie sind. Ein Eckfeld, das zwei Spielern als Zielfeld dient, zeigt beide Farben.
+- Im Kasten **Am Zug** steht, der wievielte Zug der aktuelle gerade ist.
 
 ---
 

@@ -183,6 +183,7 @@ Begriffe folgen dem Glossar der Spielanleitung: Figur, Barrikade, Feld, Zug, Zie
 - **R-161** Die Infokästen Am Zug, Aktion und Spieler haben dieselbe eigene Farbe und keinen gemeinsamen Extra-Rahmen.
 - **R-162** Die Oberfläche hat keine Schatten, Verläufe und andere 3D-Effekte.
 - **R-163** Aktueller Spieler und verbleibende Barrikaden sind sichtbar.
+- **R-164** Im Kasten **Am Zug** steht, der wievielte Zug der aktuelle gerade ist. Gezählt werden nur Züge, nicht das Aussetzen und nicht die Wahl zum 2. Platz.
 
 ---
 
