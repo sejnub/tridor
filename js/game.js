@@ -519,7 +519,7 @@
     if (snapshot.continuingForSecond && snapshot.finishOrder.length < 1) {
       return "Startstand hat ungültige Plätze.";
     }
-    if (snapshot.lastAction !== null) {
+    if (snapshot.lastAction != null) {
       const action = snapshot.lastAction;
       if (!action || typeof action !== "object" || !isPlayerIndex(action.player)) {
         return "Startstand hat eine ungültige letzte Aktion.";
