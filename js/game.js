@@ -72,7 +72,7 @@
 
     this.n = n;
     this.b = b;
-    this.board = global.TritorBoard.generateBoard(this.n);
+    this.board = global.TridorBoard.generateBoard(this.n);
     this.colors = PLAYERS.map(function () {
       return 0;
     });
@@ -296,5 +296,5 @@
   Game.LIMITS = LIMITS;
   Game.otherColors = otherColors;
   Game.remainingColor = remainingColor;
-  global.TritorGame = Game;
+  global.TridorGame = Game;
 })(window);

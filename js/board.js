@@ -175,7 +175,7 @@
     };
   }
 
-  global.TritorBoard = {
+  global.TridorBoard = {
     generateBoard: generateBoard,
     SIDES: SIDES,
   };

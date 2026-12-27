@@ -26,11 +26,11 @@
   const setupSecondSeat = document.getElementById("setup-second-seat");
   const setupThirdColor = document.getElementById("setup-third-color");
   const setupThirdSeat = document.getElementById("setup-third-seat");
-  const PLAYERS = TritorGame.PLAYERS;
-  const COLORS = TritorGame.COLORS;
-  const NEXT = TritorGame.NEXT;
-  const DEFAULTS = TritorGame.DEFAULTS;
-  const LIMITS = TritorGame.LIMITS;
+  const PLAYERS = TridorGame.PLAYERS;
+  const COLORS = TridorGame.COLORS;
+  const NEXT = TridorGame.NEXT;
+  const DEFAULTS = TridorGame.DEFAULTS;
+  const LIMITS = TridorGame.LIMITS;
   const DROP_RADIUS = 0.36;
   const RIGHT_CLICK_RADIUS = 0.12;
   const DRAG_THRESHOLD = 5;
@@ -365,7 +365,7 @@
   function syncSecondColor() {
     const firstColor = Number(inputFirstColor.value);
     const previous = Number(inputSecondColor.value);
-    const choices = TritorGame.otherColors(firstColor);
+    const choices = TridorGame.otherColors(firstColor);
     const selected = choices.indexOf(previous) !== -1 ? previous : choices[0];
     fillColorSelect(inputSecondColor, choices, selected);
     updateSetupPlayers();
@@ -375,7 +375,7 @@
     const first = Number(inputFirstSeat.value);
     const second = NEXT[first];
     const third = NEXT[second];
-    const thirdColor = TritorGame.remainingColor(
+    const thirdColor = TridorGame.remainingColor(
       Number(inputFirstColor.value),
       Number(inputSecondColor.value)
     );
@@ -394,7 +394,7 @@
   function startGame(n, b, first, firstColor, secondColor) {
     cancelDrag();
     selectedBarricade = false;
-    game = new TritorGame({
+    game = new TridorGame({
       n: n,
       b: b,
       first: first,
@@ -1140,7 +1140,7 @@
     DEFAULTS.firstColor
   );
   fillSeatSelect(inputFirstSeat, DEFAULTS.first);
-  fillColorSelect(inputSecondColor, TritorGame.otherColors(DEFAULTS.firstColor), DEFAULTS.secondColor);
+  fillColorSelect(inputSecondColor, TridorGame.otherColors(DEFAULTS.firstColor), DEFAULTS.secondColor);
   syncSecondColor();
   syncStepper(inputN);
   syncStepper(inputB);

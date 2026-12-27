@@ -1,4 +1,4 @@
-# Plan: Tritor
+# Plan: Tridor
 
 Browser-Spiel nach dem Vorbild von Quoridor, für **3 Personen**, auf einem **dreieckigen Spielfeld**.
 
@@ -264,9 +264,9 @@ Die erste Version enthält:
 
 ---
 
-## 8. Abbildung von Quoridor auf Tritor
+## 8. Abbildung von Quoridor auf Tridor
 
-| Quoridor | Tritor |
+| Quoridor | Tridor |
 |----------|--------|
 | 9×9-Quadratgitter | gleichseitiges Dreieck mit N = 9, also 81 Felder |
 | 2 oder 4 Spieler | genau 3 Spieler |
