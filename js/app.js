@@ -20,14 +20,6 @@
   const endTitle = document.getElementById("end-title");
   const endPodium = document.getElementById("end-podium");
   const rulesClose = document.getElementById("rules-close");
-  const inputN = document.getElementById("input-n");
-  const inputB = document.getElementById("input-b");
-  const inputFirstColor = document.getElementById("input-first-color");
-  const inputFirstSeat = document.getElementById("input-first-seat");
-  const inputSecondColor = document.getElementById("input-second-color");
-  const setupSecondSeat = document.getElementById("setup-second-seat");
-  const setupThirdColor = document.getElementById("setup-third-color");
-  const setupThirdSeat = document.getElementById("setup-third-seat");
   const endContinue = document.getElementById("end-continue");
   const endNew = document.getElementById("end-new");
   const continueChoice = document.getElementById("btn-continue");
@@ -48,11 +40,8 @@
   const btnNext = document.getElementById("btn-next");
   const btnLast = document.getElementById("btn-last");
   const btnFork = document.getElementById("btn-fork");
-  const PLAYERS = TridorGame.PLAYERS;
-  const COLORS = TridorGame.COLORS;
-  const NEXT = TridorGame.NEXT;
-  const DEFAULTS = TridorGame.DEFAULTS;
-  const LIMITS = TridorGame.LIMITS;
+  const { colors, seatNames } = TridorVariants;
+
   const DROP_RADIUS = 0.36;
   const RIGHT_CLICK_RADIUS = 0.12;
   const EDGE_END_GAP = 0.2;
@@ -81,7 +70,8 @@
   let endDismissed = false;
   let undoFloor = 0;
   let analysisSeekId = null;
-  let renderedGamesHtml = null;
+  const summaries = new WeakMap();
+  boardPanel.style.setProperty("--drag-offset", `${TOUCH_DRAG_OFFSET}px`);
 
   function hexToRgb(hex) {
     const value = hex.replace("#", "");
@@ -127,7 +117,7 @@
         'button:not([hidden]), input:not([hidden]), select:not([hidden]), [tabindex]:not([tabindex="-1"])'
       )
     ).filter(function (el) {
-      return !el.disabled;
+      return !el.disabled && el.getClientRects().length && (el.type !== "radio" || el.checked);
     });
   }
 
@@ -143,6 +133,7 @@
     setBarricadeSelection(false);
     hideBoardMenu();
     lastFocus = document.activeElement;
+    TridorSetup.showRules(game);
     show(rulesOverlay);
     rulesClose.focus();
   }
@@ -181,7 +172,7 @@
   }
 
   function canPlayMove() {
-    return canPlay() && !game.canContinueForSecond();
+    return canPlay() && !game.canContinue();
   }
 
   function canAnalyze() {
@@ -196,68 +187,65 @@
     return String(Date.now()) + "-" + Math.random().toString(16).slice(2);
   }
 
-  function cloneRecord(source) {
-    return {
-      id: source.id,
-      savedAt: source.savedAt,
-      startSnapshot: JSON.parse(JSON.stringify(source.startSnapshot)),
-      actions: source.actions.map(function (action) {
-        return TridorGame.cloneAction(action);
-      }),
-    };
-  }
-
   function syncView() {
     game = record ? TridorGame.gameAt(record, ply) : null;
     return Boolean(game);
   }
 
-  function persistSession() {
-    if (!record) {
-      TridorStore.saveSession(null);
-      return;
+  function storageError(text) {
+    if (overlayOpen(setupOverlay)) {
+      setupError.textContent = text;
+      show(setupError);
+    } else {
+      setGamesNote(text);
     }
-    const result = TridorStore.saveSession({
-      record: record,
-      k: ply,
-      live: live,
-    });
-    if (!result.ok) {
-      statusLine.textContent = "Die Partie konnte nicht gespeichert werden.";
-    }
-  }
-
-  function persistArchive() {
-    return TridorStore.saveArchive(archive).ok;
-  }
-
-  function persistArchiveOrStatus() {
-    if (persistArchive()) return true;
-    statusLine.textContent = "Die Partienliste konnte nicht gespeichert werden.";
     return false;
   }
 
-  function archiveRecord(source) {
-    if (!source || !source.actions.length) return;
-    archive = TridorStore.upsertGame(archive, cloneRecord(source));
-    persistArchiveOrStatus();
+  function saveSession(item, k, playing) {
+    const session = item ? { record: item, k, live: playing } : null;
+    return TridorStore.saveSession(session).ok || storageError("Die Partie konnte nicht gespeichert werden.");
   }
 
-  function playableRecord(item) {
-    return TridorStore.isRecordShape(item) && Boolean(TridorGame.gameAt(item, item.actions.length));
+  function saveArchive(next) {
+    if (!TridorStore.saveArchive(next).ok) return storageError("Die Partienliste konnte nicht gespeichert werden.");
+    archive = next;
+    renderGames();
+    return true;
   }
 
-  function takenIds() {
-    const ids = {};
-    if (record) ids[record.id] = true;
-    archive.forEach(function (item) {
-      ids[item.id] = true;
-    });
-    return ids;
+  function archiveRecord(item) {
+    return !item.actions.length || saveArchive(TridorStore.upsertGame(archive, item));
+  }
+
+  // Records are immutable. A changed history gets a new object and a new summary.
+  function summary(item) {
+    if (!TridorStore.isRecordShape(item)) return null;
+    if (summaries.has(item)) return summaries.get(item);
+    const end = TridorGame.gameAt(item, item.actions.length);
+    if (!end) return null;
+    const result = {
+      count: end.players.length,
+      moves: zugCountUntil(item, item.actions.length),
+      status: end.isOver() ? end.ranking.map((_, i) => `${i + 1}.`).join("") || "ohne Sieger" : "...",
+    };
+    summaries.set(item, result);
+    return result;
+  }
+
+  function importRecord(item) {
+    if (!TridorStore.isRecordShape(item)) return null;
+    const start = TridorGame.fromSnapshot(item.startSnapshot);
+    if (!start) return null;
+    const copy = {
+      id: item.id, savedAt: item.savedAt, startSnapshot: start.snapshot(),
+      actions: item.actions.map(TridorGame.cloneAction),
+    };
+    return summary(copy) ? copy : null;
   }
 
   function exportGames() {
-    const blob = new Blob([JSON.stringify(archive.filter(playableRecord))], {
+    const blob = new Blob([JSON.stringify(archive)], {
       type: "application/json",
     });
     const url = URL.createObjectURL(blob);
@@ -288,28 +276,21 @@
   }
 
   function mergeImported(incoming) {
-    const usable = incoming
-      .filter(function (item) {
-        return playableRecord(item) && (!record || item.savedAt !== record.savedAt);
-      })
-      .map(cloneRecord);
+    const usable = incoming.map(importRecord).filter(item => item && item.savedAt !== record?.savedAt);
     const merged = TridorStore.mergeGames(archive, usable);
     const added = merged.added;
-    const ids = takenIds();
-    added.forEach(function (item) {
-      if (ids[item.id]) item.id = newId();
-      ids[item.id] = true;
-    });
-    const previous = archive;
-    archive = merged.records;
-    if (!persistArchive()) {
-      archive = previous;
-      setGamesNote("Die Partienliste konnte nicht gespeichert werden.");
-      return;
+    const ids = new Set(archive.map(item => item.id));
+    if (record) ids.add(record.id);
+    for (const item of added) {
+      while (ids.has(item.id)) item.id = newId();
+      ids.add(item.id);
     }
-    renderGames();
+    if (added.length && !saveArchive(merged.records)) return;
+
     requestAnimationFrame(fitBoardToHud);
-    setGamesNote(importMessage(added.length, incoming.length - added.length));
+    const unsupported = incoming.some(item => !["triangle", "square"].includes(item?.startSnapshot?.variant));
+    setGamesNote(importMessage(added.length, incoming.length - added.length) +
+      (unsupported ? " Einträge ohne bekannte Spielvariante werden nicht unterstützt." : ""));
   }
 
   function importGames(file) {
@@ -333,13 +314,6 @@
       setGamesNote("Die Partienliste konnte nicht gelesen werden.");
     };
     reader.readAsText(file);
-  }
-
-  function endSession() {
-    if (!live) return;
-    archiveRecord(record);
-    live = false;
-    persistSession();
   }
 
   function aimingBarricade() {
@@ -369,8 +343,8 @@
       modeHint.textContent = "Analyse: Der Stand kann betrachtet, aber nicht gespielt werden.";
       return;
     }
-    if (game.canContinueForSecond()) {
-      modeHint.textContent = "Wähle, ob um den 2. Platz weitergespielt wird.";
+    if (game.canContinue()) {
+      modeHint.textContent = `Wähle, ob um den ${game.nextPlace}. Platz weitergespielt wird.`;
       return;
     }
     if (!game.awaitingDecision()) {
@@ -385,7 +359,7 @@
     }
     const canMove = game.legalMoves(currentPlayer()).length > 0;
     const canBarricade = canUseBarricade();
-    const hasBarricades = game.barricadesLeft[currentPlayer()] > 0;
+    const hasBarricades = game.remaining(currentPlayer()) > 0;
     if (canMove && canBarricade) {
       modeHint.textContent = touchMode
         ? "Tippe auf ein Feld mit Punkt oder drücke lange auf eine innere Kante."
@@ -400,73 +374,16 @@
   }
 
   function colorOf(player) {
-    return COLORS[game.colors[player]];
+    return colors[game.players[player].color];
   }
 
   function turnName(player) {
-    return game.order.indexOf(player) + 1 + ". Spieler";
+    return `${player + 1}. Spieler`;
   }
 
   function sideColor(side) {
-    return colorOf(game.playerForGoalSide(side)).color;
-  }
-
-  function fillSelect(select, items, selected) {
-    select.innerHTML = items
-      .map(function (item) {
-        return (
-          '<option value="' +
-          item.value +
-          '"' +
-          (item.value === selected ? " selected" : "") +
-          ">" +
-          item.label +
-          "</option>"
-        );
-      })
-      .join("");
-  }
-
-  function fillColorSelect(select, colors, selected) {
-    fillSelect(
-      select,
-      colors.map(function (color) {
-        return { value: color, label: COLORS[color].name };
-      }),
-      selected
-    );
-  }
-
-  function fillSeatSelect(select, selected) {
-    fillSelect(
-      select,
-      PLAYERS.map(function (player, index) {
-        return { value: index, label: player.seat };
-      }),
-      selected
-    );
-  }
-
-  function syncSecondColor() {
-    const firstColor = Number(inputFirstColor.value);
-    const previous = Number(inputSecondColor.value);
-    const choices = TridorGame.otherColors(firstColor);
-    const selected = choices.indexOf(previous) !== -1 ? previous : choices[0];
-    fillColorSelect(inputSecondColor, choices, selected);
-    updateSetupPlayers();
-  }
-
-  function updateSetupPlayers() {
-    const first = Number(inputFirstSeat.value);
-    const second = NEXT[first];
-    const third = NEXT[second];
-    const thirdColor = TridorGame.remainingColor(
-      Number(inputFirstColor.value),
-      Number(inputSecondColor.value)
-    );
-    setupSecondSeat.textContent = PLAYERS[second].seat;
-    setupThirdColor.textContent = COLORS[thirdColor].name;
-    setupThirdSeat.textContent = PLAYERS[third].seat;
+    const player = game.board.goalSides.indexOf(side);
+    return player < 0 ? "var(--line)" : colorOf(player).color;
   }
 
   function isZug(action) {
@@ -480,10 +397,6 @@
       if (isZug(item.actions[i])) count += 1;
     }
     return count;
-  }
-
-  function zugCount(item) {
-    return zugCountUntil(item, item.actions.length);
   }
 
   function currentZugNumber() {
@@ -513,198 +426,90 @@
         "Analyse · " + standLabel() + (zug ? " · " + zug : "") + ".";
       return;
     }
-    if (game.canContinueForSecond()) {
-      statusLine.textContent = winnerHeadline(game.firstFinisher()) + ".";
+    if (game.isOver()) {
+      statusLine.textContent = resultText();
       return;
     }
-    if (!game.awaitingDecision()) return;
-    if (game.lastSettle && game.lastSettle.passes.length) {
-      statusLine.textContent = passNotes(game.lastSettle);
-      return;
-    }
-    statusLine.textContent =
-      "N = " +
-      game.n +
-      " · " +
-      zugLabel() +
-      " · " +
-      turnName(game.current) +
-      " ist am Zug.";
+    const passes = game.passes.map(player => `${turnName(player)} setzt aus. `).join("");
+    const place = game.finishOrder.length ? ` · Spiel um den ${game.nextPlace}. Platz` : "";
+    statusLine.textContent = `${passes}N = ${game.n} · ${zugLabel()} · ${turnName(game.current)} ist am Zug${place}.`;
   }
 
-  function passNotes(result) {
-    if (!result || !result.passes.length) return "";
-    const notes = result.passes.map(function (player, index) {
-      let text =
-        turnName(player) + " konnte weder ziehen noch eine Barrikade setzen und setzt aus.";
-      if (!(result.stalemate && index === result.passes.length - 1)) {
-        const zug = zugLabel();
-        text += " " + (zug ? zug + " · " : "") + turnName(game.current) + " ist am Zug.";
-      }
-      return text;
-    });
-    if (result.stalemate) notes.push(stalemateText());
-    return notes.join(" ");
-  }
-
-  function startRecord(startSnapshot) {
+  function switchRecord(next, k, playing) {
+    const state = TridorGame.gameAt(next, k);
+    if (!state) return false;
+    if (live && !archiveRecord(record)) return false;
+    const nextLive = playing && state.awaitingDecision();
+    if (!saveSession(next, k, nextLive)) return false;
     cancelGesture();
     selectedBarricade = false;
     endDismissed = false;
-    record = {
-      id: newId(),
-      savedAt: Date.now(),
-      startSnapshot: startSnapshot,
-      actions: [],
-    };
-    ply = 0;
-    live = true;
     undoFloor = 0;
-    hideBoardMenu();
-    if (!syncView()) {
-      record = null;
-      live = false;
-      game = null;
-      persistSession();
-      render();
-      return false;
+    record = next;
+    ply = k;
+    live = nextLive;
+    game = state;
+    for (const button of gameList.querySelectorAll(".game-load")) {
+      button.classList.toggle("is-current", button.dataset.id === record.id);
     }
+    hideBoardMenu();
     hide(setupOverlay);
     hide(endOverlay);
-    persistSession();
-    if (!game.awaitingDecision()) endSession();
-    presentStand("");
+    presentStand();
     return true;
   }
 
-  function startFromSettings(settings) {
-    endSession();
-    const started = TridorGame.create(settings);
-    if (!startRecord(started.snapshot())) openSetup();
+  function startRecord(startSnapshot) {
+    const next = { id: newId(), savedAt: Date.now(), startSnapshot, actions: [] };
+    switchRecord(next, 0, true);
   }
 
   function startFromStand() {
-    if (!canAnalyze() || !game) return;
-    const snapshot = game.snapshot();
-    endSession();
-    if (!startRecord(snapshot)) openSetup();
-  }
-
-  function playerForPlace(place) {
-    return game.order.find(function (player) {
-      return game.placeOf(player) === place;
-    });
-  }
-
-  function rankingComplete() {
-    return Boolean(game && game.continuingForSecond && game.finishOrder.length >= 2);
+    if (canAnalyze()) startRecord(game.snapshot());
   }
 
   function rankingPlaces() {
-    if (!rankingComplete()) return [];
-    const places = [];
-    for (let place = 1; place <= 3; place += 1) {
-      const player = playerForPlace(place);
-      if (player === undefined) return [];
-      places.push({
-        place: place,
-        player: player,
-        color: colorOf(player),
-      });
-    }
-    return places;
+    return game.ranking.map((player, index) => ({ player, place: index + 1, color: colorOf(player) }));
   }
 
-  function fillPodiumPlace(entry, pieceId) {
-    const piece = document.getElementById(pieceId);
-    piece.style.background = entry.color.color;
-    piece.setAttribute(
-      "aria-label",
-      entry.place + ". Platz: " + entry.color.name + ", " + turnName(entry.player)
-    );
-  }
-
-  function renderPodium() {
-    const places = rankingPlaces();
-    const showPodium = places.length === 3;
-    endPodium.hidden = !showPodium;
-    endText.hidden = showPodium;
-    if (!showPodium) return;
-    fillPodiumPlace(places[0], "podium-first-piece");
-    fillPodiumPlace(places[1], "podium-second-piece");
-    fillPodiumPlace(places[2], "podium-third-piece");
-  }
-
-  function winnerHeadline(player) {
-    return colorOf(player).adjective + " Spieler gewinnt";
-  }
-
-  function winText(player) {
-    return (
-      turnName(player) +
-      " hat ein Zielfeld der " +
-      PLAYERS[player].goal +
-      " erreicht."
-    );
-  }
-
-  function stalemateText() {
-    const first = game.firstFinisher();
-    if (first !== null) {
-      return (
-        turnName(first) +
-        " hat den 1. Platz. Die übrigen Spieler können nicht mehr ziehen. Der 2. Platz bleibt offen."
-      );
-    }
-    return "Niemand kann ziehen. Die Partie endet ohne Sieger.";
-  }
-
-  function firstPlaceText() {
-    const zug = zugLabel();
-    return (
-      turnName(game.firstFinisher()) +
-      " hat den 1. Platz. " +
-      (zug ? zug + " · " : "") +
-      turnName(game.current) +
-      " ist am Zug. Es geht um den 2. Platz."
-    );
-  }
-
-  function endPresentation() {
+  function resultText() {
     if (game.stalemate) {
-      return {
-        title: "Partie beendet",
-        text: stalemateText(),
-        status: stalemateText(),
-      };
+      return game.finishOrder.length
+        ? `Niemand kann mehr ziehen. Der ${game.nextPlace}. Platz bleibt offen.`
+        : "Niemand kann ziehen. Die Partie endet ohne Sieger.";
     }
-    if (rankingPlaces().length === 3) {
-      return {
-        title: "Partie beendet",
-        text: "",
-        status: "Partie beendet.",
-      };
-    }
-    const first = game.firstFinisher();
-    return {
-      title: winnerHeadline(first),
-      text: winText(first),
-      status: winnerHeadline(first) + ".",
-    };
+    const last = game.finishOrder.at(-1);
+    if (game.finishOrder.length === 1) return `${colorOf(last).adjective} Spieler gewinnt.`;
+    return `${turnName(last)} erreicht den ${game.finishOrder.length}. Platz.`;
   }
 
   function showEnd() {
     hideBoardMenu();
-    const view = endPresentation();
-    const canContinue = canPlay() && game.canContinueForSecond();
-    endTitle.textContent = view.title;
-    endText.textContent = view.text;
-    renderPodium();
+    const canContinue = canPlay() && game.canContinue();
+    endTitle.textContent = game.stalemate ? "Partie beendet" : resultText();
+    endText.textContent = game.stalemate ? resultText() :
+      `${turnName(game.current)} hat ein Zielfeld erreicht.`;
+    endPodium.replaceChildren();
+    endPodium.hidden = game.ranking.length < 2;
+    for (const { player, place, color } of rankingPlaces()) {
+      const entry = document.createElement("div");
+      entry.className = "podium-place";
+      const piece = document.createElement("span");
+      piece.className = "podium-piece";
+      piece.style.background = color.color;
+      piece.setAttribute("role", "img");
+      piece.setAttribute("aria-label", `${place}. Platz: ${color.name}, ${turnName(player)}`);
+      const number = document.createElement("span");
+      number.className = "podium-number";
+      number.textContent = `${place}.`;
+      entry.append(piece, number);
+      endPodium.append(entry);
+    }
     endContinue.hidden = !canContinue;
     endNew.classList.toggle("btn-primary", !canContinue);
     endNew.classList.toggle("btn-ghost", canContinue);
     show(endOverlay);
-    if (canContinue) endContinue.focus();
+    (canContinue ? endContinue : endNew).focus();
   }
 
   function dismissEnd() {
@@ -714,12 +519,11 @@
     updateHint();
   }
 
-  function presentStand(notes) {
+  function presentStand() {
     if (!game) return;
     render();
-    if (notes) statusLine.textContent = notes;
-    else setTurnStatus();
-    const showContinue = canPlay() && game.canContinueForSecond();
+    setTurnStatus();
+    const showContinue = canPlay() && game.canContinue();
     const showFinished = atEnd() && !game.awaitingDecision();
     const showEndOverlay = showContinue || showFinished;
     if (
@@ -729,8 +533,6 @@
       !overlayOpen(setupOverlay) &&
       !overlayOpen(rulesOverlay)
     ) {
-      const view = endPresentation();
-      if (!notes) statusLine.textContent = view.status;
       showEnd();
     } else if (choosingStand() || !showEndOverlay) {
       hide(endOverlay);
@@ -738,13 +540,12 @@
   }
 
   function renderPlayers() {
-    playerList.innerHTML = game.order.map(function (player) {
+    playerList.innerHTML = game.players.map(function (meta, player) {
       const classes = [];
       if (!game.isOver() && game.current === player) classes.push("is-current");
       if (game.isFinished(player)) classes.push("is-finished");
       const current = classes.length ? ' class="' + classes.join(" ") + '"' : "";
       const color = colorOf(player);
-      const meta = PLAYERS[player];
       const place = game.placeOf(player);
       const extra = place !== null ? " · " + place + ". Platz" : "";
       return (
@@ -759,13 +560,13 @@
         "</strong><small>" +
         color.name +
         " · Start " +
-        meta.seat +
+        seatNames[meta.seat] +
         " · Ziel " +
-        meta.goalLabel +
+        seatNames[game.board.goalSides[player]] +
         extra +
         "</small></span>" +
         "<span>" +
-        game.barricadesLeft[player] +
+        game.remaining(player) +
         " B</span>" +
         "</li>"
       );
@@ -805,37 +606,25 @@
       return;
     }
     const places = rankingPlaces();
-    if (places.length === 3) {
-      turnBox.classList.add("is-ranking");
-      turnBox.innerHTML = rankingMarkup(places);
-      return;
-    }
-    const first = game.firstFinisher();
-    if (first === null) {
-      turnBox.innerHTML = "<span>Kein Sieger</span>";
-      return;
-    }
-    const color = colorOf(first);
-    const continued = game.continuingForSecond || game.finishOrder.length >= 2;
-    turnBox.innerHTML =
-      '<span class="swatch" style="background:' +
-      color.color +
-      '"></span><span>' +
-      turnName(first) +
-      (continued ? " hat den 1. Platz" : " gewinnt") +
-      "</span>";
+    turnBox.classList.toggle("is-ranking", places.length > 0);
+    turnBox.innerHTML = places.length ? rankingMarkup(places) : "<span>Kein Sieger</span>";
   }
 
   function renderTray() {
     barricadeTray.innerHTML = "";
+    if (!game) return;
+    const label = `Um den ${game.nextPlace}. Platz weiterspielen`;
+    endContinue.textContent = label;
+    continueChoice.textContent = label;
+
     touchUndo.hidden = !touchMode || !canPlay();
     touchUndo.disabled = !canUndoLastZug();
-    if (!game || !canPlayMove()) {
-      continueChoice.hidden = !(game && canPlay() && game.canContinueForSecond() && endDismissed);
+    if (!canPlayMove()) {
+      continueChoice.hidden = !(canPlay() && game.canContinue() && endDismissed);
       return;
     }
     continueChoice.hidden = true;
-    const left = game.barricadesLeft[currentPlayer()];
+    const left = game.remaining(currentPlayer());
     if (left <= 0) {
       const empty = document.createElement("p");
       empty.className = "tray-empty";
@@ -889,22 +678,40 @@
     });
   }
 
-  function nearestInnerEdge(svgPt, radius = DROP_RADIUS) {
-    if (!game || !svgPt) return null;
-    if (nearCellCenter(svgPt)) return null;
+  function placementAt(svgPt, radius = DROP_RADIUS) {
+    if (!game || !svgPt || nearCellCenter(svgPt)) return null;
     let best = null;
-    let bestDist = Infinity;
-    game.board.innerEdges.forEach(function (edge) {
-      const a = svgPoint(edge.points[0], game.board);
-      const b = svgPoint(edge.points[1], game.board);
+    let distance = Infinity;
+    let centerDistance = Infinity;
+    const epsilon = 1e-6;
+    for (const placement of game.board.placements.values()) {
+      const [a, b] = placement.points.map(p => svgPoint(p, game.board));
       const hit = edgeHit(svgPt, a, b);
-      if (!hit || hit.t < EDGE_END_GAP || hit.t > 1 - EDGE_END_GAP) return;
-      if (hit.dist < bestDist) {
-        bestDist = hit.dist;
-        best = edge;
+      const along = hit.t * placement.edges.length;
+      if (hit.dist > radius || Math.abs(along - Math.round(along)) < EDGE_END_GAP) continue;
+      const offset = Math.abs(along - placement.edges.length / 2);
+      const sameDistance = Math.abs(hit.dist - distance) <= epsilon;
+      if (hit.dist < distance - epsilon || (sameDistance && offset < centerDistance - epsilon)) {
+        best = placement;
+        distance = hit.dist;
+        centerDistance = offset;
+      } else if (sameDistance && Math.abs(offset - centerDistance) <= epsilon) {
+        best = null;
       }
-    });
-    return bestDist <= radius ? best : null;
+    }
+    return best;
+  }
+
+  function drawLine(placement, className, stroke, gap = 0) {
+    const [a, b] = placement.points.map(p => svgPoint(p, game.board));
+    const line = svgEl("line");
+    line.setAttribute("x1", a.x + (b.x - a.x) * gap);
+    line.setAttribute("y1", a.y + (b.y - a.y) * gap);
+    line.setAttribute("x2", b.x - (b.x - a.x) * gap);
+    line.setAttribute("y2", b.y - (b.y - a.y) * gap);
+    line.setAttribute("class", className);
+    if (stroke) line.setAttribute("stroke", stroke);
+    boardSvg.appendChild(line);
   }
 
   function clearDragPreview() {
@@ -913,26 +720,14 @@
     });
   }
 
-  function showDropPreview(edge) {
+  function showDropPreview(placement) {
     clearDragPreview();
-    if (!edge || !game) return;
-    const a = svgPoint(edge.points[0], game.board);
-    const b = svgPoint(edge.points[1], game.board);
-    const preview = svgEl("line");
-    preview.setAttribute("x1", a.x);
-    preview.setAttribute("y1", a.y);
-    preview.setAttribute("x2", b.x);
-    preview.setAttribute("y2", b.y);
-    preview.setAttribute("class", "edge-preview");
-    if (game.canPlaceBarricade(edge.key, currentPlayer())) {
-      preview.setAttribute(
-        "stroke",
-        mutedBarricadeColor(colorOf(currentPlayer()).color)
-      );
+    if (!placement) return;
+    if (game.placementError(placement.key, currentPlayer())) {
+      drawLine(placement, "edge-preview is-illegal");
     } else {
-      preview.classList.add("is-illegal");
+      drawLine(placement, "edge-preview", mutedBarricadeColor(colorOf(currentPlayer()).color));
     }
-    boardSvg.appendChild(preview);
   }
 
   function isDirect(event) {
@@ -974,13 +769,12 @@
     const y = event.clientY;
     dragGhost.style.left = x + "px";
     dragGhost.style.top = y + "px";
-    const edge = nearestInnerEdge(clientToSvg(x, y));
-    if (edge !== gesture.edge) {
-      gesture.edge = edge;
-      showDropPreview(edge);
+    const placement = placementAt(clientToSvg(x, y));
+    if (placement !== gesture.placement) {
+      gesture.placement = placement;
+      showDropPreview(placement);
     }
-    // On touch the snapped line itself is the preview, including illegal edges.
-    dragGhost.hidden = gesture.direct && Boolean(edge);
+    dragGhost.hidden = Boolean(placement);
   }
 
   function startDrag(event) {
@@ -1002,7 +796,7 @@
     gesture = {
       id: event.pointerId, direct, token,
       x: event.clientX, y: event.clientY,
-      moved: false, edge: null,
+      moved: false, placement: null,
     };
     if (token) {
       event.preventDefault();
@@ -1034,35 +828,16 @@
     if (gesture.token && (!gesture.direct || gesture.moved)) showDrag(event);
   }
 
-  function rejectBarricade(edgeKey) {
-    if (game.blocked.has(edgeKey)) {
-      statusLine.textContent = "Auf dieser Kante liegt bereits eine Barrikade.";
-    } else if (game.barricadesLeft[currentPlayer()] <= 0) {
-      statusLine.textContent = "Du hast keine Barrikaden mehr.";
-    } else if (!game.isInnerEdge(edgeKey)) {
-      statusLine.textContent = "Barrikaden dürfen nur auf innere Kanten.";
-    } else {
-      statusLine.textContent =
-        "Diese Barrikade ist nicht erlaubt. Jeder Spieler muss einen Weg zum Ziel behalten.";
-    }
-  }
-
-  function tryPlaceEdge(edgeKey) {
-    if (!canPlayMove() || gesture) return false;
-    if (applyDecision({ type: "barricade", edgeKey })) return true;
-    rejectBarricade(edgeKey);
-    renderBoard();
-    return false;
-  }
-
-  function tryPlaceAt(clientX, clientY) {
-    const edge = nearestInnerEdge(clientToSvg(clientX, clientY));
-    if (!edge) {
-      statusLine.textContent = "Bitte eine innere Kante wählen.";
+  function tryPlace(placement) {
+    if (!canPlayMove() || gesture) return;
+    const error = placement ? game.placementError(placement.key, currentPlayer()) :
+      "Bitte eine eindeutige Position auf einer inneren Kante wählen.";
+    if (error) {
+      statusLine.textContent = error;
       renderBoard();
-      return false;
+      return;
     }
-    return tryPlaceEdge(edge.key);
+    applyDecision({ type: "barricade", placement: placement.key });
   }
 
   function onPointerUp(event) {
@@ -1070,9 +845,8 @@
     const current = finishGesture();
     if (!current.token) return; // A short press is handled by the ordinary click.
     consumed = true;
-    const edge = current.direct ? current.edge : nearestInnerEdge(clientToSvg(event.clientX, event.clientY));
-    if (edge) {
-      tryPlaceEdge(edge.key);
+    if (current.placement) {
+      tryPlace(current.placement);
     } else if (!current.moved) {
       setBarricadeSelection(!selectedBarricade);
     } else {
@@ -1082,7 +856,7 @@
 
   function onBoardClick(event) {
     if (gesture || !canPlayMove() || !selectedBarricade) return;
-    tryPlaceAt(event.clientX, event.clientY);
+    tryPlace(placementAt(clientToSvg(event.clientX, event.clientY)));
   }
 
   function canUndoLastZug() {
@@ -1126,21 +900,12 @@
   }
 
   function isOnPlayingField(clientX, clientY) {
-    const triangle = triangleCorners();
-    if (!triangle) return false;
+    const outline = boardCorners();
+    if (!outline) return false;
     const point = { x: clientX, y: clientY };
-    if (pointInTriangle(point, triangle[0], triangle[1], triangle[2])) return true;
     const margin = playingFieldMarginPx();
-    const sides = [
-      [triangle[0], triangle[1]],
-      [triangle[1], triangle[2]],
-      [triangle[2], triangle[0]],
-    ];
-    for (let i = 0; i < sides.length; i += 1) {
-      const hit = edgeHit(point, sides[i][0], sides[i][1]);
-      if (hit && hit.dist <= margin) return true;
-    }
-    return false;
+    return pointInPolygon(point, outline) || outline.some((a, i) =>
+      edgeHit(point, a, outline[(i + 1) % outline.length]).dist <= margin);
   }
 
   function isOnHudCard(clientX, clientY, target) {
@@ -1158,7 +923,7 @@
   }
 
   function boardMenuFits(left, top, layout) {
-    const { width, height, triangle, fieldPad, cards } = layout;
+    const { width, height, outline, fieldPad, cards } = layout;
     const margin = 8;
     if (left < margin || top < margin) return false;
     if (left + width > window.innerWidth - margin) return false;
@@ -1169,7 +934,7 @@
       right: left + width,
       bottom: top + height,
     };
-    if (triangle && rectHitsTriangle(inset(rect, -fieldPad), triangle)) return false;
+    if (outline && rectHitsBoard(inset(rect, -fieldPad), outline)) return false;
     return !cards.some(card => rectsOverlap(rect, card));
   }
 
@@ -1210,7 +975,7 @@
   function placeBoardMenu(clientX, clientY) {
     const { width, height } = boardMenu.getBoundingClientRect();
     const layout = {
-      width, height, triangle: triangleCorners(),
+      width, height, outline: boardCorners(),
       fieldPad: playingFieldMarginPx(), cards: hudCardRects(HUD_BOARD_GAP),
     };
     const candidates = [
@@ -1247,19 +1012,18 @@
     if (!canUndoLastZug()) return false;
     cancelGesture();
     selectedBarricade = false;
-    const next = cloneRecord(record);
-    next.actions.pop();
+    const next = { ...record, actions: record.actions.slice(0, -1) };
     const nextGame = TridorGame.gameAt(next, next.actions.length);
-    if (!nextGame) return false;
+    if (!nextGame || !saveSession(next, next.actions.length, true)) return false;
     record = next;
     ply = record.actions.length;
     game = nextGame;
+
     undoFloor = record.actions.length;
     endDismissed = false;
     hide(endOverlay);
     hideBoardMenu();
-    persistSession();
-    presentStand("");
+    presentStand();
     return true;
   }
 
@@ -1276,13 +1040,11 @@
     if (isOnHudCard(x, y)) return;
     if (isOnPlayingField(x, y)) {
       if (!canPlayMove()) return;
-      if (game.barricadesLeft[currentPlayer()] <= 0) {
+      if (game.remaining(currentPlayer()) <= 0) {
         statusLine.textContent = "Du hast keine Barrikaden mehr.";
         return;
       }
-      const edge = nearestInnerEdge(clientToSvg(x, y), radius);
-      if (!edge) return;
-      tryPlaceEdge(edge.key);
+      tryPlace(placementAt(clientToSvg(x, y), radius));
       return;
     }
     showBoardMenu(x, y);
@@ -1316,8 +1078,8 @@
     gradient.setAttribute("x2", to.x);
     gradient.setAttribute("y2", to.y);
     [
-      colorOf(game.playerForGoalSide(cell.outerEdges[0].side)).goalFill,
-      colorOf(game.playerForGoalSide(cell.outerEdges[1].side)).goalFill,
+      colorOf(game.board.goalSides.indexOf(cell.outerEdges[0].side)).goalFill,
+      colorOf(game.board.goalSides.indexOf(cell.outerEdges[1].side)).goalFill,
     ].forEach(function (fill, index) {
       const stop = svgEl("stop");
       stop.setAttribute("offset", index === 0 ? "0%" : "100%");
@@ -1331,6 +1093,7 @@
   function renderBoard() {
     if (!game) return;
     const board = game.board;
+    boardPanel.dataset.variant = game.variant;
     const width = board.width + PAD * 2;
     const height = board.height + PAD * 2;
     boardSvg.setAttribute("viewBox", "0 0 " + width + " " + height);
@@ -1341,10 +1104,6 @@
     boardSvg.appendChild(defs);
 
     const legalMoves = !canPlayMove() || selectedBarricade ? [] : game.legalMoves(currentPlayer());
-    const legalBarricades = aimingBarricade() && canUseBarricade()
-      ? new Set(game.legalBarricades(currentPlayer()))
-      : new Set();
-
     board.cells.forEach(function (cell) {
       const polygon = svgEl("polygon");
       polygon.setAttribute("points", polygonPoints(cell, board));
@@ -1408,30 +1167,14 @@
       boardSvg.appendChild(line);
     });
 
-    board.innerEdges.forEach(function (edge) {
-      const a = svgPoint(edge.points[0], board);
-      const b = svgPoint(edge.points[1], board);
-
-      if (game.blocked.has(edge.key)) {
-        const barricade = svgEl("line");
-        const owner = game.barricadeOwner.get(edge.key);
-        barricade.setAttribute("x1", a.x);
-        barricade.setAttribute("y1", a.y);
-        barricade.setAttribute("x2", b.x);
-        barricade.setAttribute("y2", b.y);
-        barricade.setAttribute("class", "edge-barricade");
-        barricade.setAttribute("stroke", mutedBarricadeColor(colorOf(owner).color));
-        boardSvg.appendChild(barricade);
-      } else if (legalBarricades.has(edge.key)) {
-        const mark = svgEl("line");
-        mark.setAttribute("x1", a.x + (b.x - a.x) * EDGE_END_GAP);
-        mark.setAttribute("y1", a.y + (b.y - a.y) * EDGE_END_GAP);
-        mark.setAttribute("x2", a.x + (b.x - a.x) * (1 - EDGE_END_GAP));
-        mark.setAttribute("y2", a.y + (b.y - a.y) * (1 - EDGE_END_GAP));
-        mark.setAttribute("class", "edge-legal");
-        boardSvg.appendChild(mark);
+    if (aimingBarricade() && canPlayMove()) {
+      for (const key of game.legalBarricades(currentPlayer())) {
+        drawLine(board.placements.get(key), "edge-legal", null, EDGE_END_GAP);
       }
-    });
+    }
+    for (const [key, owner] of game.barricades) {
+      drawLine(board.placements.get(key), "edge-barricade", mutedBarricadeColor(colorOf(owner).color));
+    }
 
     game.positions.forEach(function (cellId, player) {
       const cell = board.cells[cellId];
@@ -1450,41 +1193,30 @@
   }
 
   function applyDecision(action) {
-    if (!canPlay()) return false;
-    const next = cloneRecord(record);
-    const cloned = TridorGame.cloneAction(action);
-    if (!cloned) return false;
-    cloned.playedAt = Date.now();
-    next.actions.push(cloned);
-    const nextGame = TridorGame.gameAt(next, next.actions.length);
-    if (!nextGame) return false;
-    const previousContinue = game.canContinueForSecond();
+    if (!canPlay()) return;
+    if (!game.applyDecision(action)) return;
+    const next = { ...record, actions: [...record.actions, { ...action, playedAt: Date.now() }] };
+    if (!saveSession(next, next.actions.length, true)) {
+      syncView();
+      render();
+      return;
+    }
     record = next;
-    ply = record.actions.length;
-    game = nextGame;
+    ply = next.actions.length;
     selectedBarricade = false;
     endDismissed = false;
-    persistSession();
-    if (!game.awaitingDecision()) endSession();
-    let notes = "";
-    if (previousContinue) {
-      notes = firstPlaceText();
-      if (game.lastSettle && game.lastSettle.passes.length) {
-        notes += " " + passNotes(game.lastSettle);
-      }
-    } else if (game.lastSettle && game.lastSettle.passes.length) {
-      notes = passNotes(game.lastSettle);
+    if (!game.awaitingDecision() && archiveRecord(record)) {
+      live = false;
+      saveSession(record, ply, false);
     }
-    presentStand(notes);
-    return true;
+    presentStand();
   }
 
-  function continueForSecond() {
-    hide(endOverlay);
+  function continuePlaying() {
     applyDecision({ type: "continue" });
   }
 
-  function triangleCorners() {
+  function boardCorners() {
     if (!game) return null;
     const matrix = boardSvg.getScreenCTM();
     if (!matrix) return null;
@@ -1494,16 +1226,17 @@
     });
   }
 
-  function pointInTriangle(point, a, b, c) {
-    function sign(p1, p2, p3) {
-      return (p1.x - p3.x) * (p2.y - p3.y) - (p2.x - p3.x) * (p1.y - p3.y);
+  function pointInPolygon(point, polygon) {
+    let positive = false;
+    let negative = false;
+    for (let i = 0; i < polygon.length; i++) {
+      const a = polygon[i];
+      const b = polygon[(i + 1) % polygon.length];
+      const cross = (b.x - a.x) * (point.y - a.y) - (b.y - a.y) * (point.x - a.x);
+      if (cross < 0) negative = true;
+      if (cross > 0) positive = true;
     }
-    const d1 = sign(point, a, b);
-    const d2 = sign(point, b, c);
-    const d3 = sign(point, c, a);
-    const hasNeg = d1 < 0 || d2 < 0 || d3 < 0;
-    const hasPos = d1 > 0 || d2 > 0 || d3 > 0;
-    return !(hasNeg && hasPos);
+    return !(positive && negative);
   }
 
   function segmentsCross(a, b, c, d) {
@@ -1517,51 +1250,17 @@
     return o1 * o2 < 0 && o3 * o4 < 0;
   }
 
-  function rectHitsTriangle(rect, triangle) {
+  function rectHitsBoard(rect, outline) {
     const corners = [
       { x: rect.left, y: rect.top },
       { x: rect.right, y: rect.top },
       { x: rect.right, y: rect.bottom },
       { x: rect.left, y: rect.bottom },
     ];
-    if (
-      corners.some(function (point) {
-        return pointInTriangle(point, triangle[0], triangle[1], triangle[2]);
-      })
-    ) {
-      return true;
-    }
-    if (
-      triangle.some(function (point) {
-        return (
-          point.x >= rect.left &&
-          point.x <= rect.right &&
-          point.y >= rect.top &&
-          point.y <= rect.bottom
-        );
-      })
-    ) {
-      return true;
-    }
-    const edges = [
-      [corners[0], corners[1]],
-      [corners[1], corners[2]],
-      [corners[2], corners[3]],
-      [corners[3], corners[0]],
-    ];
-    const sides = [
-      [triangle[0], triangle[1]],
-      [triangle[1], triangle[2]],
-      [triangle[2], triangle[0]],
-    ];
-    for (let i = 0; i < edges.length; i += 1) {
-      for (let j = 0; j < sides.length; j += 1) {
-        if (segmentsCross(edges[i][0], edges[i][1], sides[j][0], sides[j][1])) {
-          return true;
-        }
-      }
-    }
-    return false;
+    return corners.some(point => pointInPolygon(point, outline)) ||
+      outline.some(point => pointInRect(point, rect)) ||
+      outline.some((a, i) => corners.some((c, j) =>
+        segmentsCross(a, outline[(i + 1) % outline.length], c, corners[(j + 1) % corners.length])));
   }
 
   const BOARD_EDGE_GAP = 8;
@@ -1582,8 +1281,8 @@
       const dist = x * x + y * y;
       if (best && best.dist <= dist) return;
       if (!scaled.every(point => pointInRect({ x: point.x + x, y: point.y + y }, panel))) return;
-      const triangle = scaled.map(point => ({ x: point.x + x, y: point.y + y }));
-      if (cards.some(rect => rectHitsTriangle(rect, triangle))) return;
+      const outline = scaled.map(point => ({ x: point.x + x, y: point.y + y }));
+      if (cards.some(rect => rectHitsBoard(rect, outline))) return;
       best = { x, y, dist };
     }
     consider(0, 0);
@@ -1603,7 +1302,7 @@
     if (!game || gesture) return;
     boardSvg.style.transform = "";
     if (getComputedStyle(boardPanel.querySelector(".board-hud")).position !== "absolute") return;
-    const corners = triangleCorners();
+    const corners = boardCorners();
     if (!corners) return;
     const box = boardSvg.getBoundingClientRect();
     const layout = {
@@ -1613,7 +1312,7 @@
       cards: hudCardRects(HUD_BOARD_GAP),
     };
     if (corners.every(point => pointInRect(point, layout.panel)) &&
-        !layout.cards.some(rect => rectHitsTriangle(rect, corners))) return;
+        !layout.cards.some(rect => rectHitsBoard(rect, corners))) return;
     let low = 0.55;
     let high = 1;
     let best = null;
@@ -1652,24 +1351,14 @@
     );
   }
 
-  function recordStatus(item) {
-    const endGame = TridorGame.gameAt(item, item.actions.length);
-    if (!endGame) return "";
-    if (endGame.continuingForSecond && endGame.finishOrder.length >= 2) return "1.2.3.";
-    if (endGame.awaitingDecision() && !endGame.canContinueForSecond()) return "...";
-    if (endGame.firstFinisher() !== null) return "1.";
-    return "ohne Sieger";
-  }
-
   function renderGames() {
-    const playable = archive.filter(playableRecord);
-    gamesEmpty.hidden = playable.length > 0;
-    gameList.hidden = playable.length === 0;
-    const html = playable
+    gamesEmpty.hidden = archive.length > 0;
+    gameList.hidden = archive.length === 0;
+
+    const html = archive
       .map(function (item) {
         const current = record && record.id === item.id ? " is-current" : "";
-        const zuege = zugCount(item);
-        const status = recordStatus(item);
+        const { moves: zuege, status, count } = summary(item);
         return (
           "<li>" +
           '<button type="button" class="game-load' +
@@ -1678,7 +1367,7 @@
           item.id +
           '"><strong>' +
           formatSavedAt(item.savedAt) +
-          "</strong><small>N = " +
+          `</strong><small>${count} Spieler · N = ` +
           item.startSnapshot.n +
           " · " +
           zuege +
@@ -1694,12 +1383,9 @@
         );
       })
       .join("");
-    if (html !== renderedGamesHtml) {
-      const scrollTop = gameList.scrollTop;
-      renderedGamesHtml = html;
-      gameList.innerHTML = html;
-      gameList.scrollTop = scrollTop;
-    }
+    const scrollTop = gameList.scrollTop;
+    gameList.innerHTML = html;
+    gameList.scrollTop = scrollTop;
   }
 
   function renderAnalysis() {
@@ -1725,7 +1411,6 @@
   }
 
   function render() {
-    renderGames();
     if (!game) {
       analysisPanel.hidden = true;
       analysisSeekId = null;
@@ -1762,8 +1447,8 @@
       syncView();
       return;
     }
-    if (!choosingStand()) persistSession();
-    presentStand("");
+    if (!choosingStand()) saveSession(record, ply, live);
+    presentStand();
   }
 
   function plyFromProgressX(clientX) {
@@ -1783,56 +1468,30 @@
     if (!choosingStand() || analysisSeekId !== event.pointerId) return;
     analysisSeekId = null;
     if (!canAnalyze()) return;
-    persistSession();
-    presentStand("");
+    saveSession(record, ply, live);
+    presentStand();
   }
 
   function loadSaved(id) {
-    const item = archive.find(function (entry) {
-      return entry.id === id;
-    });
-    if (!item || !playableRecord(item)) return;
-    endSession();
-    cancelGesture();
-    selectedBarricade = false;
-    endDismissed = false;
-    hideBoardMenu();
-    record = cloneRecord(item);
-    ply = record.actions.length;
-    live = false;
-    if (!syncView()) {
-      clearStand();
-      render();
-      return;
-    }
-    hide(setupOverlay);
-    persistSession();
-    presentStand("");
-  }
-
-  function clearStand() {
-    cancelGesture();
-    selectedBarricade = false;
-    hideBoardMenu();
-    hide(endOverlay);
-    record = null;
-    game = null;
-    ply = 0;
-    live = false;
-    persistSession();
+    const item = archive.find(entry => entry.id === id);
+    if (item) switchRecord(item, item.actions.length, false);
   }
 
   function deleteSaved(id) {
     if (!window.confirm("Diese gespeicherte Partie löschen?")) return;
-    archive = TridorStore.removeGame(archive, id);
-    persistArchiveOrStatus();
-    if (record && record.id === id) {
-      clearStand();
+    if (!saveArchive(TridorStore.removeGame(archive, id))) return;
+    if (record?.id === id) {
+      cancelGesture();
+      hideBoardMenu();
+      hide(endOverlay);
+      record = null;
+      game = null;
+      ply = 0;
+      live = false;
+      saveSession(null);
       render();
       openSetup();
-      return;
     }
-    renderGames();
     requestAnimationFrame(fitBoardToHud);
   }
 
@@ -1841,7 +1500,7 @@
     hide(setupOverlay);
     setupError.hidden = true;
     setupError.textContent = "";
-    presentStand("");
+    presentStand();
   }
 
   function openSetup() {
@@ -1851,8 +1510,8 @@
     hide(endOverlay);
     setupCancel.hidden = !game;
     show(setupOverlay);
-    // Leave the on-screen keyboard closed until a number field is tapped.
-    if (!directInput) inputN.focus();
+    hide(setupError);
+    TridorSetup.open();
   }
 
   function closeTopOverlay() {
@@ -1875,30 +1534,14 @@
     return false;
   }
 
-  function readSetup() {
-    const nRaw = inputN.value.trim();
-    const bRaw = inputB.value.trim();
-    const settings = {
-      n: nRaw === "" ? NaN : Number(nRaw),
-      b: bRaw === "" ? NaN : Number(bRaw),
-      first: Number(inputFirstSeat.value),
-      firstColor: Number(inputFirstColor.value),
-      secondColor: Number(inputSecondColor.value),
-    };
-    return {
-      settings: settings,
-      error: TridorGame.settingsError(settings),
-    };
-  }
-
   document.getElementById("btn-rules").addEventListener("click", openRules);
   document.getElementById("setup-rules").addEventListener("click", openRules);
   document.getElementById("end-rules").addEventListener("click", openRules);
   rulesClose.addEventListener("click", closeRules);
   document.getElementById("btn-new").addEventListener("click", openSetup);
   endNew.addEventListener("click", openSetup);
-  endContinue.addEventListener("click", continueForSecond);
-  continueChoice.addEventListener("click", continueForSecond);
+  endContinue.addEventListener("click", continuePlaying);
+  continueChoice.addEventListener("click", continuePlaying);
   setupCancel.addEventListener("click", closeSetup);
   document.getElementById("end-board").addEventListener("click", dismissEnd);
   endOverlay.addEventListener("click", function (event) {
@@ -1994,68 +1637,9 @@
   document.addEventListener("pointercancel", onPointerLost);
   document.addEventListener("lostpointercapture", onPointerLost);
 
-  function syncStepper(input) {
-    const wrap = input.closest(".stepper");
-    if (!wrap) return;
-    const value = Number(input.value);
-    const min = Number(input.min);
-    const max = Number(input.max);
-    const up = wrap.querySelector(".stepper-up");
-    const down = wrap.querySelector(".stepper-down");
-    up.disabled = Number.isInteger(value) && value >= max;
-    down.disabled = Number.isInteger(value) && value <= min;
-  }
-
-  function stepInput(input, delta) {
-    const min = Number(input.min);
-    const max = Number(input.max);
-    const current = Number(input.value);
-    const base = Number.isInteger(current) ? current : min;
-    input.value = String(Math.min(max, Math.max(min, base + delta)));
-    syncStepper(input);
-  }
-
-  document.querySelectorAll(".stepper-btn").forEach(function (button) {
-    button.addEventListener("click", function () {
-      const input = document.getElementById(button.getAttribute("data-target"));
-      if (!input) return;
-      stepInput(input, button.classList.contains("stepper-up") ? 1 : -1);
-      if (!directInput) input.focus();
-    });
-  });
-
-  inputN.addEventListener("input", function () {
-    syncStepper(inputN);
-  });
-  inputB.addEventListener("input", function () {
-    syncStepper(inputB);
-  });
-  inputN.min = String(LIMITS.nMin);
-  inputN.max = String(LIMITS.nMax);
-  inputN.value = String(DEFAULTS.n);
-  inputB.min = String(LIMITS.bMin);
-  inputB.max = String(LIMITS.bMax);
-  inputB.value = String(DEFAULTS.b);
-  fillColorSelect(
-    inputFirstColor,
-    COLORS.map(function (_color, index) {
-      return index;
-    }),
-    DEFAULTS.firstColor
-  );
-  fillSeatSelect(inputFirstSeat, DEFAULTS.first);
-  fillColorSelect(inputSecondColor, TridorGame.otherColors(DEFAULTS.firstColor), DEFAULTS.secondColor);
-  syncSecondColor();
-  syncStepper(inputN);
-  syncStepper(inputB);
-
-  inputFirstColor.addEventListener("change", syncSecondColor);
-  inputFirstSeat.addEventListener("change", updateSetupPlayers);
-  inputSecondColor.addEventListener("change", updateSetupPlayers);
-
   setupForm.addEventListener("submit", function (event) {
     event.preventDefault();
-    const parsed = readSetup();
+    const parsed = TridorSetup.read();
     if (parsed.error) {
       setupError.hidden = false;
       setupError.textContent = parsed.error;
@@ -2063,7 +1647,7 @@
     }
     setupError.hidden = true;
     setupError.textContent = "";
-    startFromSettings(parsed.settings);
+    startRecord(TridorGame.create(parsed.settings).snapshot());
   });
 
   rulesOverlay.addEventListener("click", function (event) {
@@ -2120,39 +1704,21 @@
 
   function restoreSession() {
     const loaded = TridorStore.loadArchive();
-    archive = loaded.records.filter(playableRecord);
-    if (loaded.ok && archive.length !== loaded.storedCount) persistArchiveOrStatus();
-    const session = TridorStore.loadSession();
-    if (session && TridorGame.gameAt(session.record, session.record.actions.length)) {
-      record = cloneRecord(session.record);
-      ply = Math.max(0, Math.min(session.k, record.actions.length));
-      live = Boolean(session.live);
-      if (!syncView()) {
-        record = null;
-        game = null;
-        live = false;
-        TridorStore.saveSession(null);
-      } else if (live) {
-        if (!record.actions.length) {
-          record = null;
-          game = null;
-          live = false;
-          ply = 0;
-          TridorStore.saveSession(null);
-        } else {
-          ply = record.actions.length;
-          syncView();
-          endSession();
-        }
-      }
-    } else if (session) {
-      TridorStore.saveSession(null);
+    archive = loaded.records.filter(summary);
+    if (!loaded.ok || archive.length !== loaded.storedCount) {
+      setGamesNote("Nicht lesbare Partien wurden ausgelassen.");
     }
-    if (game) {
-      hide(setupOverlay);
-      persistSession();
-      presentStand("");
-      return;
+    renderGames();
+    const session = TridorStore.loadSession();
+    if (session && summary(session.record)) {
+      const item = session.record;
+      if (!session.live) {
+        if (switchRecord(item, session.k, false)) return;
+      } else if (item.actions.length) {
+        // A failed archive write must not discard the last persisted session.
+        const archived = archiveRecord(item);
+        if (switchRecord(item, item.actions.length, !archived)) return;
+      } else saveSession(null);
     }
     render();
     openSetup();

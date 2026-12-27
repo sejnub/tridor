@@ -211,19 +211,43 @@ select {
   gap: 14px;
   width: min(280px, 32%);
   max-height: 100%;
-  overflow: visible;
-  pointer-events: none;
-}
-
-.hud-right {
-  overflow: hidden;
+  overflow: auto;
+  pointer-events: auto;
 }
 
 .hud-left .card,
 .hud-right .card {
-  pointer-events: auto;
+  flex-shrink: 0;
   background: #3c3228;
   border-color: #5c4c3a;
+}
+
+/* The square uses the full middle column; its corners cannot tuck under the HUD. */
+@media (min-width: 901px) {
+  body:not(.touch) .board-panel[data-variant="square"] {
+    --rail: clamp(208px, 20%, 280px);
+    display: grid;
+    grid-template-columns: var(--rail) minmax(0, 1fr) var(--rail);
+    grid-template-rows: minmax(0, 1fr);
+    gap: 8px;
+    padding: 16px;
+  }
+
+  body:not(.touch) [data-variant="square"] .board-hud {
+    position: static;
+    display: contents;
+  }
+
+  body:not(.touch) [data-variant="square"] #board {
+    grid-area: 1 / 2;
+    min-height: 0;
+    min-width: 0;
+  }
+
+  body:not(.touch) [data-variant="square"] :is(.hud-left, .hud-right) {
+    align-self: start;
+    width: 100%;
+  }
 }
 
 .card {
@@ -400,9 +424,6 @@ body.is-dragging-barricade {
 .card-games {
   display: flex;
   flex-direction: column;
-  min-height: 0;
-  max-height: min(52vh, 420px);
-  overflow: hidden;
 }
 
 .games-head {
@@ -464,8 +485,7 @@ body.is-dragging-barricade {
   flex-direction: column;
   gap: 8px;
   overflow: auto;
-  min-height: 0;
-  flex: 1 1 auto;
+  max-height: min(32vh, 320px);
   padding-right: 4px;
 }
 
@@ -489,6 +509,7 @@ body.is-dragging-barricade {
 
 .game-load {
   width: 100%;
+  overflow-wrap: anywhere;
   text-align: left;
   border: 1px solid var(--line);
   background: #3a3127;
@@ -751,33 +772,102 @@ body.is-dragging-barricade {
   line-height: var(--leading);
 }
 
-.dialog label,
+#setup-form {
+  display: flex;
+  flex-direction: column;
+}
+
+.setup-fields {
+  overflow: auto;
+  margin: 12px -6px 0;
+  padding: 4px 6px;
+  color: var(--muted);
+}
+
+.setup-fields fieldset,
+.setup-fields legend {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.player-count {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 5px;
+}
+
+.player-count label {
+  position: relative;
+}
+
+.player-count input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  opacity: 0;
+}
+
+.player-count span {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  background: #3c3228;
+  color: var(--ink);
+  border: 1px solid #5c4c3a;
+  border-radius: 10px;
+  font-weight: 700;
+}
+
+.player-count input:checked + span {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
+}
+
+.player-count input:focus-visible + span,
+.setup-pair select:focus-visible,
+.stepper:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.setup-field,
 .setup-player {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  margin: 14px 0;
-  color: var(--muted);
-  font-size: var(--text);
+  gap: 5px;
+  margin-top: 12px;
 }
 
-.dialog input,
-.dialog select {
+#board-size-hint {
+  font-size: var(--text-sm);
+}
+
+.setup-pair select,
+.setup-fixed,
+.stepper {
+  min-width: 0;
+  min-height: 44px;
   background: #1f1a15;
   color: var(--ink);
   border: 1px solid var(--line);
   border-radius: 10px;
+}
+
+.setup-pair select,
+.setup-fixed {
   padding: 8px 10px;
 }
 
 .setup-fixed {
   display: flex;
   align-items: center;
-  background: #1f1a15;
-  color: var(--ink);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 8px 10px;
 }
 
 .setup-pair {
@@ -788,18 +878,16 @@ body.is-dragging-barricade {
 
 .stepper {
   display: flex;
-  align-items: stretch;
-  background: #1f1a15;
-  border: 1px solid var(--line);
-  border-radius: 10px;
   overflow: hidden;
 }
 
-.stepper input {
+.stepper input[type="number"] {
   flex: 1;
   min-width: 0;
+  padding: 8px 10px;
   border: 0;
-  border-radius: 0;
+  outline: none;
+  color: var(--ink);
   background: transparent;
   appearance: textfield;
   -moz-appearance: textfield;
@@ -811,30 +899,21 @@ body.is-dragging-barricade {
   margin: 0;
 }
 
-.stepper-keys {
-  display: flex;
-  flex-direction: row;
-  border-left: 1px solid var(--line);
-}
-
 .stepper-btn {
-  width: 40px;
-  min-width: 40px;
-  min-height: 40px;
+  flex: 0 0 44px;
+  min-height: 44px;
   border: 0;
+  border-left: 1px solid var(--line);
   padding: 0;
   background: #3a3127;
   color: var(--muted);
   cursor: pointer;
 }
 
-.stepper-btn + .stepper-btn {
-  border-left: 1px solid var(--line);
-}
-
 .stepper-btn:focus-visible {
   color: var(--accent);
-  outline: none;
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
 }
 
 .stepper-btn:disabled {
@@ -886,13 +965,14 @@ body.is-dragging-barricade {
   border-radius: 50%;
 }
 
-.podium-step {
+.podium-number {
   display: flex;
   align-items: flex-start;
   justify-content: center;
   width: 100%;
+  height: 36px;
   padding-top: 8px;
-  background: #4a3d30;
+  background: var(--line);
   color: var(--accent);
   font-family: var(--font-display);
   font-size: 22px;
@@ -900,17 +980,17 @@ body.is-dragging-barricade {
   line-height: 1;
 }
 
-.podium-first .podium-step {
-  height: 78px;
+.podium-place:first-child .podium-number {
+  height: 90px;
   background: #5a4a38;
 }
 
-.podium-second .podium-step {
-  height: 56px;
+.podium-place:nth-child(2) .podium-number {
+  height: 72px;
 }
 
-.podium-third .podium-step {
-  height: 40px;
+.podium-place:nth-child(3) .podium-number {
+  height: 54px;
 }
 
 .dialog-actions {
@@ -918,7 +998,15 @@ body.is-dragging-barricade {
   margin-top: 18px;
 }
 
-.setup-error {
+#setup-form .dialog-actions {
+  margin-top: 12px;
+}
+
+#setup-form .btn {
+  min-height: 44px;
+}
+
+.dialog .setup-error {
   margin: 8px 0 0;
   color: #f0b4a8;
 }
@@ -940,7 +1028,8 @@ body.is-dragging-barricade {
 @media (hover: hover) {
   .btn:hover,
   .icon-btn:hover,
-  .game-load:hover {
+  .game-load:hover,
+  .player-count label:hover span {
     border-color: var(--accent);
   }
 
@@ -1057,11 +1146,6 @@ body.is-dragging-barricade {
     width: 100%;
     max-height: none;
     overflow: visible;
-    pointer-events: auto;
-  }
-
-  .card-games {
-    max-height: none;
   }
 
   .game-list {
@@ -1077,6 +1161,11 @@ body.is-dragging-barricade {
   .topbar {
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  .brand-row {
+    flex-wrap: wrap;
+    gap: 8px 16px;
   }
 }
 
@@ -1129,12 +1218,16 @@ body.touch {
 .touch .card-turn { grid-area: turn; }
 .touch .card-action { grid-area: action; }
 .touch .card-players { grid-area: players; }
-.touch .card-games { grid-area: games; max-height: none; }
+.touch .card-games { grid-area: games; }
 .touch .game-list { max-height: 220px; }
 
 .touch #board {
   grid-area: board;
-  justify-self: center;
+  /* Leave room for the finger even at the left edge of the playing field. */
+  justify-self: end;
+  width: calc(100% - var(--drag-offset));
+  margin-left: var(--drag-offset);
+  min-width: 0;
   height: auto;
   max-height: calc(100dvh - 300px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   touch-action: manipulation;
@@ -1142,7 +1235,7 @@ body.touch {
 
 @media (orientation: landscape) and (min-width: 900px) {
   .touch .board-panel {
-    grid-template-columns: 280px minmax(0, 1fr);
+    grid-template-columns: clamp(232px, 24vw, 280px) minmax(0, 1fr);
     grid-template-rows: auto auto 1fr auto;
     grid-template-areas:
       "turn board"
@@ -1152,6 +1245,9 @@ body.touch {
   }
 
   .touch #board {
+    /* The controls already reserve more than the drag offset on the left. */
+    width: 100%;
+    margin-left: 0;
     max-height: calc(100dvh - 112px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   }
 
@@ -1220,20 +1316,14 @@ body.touch {
 .touch .btn,
 .touch .icon-btn,
 .touch .game-load,
-.touch .analysis-progress,
-.touch .stepper-btn,
-.touch .dialog :is(input, select) {
+.touch .analysis-progress {
   min-height: 44px;
   min-width: 44px;
 }
 
 .touch .analysis-progress { height: 44px; --thumb-size: 20px; }
 .touch #touch-undo { padding: 4px 8px; }
-.touch .dialog :is(input, select) { font-size: 16px; }
-.touch .stepper-btn {
-  width: 44px;
-  min-width: 44px;
-}
+.touch .dialog :is(input[type="number"], select) { font-size: 16px; }
 .touch .overlay { padding: 12px; }
 .touch .dialog { max-height: calc(100dvh - 24px); }
 .touch button:not(.barricade-token) { touch-action: manipulation; }

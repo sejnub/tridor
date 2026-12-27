@@ -17,10 +17,10 @@
           <img class="brand-mark" src="favicon.svg" alt="" width="32" height="32" />
           <div>
             <h1>Tridor</h1>
-            <p>Quoridor 4 3</p>
+            <p>Für 2, 3 oder 4 Spieler</p>
           </div>
         </div>
-        <time id="commit-stamp" class="commit-stamp" datetime="2026-12-27T17:23:39+01:00" title="Zuletzt geändert">2026-12-27, 17:23</time>
+        <time id="commit-stamp" class="commit-stamp" datetime="2026-12-27T18:05:53+01:00" title="Zuletzt geändert">2026-12-27, 18:05</time>
       </div>
       <div class="top-actions">
         <button type="button" id="btn-rules" class="btn btn-ghost">Anleitung</button>
@@ -30,7 +30,7 @@
 
     <main class="layout">
       <section class="board-panel" aria-label="Spielfeld">
-        <svg id="board" viewBox="0 0 100 100" role="group" aria-label="Dreieckiges Spielfeld"></svg>
+        <svg id="board" viewBox="0 0 100 100" role="group" aria-label="Tridor-Spielfeld"></svg>
         <div class="board-hud">
           <div class="hud-left">
             <section class="card card-turn">
@@ -45,7 +45,7 @@
 
               <div id="barricade-tray" class="barricade-tray" aria-label="Eigene Barrikaden"></div>
               <button type="button" id="touch-undo" class="btn btn-ghost" hidden>Letzten Zug rückgängig machen</button>
-              <button type="button" id="btn-continue" class="btn btn-primary continue-choice" hidden>Um den 2. Platz weiterspielen</button>
+              <button type="button" id="btn-continue" class="btn btn-primary continue-choice" hidden></button>
             </section>
           </div>
 
@@ -103,51 +103,32 @@
     </main>
 
     <div id="setup-overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="setup-title">
-      <form id="setup-form" class="dialog" novalidate>
+      <form id="setup-form" class="dialog" novalidate autocomplete="off">
         <h2 id="setup-title">Neue Partie</h2>
-        <p>Drei Personen spielen am selben Gerät nacheinander.</p>
-        <label>
-          Kantenlänge N
-          <span class="stepper">
-            <input id="input-n" type="number" inputmode="numeric" min="3" max="12" value="9" />
-            <span class="stepper-keys">
-              <button type="button" class="stepper-btn stepper-up" data-target="input-n" aria-label="N erhöhen"></button>
-              <button type="button" class="stepper-btn stepper-down" data-target="input-n" aria-label="N verringern"></button>
-            </span>
-          </span>
-        </label>
-        <label>
-          Barrikaden B pro Spieler
-          <span class="stepper">
-            <input id="input-b" type="number" inputmode="numeric" min="0" max="100" value="10" />
-            <span class="stepper-keys">
-              <button type="button" class="stepper-btn stepper-up" data-target="input-b" aria-label="B erhöhen"></button>
-              <button type="button" class="stepper-btn stepper-down" data-target="input-b" aria-label="B verringern"></button>
-            </span>
-          </span>
-        </label>
-        <div class="setup-player">
-          <span>1. Spieler</span>
-          <span class="setup-pair">
-            <select id="input-first-color" aria-label="Farbe des 1. Spielers"></select>
-            <select id="input-first-seat" aria-label="Position des 1. Spielers"></select>
-          </span>
+        <div class="setup-fields">
+          <fieldset>
+            <legend>Spielerzahl</legend>
+            <div id="player-count" class="player-count"></div>
+          </fieldset>
+          <div class="setup-field">
+            <label for="input-n">Kantenlänge N <span id="board-size-hint"></span></label>
+            <div class="stepper">
+              <input id="input-n" type="number" inputmode="numeric" required />
+              <button type="button" class="stepper-btn stepper-up" aria-label="N erhöhen"></button>
+              <button type="button" class="stepper-btn stepper-down" aria-label="N verringern"></button>
+            </div>
+          </div>
+          <div class="setup-field">
+            <label for="input-b">Barrikaden B pro Spieler</label>
+            <div class="stepper">
+              <input id="input-b" type="number" inputmode="numeric" required />
+              <button type="button" class="stepper-btn stepper-up" aria-label="B erhöhen"></button>
+              <button type="button" class="stepper-btn stepper-down" aria-label="B verringern"></button>
+            </div>
+          </div>
+          <div id="setup-players"></div>
         </div>
-        <div class="setup-player">
-          <span>2. Spieler</span>
-          <span class="setup-pair">
-            <select id="input-second-color" aria-label="Farbe des 2. Spielers"></select>
-            <span id="setup-second-seat" class="setup-fixed" aria-label="Position des 2. Spielers"></span>
-          </span>
-        </div>
-        <div class="setup-player">
-          <span>3. Spieler</span>
-          <span class="setup-pair">
-            <span id="setup-third-color" class="setup-fixed" aria-label="Farbe des 3. Spielers"></span>
-            <span id="setup-third-seat" class="setup-fixed" aria-label="Position des 3. Spielers"></span>
-          </span>
-        </div>
-        <p id="setup-error" class="setup-error" hidden></p>
+        <p id="setup-error" class="setup-error" role="alert" hidden></p>
         <div class="dialog-actions">
           <button type="button" id="setup-cancel" class="btn btn-ghost" hidden>Abbrechen</button>
           <button type="button" id="setup-rules" class="btn btn-ghost">Anleitung</button>
@@ -167,43 +148,55 @@
           <dl class="glossary">
             <div>
               <dt>Tridor</dt>
-              <dd>Spiel für drei Personen auf einem dreieckigen Brett, angelehnt an Quoridor.</dd>
+              <dd>Ein Wettlauf für <span id="rules-count"></span> Spieler am selben Gerät.
+                <span data-variant="triangle">Gespielt wird auf einem Dreieck.</span>
+                <span data-variant="square">Gespielt wird auf einem Quadrat.</span>
+              </dd>
             </div>
             <div>
               <dt>N</dt>
-              <dd>Kantenlänge des großen Dreiecks. Erlaubt ist 3 bis 12. Standard ist 9. Daraus entstehen N² Felder.</dd>
+              <dd>Felder pro Brettseite:
+                <span data-variant="triangle">3 bis 12.</span>
+                <span data-variant="square">3, 5, 7, 9 oder 11. Bei ungerader Länge hat jede Seite genau ein Mittelfeld.</span>
+                Standard ist 9. Das Brett hat N² Felder.
+              </dd>
             </div>
             <div>
               <dt>B</dt>
-              <dd>Anzahl der Barrikaden pro Spieler. Erlaubt sind 0 bis 100. Standard ist 10.</dd>
+              <dd>Barrikaden pro Spieler: 0 bis 100. Standard sind <span id="rules-b"></span>.</dd>
             </div>
             <div>
               <dt>Feld</dt>
-              <dd>Ein kleines Dreieck auf dem Brett. Auf Feldern stehen die Figuren.</dd>
+              <dd>Platz für höchstens eine Figur.</dd>
             </div>
             <div>
               <dt>Kante</dt>
-              <dd>Eine Seite eines kleinen Dreiecks. Benachbarte Felder teilen eine Kante.</dd>
+              <dd>Eine Seite eines Felds.</dd>
             </div>
             <div>
               <dt>Benachbart</dt>
-              <dd>Zwei Felder sind benachbart, wenn sie eine gemeinsame Kante haben. Eine gemeinsame Spitze reicht nicht.</dd>
+              <dd>Zwei Felder teilen eine ganze Kante. Eine gemeinsame Ecke reicht nicht.</dd>
             </div>
             <div>
               <dt>Figur</dt>
               <dd>Der Spielstein eines Spielers. Jeder Spieler hat genau eine Figur.</dd>
             </div>
             <div>
-              <dt>1. Spieler</dt>
-              <dd>Der Spieler, der zuerst am Zug ist. Farbe und Position werden vor der Partie gewählt.</dd>
+              <dt>Spieler</dt>
+              <dd>Eine Person mit eigener Farbe, Figur und eigenem Barrikadenvorrat. Die Spielernummer bleibt die ganze Partie gleich.</dd>
             </div>
             <div>
               <dt>Position</dt>
-              <dd>Die Startecke eines Spielers: links, rechts oder oben.</dd>
+              <dd data-variant="triangle">Die Startecke: oben, rechts oder links.</dd>
+              <dd data-variant="square">Die Startseite: oben, rechts, unten oder links. Die Figur startet in der Mitte dieser Seite.</dd>
+            </div>
+            <div>
+              <dt>Zugfolge</dt>
+              <dd>Die Reihenfolge der Spieler im Dialog „Neue Partie“. Der 1. Spieler beginnt.</dd>
             </div>
             <div>
               <dt>Gegenseite</dt>
-              <dd>Die Außenseite des großen Dreiecks gegenüber der eigenen Startecke.</dd>
+              <dd>Die Brettseite gegenüber <span data-variant="triangle">der eigenen Startecke.</span><span data-variant="square">der eigenen Startseite.</span></dd>
             </div>
             <div>
               <dt>Zielfeld</dt>
@@ -215,7 +208,10 @@
             </div>
             <div>
               <dt>Barrikade</dt>
-              <dd>Eine Sperre der Länge 1 auf einer inneren Kante. Sie blockiert den Übergang zwischen zwei Feldern und trägt die abgeschwächte Farbe des Spielers, der sie gesetzt hat.</dd>
+              <dd>Eine dauerhafte Sperre in der abgeschwächten Farbe ihres Spielers.
+                <span data-variant="triangle">Sie blockiert einen Übergang.</span>
+                <span data-variant="square">Sie blockiert zwei Übergänge.</span>
+              </dd>
             </div>
             <div>
               <dt>Innere Kante</dt>
@@ -231,7 +227,7 @@
             </div>
             <div>
               <dt>Springen</dt>
-              <dd>Zug über eine benachbarte fremde Figur auf ein freies Nachbarfeld dieser Figur. Berührt eine zweite Figur die erste direkt, darf die Landung auch auf einem freien Nachbarfeld der zweiten Figur liegen.</dd>
+              <dd>Zug über <span data-variant="triangle">eine oder zwei direkt benachbarte Figuren</span><span data-variant="square">genau eine benachbarte Figur</span> auf ein freies Landefeld.</dd>
             </div>
             <div>
               <dt>Landefeld</dt>
@@ -243,19 +239,11 @@
             </div>
             <div>
               <dt>Aussetzen</dt>
-              <dd>Automatisches Weitergeben, wenn weder Ziehen noch eine Barrikade möglich ist.</dd>
-            </div>
-            <div>
-              <dt>Zugreihenfolge</dt>
-              <dd>Die Folge, in der die Spieler nacheinander am Zug sind. Gespielt wird immer im Uhrzeigersinn. Der 1. Spieler ist derjenige, der zuerst am Zug ist.</dd>
-            </div>
-            <div>
-              <dt>2. Platz</dt>
-              <dd>Nach dem ersten Sieg kann gewählt werden, dass die beiden anderen um den 2. Platz weiterspielen.</dd>
+              <dd>Automatisches Weitergeben, wenn kein Zug möglich ist. Aussetzen zählt weder als Zug noch als gespeicherte Entscheidung.</dd>
             </div>
             <div>
               <dt>Rangliste</dt>
-              <dd>1., 2. und 3. Platz nach dem Spiel um den 2. Platz.</dd>
+              <dd>Die bereits vergebenen Plätze in der Reihenfolge des Zieleinlaufs. Der letzte verbleibende Spieler erhält automatisch den letzten Platz.</dd>
             </div>
             <div>
               <dt>Partie</dt>
@@ -275,7 +263,7 @@
             </div>
             <div>
               <dt>Entscheidung</dt>
-              <dd>Ein Zug oder die Wahl, um den 2. Platz weiterzuspielen.</dd>
+              <dd>Ein Zug<span data-count="3 4"> oder die Wahl, um den nächsten Platz weiterzuspielen</span>.</dd>
             </div>
             <div>
               <dt>Analyse</dt>
@@ -289,61 +277,41 @@
               <dt>Stand</dt>
               <dd>Stellung nach einer bestimmten Zahl von Entscheidungen.</dd>
             </div>
-            <div>
-              <dt>Am selben Gerät</dt>
-              <dd>Drei Personen spielen nacheinander an einem gemeinsamen Bildschirm.</dd>
-            </div>
           </dl>
 
+          <h3>Start und Ziel</h3>
           <p>
-            Tridor ist ein Spiel für drei Personen. Jede Figur startet in einer Ecke
-            und muss die gegenüberliegende Seite erreichen. Inspiriert von Quoridor
-            darf man laufen oder Barrikaden setzen.
+            Wer zuerst ein Feld an der eigenen Gegenseite betritt, gewinnt. Auch die
+            beiden Eckfelder dieser Seite zählen. Die Ziellinie trägt die eigene Farbe.
           </p>
-
-          <h3>Ziel</h3>
           <p>
-            Gewonnen hat, wer als Erste oder Erster ein eigenes Zielfeld betritt.
-            Ein Zielfeld teilt eine ganze Kante mit der Gegenseite. Ein Feld, das
-            die Gegenseite nur mit der Spitze berührt, zählt nicht.
-            Nach dem Sieg kann im Siegfenster gewählt werden, um den 2. Platz
-            weiterzuspielen. Dann belegt der Sieger den 1. Platz. Die beiden
-            anderen spielen weiter, bis der nächste ein eigenes Zielfeld erreicht
-            und den 2. Platz belegt.
+            Wählt die Position des 1. Spielers und die Farben in der gewünschten Zugfolge.
+            Jede Farbe kommt höchstens einmal vor. Es wird nicht ausgelost.
           </p>
-          <ul>
-            <li>Wer links startet, muss die rechte Seite erreichen.</li>
-            <li>Wer rechts startet, muss die linke Seite erreichen.</li>
-            <li>Wer oben startet, muss die untere Seite erreichen.</li>
-          </ul>
-          <p>
-            Die beiden Ecken der Gegenseite gehören zu den Zielfeldern, weil sie
-            mit dieser Seite eine ganze Kante teilen.
+          <p data-variant="triangle">
+            Die Figuren starten in den drei Ecken des gleichseitigen Dreiecks.
+            Beginnt Blau oben, folgen im Uhrzeigersinn zum Beispiel Gelb rechts
+            und Rot links. Blau zieht zur unteren Seite, Gelb zur linken und Rot
+            zur rechten. Ein Feld, das die Zielseite nur mit der Spitze berührt, zählt nicht.
           </p>
-
-          <h3>Spielfeld</h3>
-          <p>
-            Das Brett ist ein gleichseitiges Dreieck der Kantenlänge N, unterteilt
-            in kleine Dreiecke. Standard ist N = 9. Zwei Felder sind benachbart,
-            wenn sie eine Kante teilen. Über eine Ecke darf man nicht ziehen.
+          <p data-count="2">
+            Ihr startet in der Mitte zweier gegenüberliegender Seiten und zieht abwechselnd.
+            Auf dem 9 × 9 großen Quadrat startet ihr zum Beispiel oben und unten
+            auf dem jeweils fünften Feld. Von oben sind alle neun Felder unten
+            das Ziel, von unten alle neun Felder oben. Dasselbe gilt für links und rechts.
           </p>
-
-          <h3>Ablauf</h3>
-          <p>
-            Die Partie beginnt mit dem 1. Spieler. Danach ist der
-            2. Spieler am Zug, dann der 3. Spieler, immer im Uhrzeigersinn.
-            Vor der Partie werden Farbe und Position des 1. Spielers und
-            die Farbe des 2. Spielers gewählt. Die Position des 2. Spielers
-            sowie Farbe und Position des 3. Spielers ergeben sich daraus.
-            In einem Zug gibt es genau eine Aktion: ziehen oder eine
-            Barrikade setzen.
+          <p data-count="4">
+            Auf dem Quadrat startet auf jeder Seite eine Figur in der Mitte.
+            Bei 9 × 9 Feldern ist das jeweils das fünfte Feld. Beginnt ihr oben,
+            folgen rechts, unten und links im Uhrzeigersinn. Von oben ist die ganze
+            untere Reihe das Ziel, von rechts die linke Spalte und umgekehrt.
           </p>
 
           <h3>Ziehen</h3>
           <p>
-            Die Figur zieht auf ein benachbartes freies Feld. Die gemeinsame Kante
-            darf nicht durch eine Barrikade gesperrt sein. Auf einem Feld steht
-            immer nur eine Figur. Der äußere Rand ist geschlossen.
+            Pro Zug bewegst du deine Figur oder setzt eine Barrikade. Für einen
+            einfachen Schritt wählst du ein freies Nachbarfeld. Du darfst nur
+            über eine freie Kante ziehen, nie über eine Ecke oder über den Brettrand.
           </p>
 
           <h3>Springen</h3>
@@ -355,52 +323,87 @@
             übersprungenen Figur und dem Landefeld darf ebenfalls keine Barrikade
             liegen.
           </p>
-          <p>
+          <p data-variant="triangle">
             Berührt eine zweite Figur die zuerst erreichte Figur direkt und
             liegt zwischen beiden keine Barrikade, erweitert auch diese Figur
             den Zug. Die springende Figur darf dann zusätzlich auf einem freien
             Nachbarfeld der zweiten Figur landen. Die zweite Figur muss die
             ziehende Figur selbst nicht berühren.
           </p>
-          <p>
-            Auf dem Dreieck gibt es oft mehrere mögliche Landefelder. Der Spieler
-            wählt eines davon. Ein Sprung zählt als ganzer Zug. Ein Sprung auf
-            ein eigenes Zielfeld gewinnt oder, falls um den 2. Platz gespielt
-            wird, den nächsten freien Platz belegt.
+          <p data-variant="square">
+            Du darfst über genau eine Figur springen. Jedes ihrer freien Nachbarfelder
+            mit freiem Übergang ist erlaubt, außer deinem Ausgangsfeld. Du darfst
+            also auch seitlich abbiegen, wenn geradeaus frei ist. Kettensprünge
+            sind nicht erlaubt.
           </p>
+          <p data-variant="square">
+            Beispiel am Rand: Direkt über dir steht eine Figur in der obersten Reihe.
+            Du darfst links oder rechts neben ihr landen, sofern Feld und Kante frei
+            sind. <span data-count="4">Steht links eine weitere Figur, fällt diese Landung weg.</span>
+          </p>
+          <p>Ein Sprung zählt als ein Zug. Auch mit einem Sprung kannst du dein Ziel erreichen.</p>
 
           <h3>Barrikaden</h3>
-          <p>
-            Jeder Spieler hat B Barrikaden, Standard ist 10. Eine Barrikade hat
-            die Länge einer kleinen Kante und sperrt den Übergang zwischen zwei
-            Feldern. Sie darf nur auf eine noch freie innere Kante gesetzt werden.
-            Der äußere Rand ist bereits geschlossen. Die Barrikade erscheint in
-            der abgeschwächten Farbe des Spielers, der sie gesetzt hat.
+          <p data-variant="triangle">
+            Setze eine Barrikade auf eine freie innere Kante. Sie sperrt den
+            Übergang zwischen den beiden angrenzenden Feldern.
+          </p>
+          <p data-variant="square">
+            Eine Barrikade belegt zwei aufeinanderfolgende innere Kanten in
+            gerader Linie, waagerecht oder senkrecht. Sie muss vollständig aufs
+            Brett passen und darf keine andere Barrikade überlappen oder kreuzen.
+            Beide Übergänge zusammen kosten einen Zug und eine Barrikade.
           </p>
           <p>
-            Nach dem Setzen muss jeder der drei Spieler noch mindestens einen Weg
-            zu einem eigenen Zielfeld haben. Figuren zählen bei dieser Prüfung
-            nicht mit, Barrikaden und der Rand schon.
+            Wegregel: Nach dem Setzen muss für jeden Spieler mindestens ein Weg zu
+            einem eigenen Zielfeld offen bleiben. Bei dieser Prüfung zählen alle
+            Barrikaden und der Rand, aber keine Figuren.
           </p>
 
           <h3>Aussetzen</h3>
           <p>
-            Wer weder ziehen noch eine Barrikade setzen kann, setzt aus. Wer noch
-            eine legale Aktion hat, muss sie ausführen.
+            Kannst du weder ziehen noch springen und keine Barrikade setzen,
+            setzt du automatisch aus. Wer einen Zug machen kann, muss ziehen
+            oder eine Barrikade setzen. Kann niemand mehr spielen, endet die Partie.
+            Noch umkämpfte Plätze bleiben offen.
+          </p>
+          <p data-count="2">
+            Beispiel: Du hast keine Barrikaden mehr. Am einzigen offenen Übergang
+            steht die andere Figur und hinter ihr und neben ihr ist kein Übergang
+            frei. Dann ist die andere Person erneut am Zug, sofern sie spielen kann.
+          </p>
+          <p data-count="3 4">
+            Beispiel: Deine letzte Barrikade ist verbraucht, alle erreichbaren
+            Nachbarfelder sind besetzt und kein Sprung ist möglich. Dann geht
+            der Zug an den nächsten Spieler, der spielen kann.
+          </p>
+
+          <h3>Platzierung</h3>
+          <p data-count="2">Mit dem ersten Zieleinlauf stehen beide Plätze fest. Die Partie endet sofort.</p>
+          <p data-count="3 4">
+            Mit dem Zieleinlauf ist der Platz sicher. Die Figur bleibt auf dem
+            Zielfeld und wird in der Zugfolge übersprungen. Sind noch mindestens
+            zwei Plätze offen und ist ein Zug möglich, könnt ihr weiterspielen.
+            <span data-count="3">Nach dem Sieg geht es dann um den 2. Platz.</span>
+            <span data-count="4">Nach dem Sieg entscheidet ihr über das Spiel um Platz 2 und nach dem zweiten Zieleinlauf erneut über Platz 3.</span>
+            Die Wahl zählt als Entscheidung, aber nicht als Zug. Der letzte
+            verbleibende Spieler erhält automatisch den letzten Platz. Hört ihr
+            vorher auf, bleiben die noch umkämpften Plätze offen.
           </p>
 
           <h3>Bedienung</h3>
           <ul>
-            <li>Am Zug: Der Kasten nennt den aktuellen Spieler und den wievielten Zug. Ist die Partie beendet und wurde der 2. Platz ausgespielt, steht dort die volle Rangliste.</li>
-            <li>Partie beendet: Brett ansehen, außerhalb des Fensters klicken oder Escape drücken, um den letzten Stand zu sehen. Nach dem ersten Sieg bleibt Um den 2. Platz weiterspielen in Aktion erreichbar.</li>
+            <li>Am Zug: Hier siehst du den aktuellen Spieler und die Zugnummer, am Ende die vergebenen Plätze.</li>
+            <li>Brett ansehen: Schließe das Ergebnisfenster mit diesem Knopf, einem Klick außerhalb oder Escape. <span data-count="3 4">Eine angebotene Fortsetzung bleibt unter „Aktion“ erreichbar.</span></li>
             <li>Ziehen: Feld mit Punkt antippen, anklicken oder mit Tab wählen und Enter oder die Leertaste drücken.</li>
-            <li>Barrikade: Eine innere Kante lange drücken oder mit der rechten Maustaste anklicken. Alternativ eine eigene Barrikade auswählen und dann die Kante antippen oder anklicken. Am Treffpunkt der Kanten und um den Mittelpunkt der Felder lässt sich keine Barrikade setzen.</li>
-            <li>Ziehen einer Barrikade: Eine Barrikade aus „Aktion“ auf die gewünschte Kante ziehen. Die Vorschau erscheint rechts vom Finger oder der Stiftspitze. Loslassen setzt die Barrikade auf die markierte Kante. Eine gestrichelte Vorschau bedeutet, dass die Kante nicht erlaubt ist.</li>
-            <li>Rückgängig: Die freie Fläche um das Spielfeld lange drücken oder mit der rechten Maustaste anklicken und „Letzten Zug rückgängig machen“ wählen. Bei Berührung gibt es den Knopf auch unter „Aktion“. Nur der letzte Zug lässt sich zurücknehmen.</li>
+            <li>Barrikade: Eine innere Kante lange drücken oder mit der rechten Maustaste anklicken. Alternativ eine eigene Barrikade auswählen und dann die Kante antippen oder anklicken. Bei einem mehrdeutigen Treffer passiert nichts.</li>
+            <li data-variant="square">Gehört eine Kante zu zwei möglichen Barrikaden, ziele auf die Hälfte der Kante, die näher an der Mitte der gewünschten Barrikade liegt. Genau in der Mitte der geteilten Kante ist die Auswahl nicht eindeutig.</li>
+            <li>Ziehen einer Barrikade: Ziehe sie aus „Aktion“ auf das Brett. Nur beim Ziehen mit Finger oder Stift liegt der Zielpunkt 180 Pixel weiter rechts. Loslassen setzt die durchgehend markierte Barrikade. Eine gestrichelte Vorschau bedeutet, dass diese Platzierung nicht erlaubt ist.</li>
+            <li>Rückgängig: Die freie Fläche um das Spielfeld lange drücken oder mit der rechten Maustaste anklicken und „Letzten Zug rückgängig machen“ wählen. Bei Berührung gibt es den Knopf auch unter „Aktion“. Nur die letzte Entscheidung lässt sich zurücknehmen und nur, wenn sie ein Zug war. Danach ist das erst wieder nach einem neuen Zug möglich.</li>
             <li>Anleitung: jederzeit über den Knopf Anleitung öffnen.</li>
-            <li>Neue Partie: Einstellungen für N, B, Farbe und Position erneut wählen. Abbrechen oder ein Klick außerhalb des Fensters kehrt zur aktuellen Ansicht zurück.</li>
-            <li>Partien: Eine gespeicherte Partie antippen oder anklicken, um sie in der Analyse zu öffnen. Exportieren speichert die Partienliste als Datei. Importieren übernimmt die übrigen Partien und lässt Partien mit demselben Startzeitstempel aus.</li>
-            <li>Analyse: Anfang, Zurück, Vor und Ende wechseln den Stand. Ein Klick oder Ziehen auf dem Fortschrittsbalken wählt den Stand direkt. Vor und Zurück gibt es nur in der Analyse.</li>
+            <li>Neue Partie: Die Spielerzahl bestimmt die Brettform. Wähle N, B, Farben und Startposition. Erst „Partie starten“ übernimmt die Auswahl. Abbrechen, Escape oder ein Klick außerhalb kehrt zur vorherigen Partie oder Analyse zurück.</li>
+            <li>Partien: Öffne eine gespeicherte Partie zur Analyse. Exportieren speichert die Liste als Datei. Beim Import werden unbekannte Formate und Partien mit bereits vorhandenem Startzeitstempel ausgelassen.</li>
+            <li>Analyse: Anfang, Zurück, Vor und Ende wechseln den Stand. Ein Klick oder Ziehen auf dem Fortschrittsbalken wählt den Stand direkt. Die Analyse zählt Entscheidungen, die Partienliste nur Züge.</li>
             <li>Neue Partie mit diesem Stand: beginnt eine neue Partie mit dem sichtbaren Stand der Analyse.</li>
           </ul>
         </div>
@@ -411,24 +414,11 @@
       <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="end-title">
         <h2 id="end-title">Partie beendet</h2>
         <p id="end-text"></p>
-        <div id="end-podium" class="podium" hidden aria-label="Siegerpodest">
-          <div class="podium-place podium-second">
-            <span class="podium-piece" id="podium-second-piece"></span>
-            <span class="podium-step">2</span>
-          </div>
-          <div class="podium-place podium-first">
-            <span class="podium-piece" id="podium-first-piece"></span>
-            <span class="podium-step">1</span>
-          </div>
-          <div class="podium-place podium-third">
-            <span class="podium-piece" id="podium-third-piece"></span>
-            <span class="podium-step">3</span>
-          </div>
-        </div>
+        <div id="end-podium" class="podium" hidden aria-label="Siegerpodest"></div>
         <div class="dialog-actions">
           <button type="button" id="end-board" class="btn btn-ghost">Brett ansehen</button>
           <button type="button" id="end-rules" class="btn btn-ghost">Anleitung</button>
-          <button type="button" id="end-continue" class="btn btn-primary" hidden>Um den 2. Platz weiterspielen</button>
+          <button type="button" id="end-continue" class="btn btn-primary" hidden></button>
           <button type="button" id="end-new" class="btn btn-primary">Neue Partie</button>
         </div>
       </div>
@@ -439,9 +429,11 @@
       <button type="button" id="btn-undo" class="btn btn-ghost">Letzten Zug rückgängig machen</button>
     </div>
 
+    <script src="js/variants.js"></script>
     <script src="js/board.js"></script>
     <script src="js/game.js"></script>
     <script src="js/store.js"></script>
+    <script src="js/setup.js"></script>
     <script src="js/app.js"></script>
   </body>
 </html>

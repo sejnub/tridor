@@ -1,6 +1,6 @@
 (function (global) {
-  const ARCHIVE_KEY = "tridor.games";
-  const SESSION_KEY = "tridor.session";
+  const ARCHIVE_KEY = "tridor.games.v2";
+  const SESSION_KEY = "tridor.session.v2";
 
   function readJson(key) {
     try {
@@ -26,8 +26,8 @@
       record &&
         typeof record === "object" &&
         typeof record.id === "string" &&
-        record.id &&
-        Number.isFinite(record.savedAt) &&
+        /^[a-zA-Z0-9_-]{1,128}$/.test(record.id) &&
+        Number.isFinite(record.savedAt) && Number.isFinite(new Date(record.savedAt).getTime()) &&
         record.startSnapshot &&
         typeof record.startSnapshot === "object" &&
         Array.isArray(record.actions)
@@ -40,7 +40,7 @@
         typeof session === "object" &&
         isRecordShape(session.record) &&
         Number.isInteger(session.k) &&
-        session.k >= 0 &&
+        session.k >= 0 && session.k <= session.record.actions.length &&
         typeof session.live === "boolean"
     );
   }
@@ -105,14 +105,11 @@
   }
 
   function mergeGames(records, incoming) {
-    const seen = {};
+    const seen = new Set(records.map(item => item.savedAt));
     const added = [];
-    records.forEach(function (item) {
-      seen[item.savedAt] = true;
-    });
     incoming.forEach(function (item) {
-      if (!isRecordShape(item) || seen[item.savedAt]) return;
-      seen[item.savedAt] = true;
+      if (!isRecordShape(item) || seen.has(item.savedAt)) return;
+      seen.add(item.savedAt);
       added.push(item);
     });
     return {

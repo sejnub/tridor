@@ -1,291 +1,121 @@
 (function (global) {
-  const SQRT3 = Math.sqrt(3);
-  const SIDES = ["left", "right", "bottom"];
-  const CORNERS = [
-    ["bottom", "left"],
-    ["bottom", "right"],
-    ["left", "right"],
-  ];
-  const GOAL_SIDES = ["right", "left", "bottom"];
-
-  function vertexKey(i, j) {
-    return i + "," + j;
+  // Integer lattice coordinates identify edges independently of SVG rendering.
+  function edgeKey([i, j], [k, l]) {
+    const a = `${i},${j}`;
+    const b = `${k},${l}`;
+    return a < b ? `${a}|${b}` : `${b}|${a}`;
   }
 
-  function edgeKey(a, b) {
-    const ka = vertexKey(a.i, a.j);
-    const kb = vertexKey(b.i, b.j);
-    return ka < kb ? ka + "|" + kb : kb + "|" + ka;
+  function center(points) {
+    const sum = points.reduce((s, p) => ({ x: s.x + p.x, y: s.y + p.y }), { x: 0, y: 0 });
+    return { x: sum.x / points.length, y: sum.y / points.length };
   }
 
-  function rawPoint(i, j) {
+  function triangle(n) {
+    const height = n * Math.sqrt(3) / 2;
     return {
-      x: i + j / 2,
-      y: (j * SQRT3) / 2,
-    };
-  }
-
-  function samePoint(a, b) {
-    return Math.abs(a.x - b.x) < 1e-9 && Math.abs(a.y - b.y) < 1e-9;
-  }
-
-  function sideOfEdge(a, b, n) {
-    if (a.j === 0 && b.j === 0) return "bottom";
-    if (a.i === 0 && b.i === 0) return "left";
-    if (a.i + a.j === n && b.i + b.j === n) return "right";
-    return null;
-  }
-
-  function centroid(points) {
-    return {
-      x: (points[0].x + points[1].x + points[2].x) / 3,
-      y: (points[0].y + points[1].y + points[2].y) / 3,
-    };
-  }
-
-  function hasSides(cell, sides) {
-    return sides.every(function (side) {
-      return cell.outerSides.indexOf(side) !== -1;
-    });
-  }
-
-  function sideVertices(n, side) {
-    const verts = [];
-    if (side === "bottom") {
-      for (let i = 0; i <= n; i += 1) verts.push({ i: i, j: 0 });
-    } else if (side === "left") {
-      for (let j = 0; j <= n; j += 1) verts.push({ i: 0, j: j });
-    } else {
-      for (let j = 0; j <= n; j += 1) verts.push({ i: n - j, j: j });
-    }
-    return verts;
-  }
-
-  function lineIntersection(p1, d1, p2, d2) {
-    const cross = d1.x * d2.y - d1.y * d2.x;
-    if (Math.abs(cross) < 1e-9) return null;
-    const dx = p2.x - p1.x;
-    const dy = p2.y - p1.y;
-    const t = (dx * d2.y - dy * d2.x) / cross;
-    return { x: p1.x + t * d1.x, y: p1.y + t * d1.y };
-  }
-
-  function neighborSide(board, side, corner) {
-    return SIDES.find(function (other) {
-      if (other === side) return false;
-      const points = board.sidePoints[other];
-      return samePoint(points[0], corner) || samePoint(points[points.length - 1], corner);
-    }) || null;
-  }
-
-  function offsetSidePoints(board, side, distance) {
-    const points = board.sidePoints[side];
-    if (!points || points.length < 2) return [];
-    const normal = board.sideNormals[side];
-    const offset = points.map(function (point) {
-      return {
-        x: point.x + normal.x * distance,
-        y: point.y + normal.y * distance,
-      };
-    });
-    const dir = {
-      x: points[points.length - 1].x - points[0].x,
-      y: points[points.length - 1].y - points[0].y,
-    };
-
-    function miterAt(corner) {
-      const other = neighborSide(board, side, corner);
-      if (!other) return null;
-      const otherPoints = board.sidePoints[other];
-      const otherNormal = board.sideNormals[other];
-      return lineIntersection(
-        {
-          x: corner.x + normal.x * distance,
-          y: corner.y + normal.y * distance,
-        },
-        dir,
-        {
-          x: corner.x + otherNormal.x * distance,
-          y: corner.y + otherNormal.y * distance,
-        },
-        {
-          x: otherPoints[otherPoints.length - 1].x - otherPoints[0].x,
-          y: otherPoints[otherPoints.length - 1].y - otherPoints[0].y,
+      height,
+      point: ([i, j]) => ({ x: i + j / 2, y: j * Math.sqrt(3) / 2 }),
+      corners: [[0, 0], [n, 0], [0, n]],
+      sides: ["bottom", "right", "left"],
+      sideOf: ([i, j], [k, l]) => j === l ? "bottom" : i === k ? "left" : "right",
+      start: (cells, seat) => cells.find(c => c.outerEdges.length === 2 && !c.sides.includes(opposite[seat])),
+      cells(add) {
+        for (let j = 0; j < n; j++) {
+          for (let i = 0; i < n - j; i++) add([[i, j], [i + 1, j], [i, j + 1]]);
+          for (let i = 0; i < n - j - 1; i++) add([[i + 1, j], [i + 1, j + 1], [i, j + 1]]);
         }
-      );
-    }
-
-    const startMiter = miterAt(points[0]);
-    const endMiter = miterAt(points[points.length - 1]);
-    if (startMiter) offset[0] = startMiter;
-    if (endMiter) offset[offset.length - 1] = endMiter;
-    return offset;
+      },
+      placements(innerEdges, add) {
+        for (const edge of innerEdges) add(edge.key, edge.points, [edge.key]);
+      },
+    };
   }
 
-  function generateBoard(n) {
-    if (!Number.isInteger(n) || n < 3) {
-      throw new Error("N muss eine ganze Zahl ab 3 sein.");
-    }
+  function square(n) {
+    return {
+      height: n,
+      point: ([x, y]) => ({ x, y }),
+      corners: [[0, 0], [n, 0], [n, n], [0, n]],
+      sides: ["bottom", "right", "top", "left"],
+      sideOf: ([i, j], [k]) => i === k ? (i ? "right" : "left") : (j ? "top" : "bottom"),
+      start: (cells, seat) => cells.filter(c => c.sides.includes(seat))[(n - 1) / 2],
+      cells(add) {
+        for (let j = 0; j < n; j++) {
+          for (let i = 0; i < n; i++) add([[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]]);
+        }
+      },
+      placements(_innerEdges, add) {
+        for (let x = 1; x < n; x++) {
+          for (let y = 1; y < n; y++) {
+            const mid = [x, y];
+            for (const [axis, dx, dy] of [["h", 1, 0], ["v", 0, 1]]) {
+              const a = [x - dx, y - dy];
+              const b = [x + dx, y + dy];
+              add(`${axis}:${x},${y}`, [a, b].map(this.point),
+                [edgeKey(a, mid), edgeKey(mid, b)], `${x},${y}`);
+            }
+          }
+        }
+      },
+    };
+  }
 
+  const opposite = { top: "bottom", bottom: "top", left: "right", right: "left" };
+
+  function generateBoard({ variant, n, players }) {
+    const geometry = variant === "triangle" ? triangle(n) : square(n);
     const cells = [];
-    const edgeMap = new Map();
-
-    function addCell(verts) {
-      const id = cells.length;
-      const points = verts.map(function (v) {
-        return rawPoint(v.i, v.j);
-      });
-      cells.push({
-        id: id,
-        verts: verts,
-        points: points,
-        center: centroid(points),
-        outerSides: [],
-        outerEdges: [],
-      });
-
-      for (let e = 0; e < 3; e += 1) {
-        const a = verts[e];
-        const b = verts[(e + 1) % 3];
+    const edges = new Map();
+    geometry.cells(vertices => {
+      const points = vertices.map(geometry.point);
+      const cell = { id: cells.length, points, center: center(points), outerEdges: [], sides: [] };
+      cells.push(cell);
+      vertices.forEach((a, i) => {
+        const b = vertices[(i + 1) % vertices.length];
         const key = edgeKey(a, b);
-        if (!edgeMap.has(key)) {
-          edgeMap.set(key, { key: key, a: a, b: b, cells: [] });
-        }
-        edgeMap.get(key).cells.push(id);
-      }
-    }
-
-    for (let j = 0; j < n; j += 1) {
-      for (let i = 0; i < n - j; i += 1) {
-        addCell([
-          { i: i, j: j },
-          { i: i + 1, j: j },
-          { i: i, j: j + 1 },
-        ]);
-      }
-      for (let i = 0; i < n - j - 1; i += 1) {
-        addCell([
-          { i: i + 1, j: j },
-          { i: i, j: j + 1 },
-          { i: i + 1, j: j + 1 },
-        ]);
-      }
-    }
-
-    if (cells.length !== n * n) {
-      throw new Error("Spielfeld unvollständig.");
-    }
-
-    const neighbors = cells.map(function () {
-      return [];
+        if (!edges.has(key)) edges.set(key, { key, a, b, cells: [] });
+        edges.get(key).cells.push(cell.id);
+      });
     });
-    const edgeBetween = cells.map(function () {
-      return new Map();
-    });
+
+    const links = cells.map(() => new Map());
     const innerEdges = [];
-    const outerEdges = [];
-    const innerEdgeKeys = new Set();
-
-    edgeMap.forEach(function (edge) {
-      const pa = rawPoint(edge.a.i, edge.a.j);
-      const pb = rawPoint(edge.b.i, edge.b.j);
-      edge.points = [pa, pb];
-      edge.mid = { x: (pa.x + pb.x) / 2, y: (pa.y + pb.y) / 2 };
-
-      if (edge.cells.length === 2) {
-        const a = edge.cells[0];
-        const b = edge.cells[1];
-        neighbors[a].push(b);
-        neighbors[b].push(a);
-        edgeBetween[a].set(b, edge.key);
-        edgeBetween[b].set(a, edge.key);
-        innerEdges.push(edge);
-        innerEdgeKeys.add(edge.key);
-        return;
+    for (const { key, a, b, cells: [first, second] } of edges.values()) {
+      const points = [a, b].map(geometry.point);
+      if (second !== undefined) {
+        links[first].set(second, key);
+        links[second].set(first, key);
+        innerEdges.push({ key, points });
+      } else {
+        const side = geometry.sideOf(a, b);
+        cells[first].outerEdges.push({ side, mid: center(points) });
+        cells[first].sides.push(side);
       }
-
-      if (edge.cells.length !== 1) {
-        throw new Error("Ungültige Kante auf dem Spielfeld.");
-      }
-
-      const side = sideOfEdge(edge.a, edge.b, n);
-      if (!side) {
-        throw new Error("Äußere Kante ohne Seite.");
-      }
-      edge.side = side;
-      cells[edge.cells[0]].outerSides.push(side);
-      cells[edge.cells[0]].outerEdges.push(edge);
-      outerEdges.push(edge);
-    });
-
-    if (innerEdges.length !== (3 * n * (n - 1)) / 2) {
-      throw new Error("Innere Kanten unvollständig.");
     }
 
-    const starts = CORNERS.map(function (corner) {
-      const cell = cells.find(function (item) {
-        return hasSides(item, corner);
-      });
-      if (!cell) {
-        throw new Error("Startecke fehlt.");
-      }
-      return cell.id;
+    const placements = new Map();
+    geometry.placements(innerEdges, (key, points, edges, crossing) => {
+      placements.set(key, { key, points, edges, crossing });
     });
-
-    const goals = GOAL_SIDES.map(function (side) {
-      return cells
-        .filter(function (cell) {
-          return cell.outerSides.indexOf(side) !== -1;
-        })
-        .map(function (cell) {
-          return cell.id;
-        });
-    });
-
-    if (goals.some(function (list) { return list.length !== n; })) {
-      throw new Error("Zielfelder unvollständig.");
+    const goalSides = players.map(p => opposite[p.seat]);
+    const goals = goalSides.map(side => new Set(cells.filter(c => c.sides.includes(side)).map(c => c.id)));
+    const starts = players.map(p => geometry.start(cells, p.seat).id);
+    const outerCorners = geometry.corners.map(geometry.point);
+    const origin = center(outerCorners);
+    // Both regular polygons have a common inradius (distance to the bottom side).
+    function offsetSidePoints(side, distance) {
+      const index = geometry.sides.indexOf(side);
+      const scale = 1 + distance / origin.y;
+      return [outerCorners[index], outerCorners[(index + 1) % outerCorners.length]].map(p => ({
+        x: origin.x + scale * (p.x - origin.x), y: origin.y + scale * (p.y - origin.y),
+      }));
     }
-
-    const board = {
-      n: n,
-      cells: cells,
-      neighbors: neighbors,
-      edgeBetween: edgeBetween,
-      innerEdges: innerEdges,
-      outerEdges: outerEdges,
-      innerEdgeKeys: innerEdgeKeys,
-      starts: starts,
-      goals: goals,
-      sides: SIDES,
-      width: n,
-      height: (n * SQRT3) / 2,
-      sidePoints: {},
-      sideNormals: {},
-      outerCorners: [rawPoint(0, 0), rawPoint(n, 0), rawPoint(0, n)],
+    return {
+      width: n, height: geometry.height, sides: geometry.sides, outerCorners, offsetSidePoints,
+      cells, links, starts, goalSides, goals, placements,
     };
-
-    SIDES.forEach(function (side) {
-      board.sidePoints[side] = sideVertices(n, side).map(function (vert) {
-        return rawPoint(vert.i, vert.j);
-      });
-      const sample = outerEdges.find(function (edge) {
-        return edge.side === side;
-      });
-      const cell = cells[sample.cells[0]];
-      const dx = sample.mid.x - cell.center.x;
-      const dy = sample.mid.y - cell.center.y;
-      const len = Math.hypot(dx, dy) || 1;
-      board.sideNormals[side] = { x: dx / len, y: dy / len };
-    });
-
-    board.offsetSidePoints = function (side, distance) {
-      return offsetSidePoints(board, side, distance);
-    };
-
-    return board;
   }
 
-  global.TridorBoard = {
-    generateBoard: generateBoard,
-  };
+  global.TridorBoard = { generateBoard };
 })(window);

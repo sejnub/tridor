@@ -1,0 +1,158 @@
+(function () {
+  const { counts, colors, seatNames, config, playersFor } = window.TridorVariants;
+  const overlay = document.getElementById("setup-overlay");
+  const fields = overlay.querySelector(".setup-fields");
+  const countGroup = document.getElementById("player-count");
+  const sizeHint = document.getElementById("board-size-hint");
+  const inputN = document.getElementById("input-n");
+  const inputB = document.getElementById("input-b");
+  const rows = document.getElementById("setup-players");
+  const rules = document.querySelector("#rules-overlay .rules-body");
+  const edited = new Set();
+  let players = [];
+
+  function stepper(input) {
+    const up = input.parentElement.querySelector(".stepper-up");
+    const down = input.parentElement.querySelector(".stepper-down");
+
+    function sync() {
+      up.disabled = input.valueAsNumber >= Number(input.max);
+      down.disabled = input.valueAsNumber <= Number(input.min);
+    }
+
+    function change() {
+      edited.add(input);
+      sync();
+    }
+
+    function step(direction) {
+      if (input.value === "") input.value = input.min;
+      else if (direction > 0) input.stepUp();
+      else input.stepDown();
+      change();
+    }
+
+    up.addEventListener("click", () => step(1));
+    down.addEventListener("click", () => step(-1));
+    input.addEventListener("input", change);
+    input.addEventListener("keydown", event => {
+      if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+      event.preventDefault();
+      step(event.key === "ArrowUp" ? 1 : -1);
+    });
+
+    return function configure(min, max, stepSize, initial) {
+      input.min = min;
+      input.max = max;
+      input.step = stepSize;
+      if (!edited.has(input)) input.value = initial;
+      sync();
+    };
+  }
+
+  const configureN = stepper(inputN);
+  const configureB = stepper(inputB);
+
+  function choice(label, values, selected, name, onChange) {
+    if (values.length === 1) {
+      const fixed = document.createElement("span");
+      fixed.className = "setup-fixed";
+      fixed.textContent = name(selected);
+      return fixed;
+    }
+    const select = document.createElement("select");
+    select.setAttribute("aria-label", label);
+    for (const value of values) select.add(new Option(name(value), value));
+    select.value = selected;
+    select.addEventListener("change", () => onChange(values[select.selectedIndex]));
+    return select;
+  }
+
+  // Only later rows depend on this choice. Keep the active select and its focus.
+  function renderPlayers(count, firstSeat, preferred, from = 0) {
+    players = playersFor(count, firstSeat, preferred);
+    const { palette, seats } = config(count);
+    while (rows.children.length > from) rows.lastElementChild.remove();
+    for (let i = from; i < count; i++) {
+      const { color, seat } = players[i];
+      const available = palette.filter(c => !players.slice(0, i).some(p => p.color === c));
+      const row = document.createElement("div");
+      row.className = "setup-player";
+      const title = document.createElement("span");
+      title.textContent = `${i + 1}. Spieler`;
+      const pair = document.createElement("div");
+      pair.className = "setup-pair";
+      pair.append(
+        choice(`Farbe des ${i + 1}. Spielers`, available, color, c => colors[c].name, next => {
+          const preferences = players.map(p => p.color);
+          preferences[i] = next;
+          renderPlayers(count, players[0].seat, preferences, i + 1);
+        }),
+        choice("Position des 1. Spielers", i === 0 ? seats : [seat], seat, s => seatNames[s], next => {
+          renderPlayers(count, next, players.map(p => p.color), 1);
+        })
+      );
+      row.append(title, pair);
+      rows.append(row);
+    }
+  }
+
+  function setCount(count) {
+    const options = config(count);
+    configureN(options.nMin, options.nMax, options.nStep, options.n);
+    configureB(options.bMin, options.bMax, 1, options.b);
+    const shape = options.variant === "square" ? "Quadrat, ungerade" : "Dreieck";
+    sizeHint.textContent = `(${shape}, ${options.nMin}–${options.nMax})`;
+    renderPlayers(count, players[0]?.seat, players.map(p => p.color));
+  }
+
+  for (const count of counts) {
+    const label = document.createElement("label");
+    const radio = document.createElement("input");
+    radio.type = "radio";
+    radio.name = "player-count";
+    radio.value = count;
+    radio.addEventListener("change", () => setCount(count));
+    const text = document.createElement("span");
+    text.textContent = count;
+    label.append(radio, text);
+    countGroup.append(label);
+  }
+
+  function open() {
+    edited.clear();
+    players = [];
+    const active = countGroup.querySelector('input[value="3"]');
+    active.checked = true;
+    setCount(Number(active.value));
+    fields.scrollTop = 0;
+    active.focus();
+  }
+
+  function read() {
+    const settings = {
+      variant: config(players.length).variant,
+      n: inputN.valueAsNumber,
+      b: inputB.valueAsNumber,
+      players,
+    };
+    return { settings, error: window.TridorGame.settingsError(settings) };
+  }
+
+  function showRules(game) {
+    const count = overlay.hidden ? game.players.length : players.length;
+    const options = config(count);
+    const variant = overlay.hidden ? game.variant : options.variant;
+    rules.querySelector("#rules-count").textContent = count;
+    rules.querySelector("#rules-b").textContent = options.b;
+    for (const item of rules.querySelectorAll("[data-variant]")) {
+      item.hidden = item.dataset.variant !== variant;
+    }
+    for (const item of rules.querySelectorAll("[data-count]")) {
+      item.hidden = !item.dataset.count.split(" ").includes(String(count));
+    }
+    rules.scrollTop = 0;
+  }
+
+  window.TridorSetup = { open, read, showRules };
+})();
