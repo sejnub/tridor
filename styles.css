@@ -577,6 +577,18 @@ body.is-dragging-wall {
 .piece {
   pointer-events: none;
   stroke: none;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.piece.is-current {
+  animation: piece-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes piece-pulse {
+  0%,
+  100% { transform: scale(0.9); }
+  50% { transform: scale(1.1); }
 }
 
 @media (max-width: 900px) {

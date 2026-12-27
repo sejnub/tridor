@@ -862,7 +862,10 @@
       piece.setAttribute("cx", center.x);
       piece.setAttribute("cy", center.y);
       piece.setAttribute("r", 0.22);
-      piece.setAttribute("class", "piece");
+      piece.setAttribute(
+        "class",
+        "piece" + (!game.isOver() && player === game.current ? " is-current" : "")
+      );
       piece.setAttribute("fill", colorOf(player).color);
       boardSvg.appendChild(piece);
     });
