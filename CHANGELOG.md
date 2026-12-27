@@ -28,3 +28,4 @@
 - Anleitung und Glossar verwenden durchgängig den Begriff Figur.
 - Die Figur des Spielers, der am Zug ist, pulsiert um ihren normalen Radius.
 - Die Obergrenze für B ist 100.
+- Im Einstellungsdialog hat jeder Spieler eine Zeile mit Farbe und Position. Wählbar sind Farbe und Position des 1. Spielers und die Farbe des 2. Spielers.
