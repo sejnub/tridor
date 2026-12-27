@@ -26,6 +26,8 @@
   const setupSecondSeat = document.getElementById("setup-second-seat");
   const setupThirdColor = document.getElementById("setup-third-color");
   const setupThirdSeat = document.getElementById("setup-third-seat");
+  const endContinue = document.getElementById("end-continue");
+  const endNew = document.getElementById("end-new");
   const PLAYERS = TridorGame.PLAYERS;
   const COLORS = TridorGame.COLORS;
   const NEXT = TridorGame.NEXT;
@@ -286,7 +288,7 @@
         "Klicke ein Feld mit Punkt oder setze eine Barrikade per Rechtsklick auf eine innere Kante.";
       return;
     }
-    if (game.winner !== null || game.stalemate) {
+    if (game.isOver()) {
       modeHint.textContent = "Die Partie ist beendet.";
       return;
     }
@@ -427,7 +429,7 @@
       guard += 1;
     }
     if (game.stalemate) {
-      notes.push("Niemand kann ziehen. Die Partie endet ohne Sieger.");
+      notes.push(stalemateText());
     }
     if (notes.length) {
       statusLine.textContent = notes.join(" ");
@@ -435,9 +437,20 @@
   }
 
   function showEnd(title, text) {
+    const canContinue = Boolean(game && game.canContinueForSecond());
     endTitle.textContent = title;
     endText.textContent = text;
+    endContinue.hidden = !canContinue;
+    endNew.classList.toggle("btn-primary", !canContinue);
+    endNew.classList.toggle("btn-ghost", canContinue);
     show(endOverlay);
+    if (canContinue) endContinue.focus();
+  }
+
+  function winnerHeadline(player) {
+    const name = colorOf(player).name;
+    const adjective = name === "Blau" ? "Blauer" : name === "Gelb" ? "Gelber" : "Roter";
+    return adjective + " Spieler gewinnt";
   }
 
   function winText(player) {
@@ -449,14 +462,64 @@
     );
   }
 
+  function rankingText() {
+    return game.order
+      .slice()
+      .sort(function (a, b) {
+        const placeA = game.placeOf(a);
+        const placeB = game.placeOf(b);
+        if (placeA === null && placeB === null) return 0;
+        if (placeA === null) return 1;
+        if (placeB === null) return -1;
+        return placeA - placeB;
+      })
+      .map(function (player) {
+        const place = game.placeOf(player);
+        if (place === null) {
+          return turnName(player) + ": ohne Platz";
+        }
+        return place + ". Platz: " + turnName(player);
+      })
+      .join(" · ");
+  }
+
+  function endMessage() {
+    if (game.stalemate) return stalemateText();
+    if (game.playForSecond && game.finishOrder.length >= 2) {
+      return rankingText() + ".";
+    }
+    return winText(game.winner);
+  }
+
+  function stalemateText() {
+    if (game.winner !== null) {
+      return (
+        turnName(game.winner) +
+        " hat den 1. Platz. Die übrigen Spieler können nicht mehr ziehen. Der 2. Platz bleibt offen."
+      );
+    }
+    return "Niemand kann ziehen. Die Partie endet ohne Sieger.";
+  }
+
+  function firstPlaceText() {
+    return (
+      turnName(game.winner) +
+      " hat den 1. Platz. " +
+      turnName(game.current) +
+      " ist am Zug. Es geht um den 2. Platz."
+    );
+  }
+
   function renderPlayers() {
     playerList.innerHTML = game.order.map(function (player) {
-      const current =
-        game.winner === null && !game.stalemate && game.current === player
-          ? ' class="is-current"'
-          : "";
+      const classes = [];
+      if (!game.isOver() && game.current === player) classes.push("is-current");
+      if (game.isFinished(player)) classes.push("is-finished");
+      const current = classes.length ? ' class="' + classes.join(" ") + '"' : "";
       const color = colorOf(player);
       const meta = PLAYERS[player];
+      const place = game.placeOf(player);
+      const extra = place !== null ? " · " + place + ". Platz" : "";
       return (
         "<li" +
         current +
@@ -472,6 +535,7 @@
         meta.seat +
         " · Ziel " +
         meta.goalLabel +
+        extra +
         "</small></span>" +
         "<span>" +
         game.barricadesLeft[player] +
@@ -482,14 +546,25 @@
   }
 
   function renderTurn() {
-    if (game.winner !== null) {
+    if (game.isOver() && game.winner !== null && game.playForSecond && game.finishOrder.length >= 2) {
       const color = colorOf(game.winner);
       turnBox.innerHTML =
         '<span class="swatch" style="background:' +
         color.color +
         '"></span><span>' +
         turnName(game.winner) +
-        " gewinnt</span>";
+        " hat den 1. Platz</span>";
+      return;
+    }
+    if (game.winner !== null && game.isOver()) {
+      const color = colorOf(game.winner);
+      turnBox.innerHTML =
+        '<span class="swatch" style="background:' +
+        color.color +
+        '"></span><span>' +
+        turnName(game.winner) +
+        (game.playForSecond ? " hat den 1. Platz" : " gewinnt") +
+        "</span>";
       return;
     }
     if (game.stalemate) {
@@ -868,18 +943,45 @@
     });
   }
 
-  function afterAction() {
-    selectedBarricade = false;
-    if (game.winner !== null) {
-      statusLine.textContent = turnName(game.winner) + " hat gewonnen.";
+  function showGameEnd() {
+    if (game.stalemate) {
+      statusLine.textContent = stalemateText();
       render();
-      showEnd("Partie beendet", winText(game.winner));
+      showEnd("Partie beendet", endMessage());
       return;
     }
-    maybePass();
-    if (game.stalemate) {
+    if (game.playForSecond && game.finishOrder.length >= 2) {
+      statusLine.textContent = rankingText() + ".";
       render();
-      showEnd("Partie beendet", "Niemand kann ziehen. Die Partie endet ohne Sieger.");
+      showEnd("Partie beendet", endMessage());
+      return;
+    }
+    statusLine.textContent = winnerHeadline(game.winner) + ".";
+    render();
+    showEnd(winnerHeadline(game.winner), endMessage());
+  }
+
+  function continueForSecond() {
+    if (!game || !game.continueForSecond()) return;
+    hide(endOverlay);
+    maybePass();
+    if (game.isOver()) {
+      showGameEnd();
+      return;
+    }
+    if (game.lastAction && game.lastAction.type === "pass") {
+      statusLine.textContent = firstPlaceText() + " " + statusLine.textContent;
+    } else {
+      statusLine.textContent = firstPlaceText();
+    }
+    render();
+  }
+
+  function afterAction() {
+    selectedBarricade = false;
+    maybePass();
+    if (game.isOver()) {
+      showGameEnd();
       return;
     }
     setTurnStatus();
@@ -1040,10 +1142,8 @@
     hide(setupOverlay);
     setupError.hidden = true;
     setupError.textContent = "";
-    if (game.winner !== null) {
-      showEnd("Partie beendet", winText(game.winner));
-    } else if (game.stalemate) {
-      showEnd("Partie beendet", "Niemand kann ziehen. Die Partie endet ohne Sieger.");
+    if (game.isOver()) {
+      showGameEnd();
     }
   }
 
@@ -1073,7 +1173,8 @@
   document.getElementById("end-rules").addEventListener("click", openRules);
   rulesClose.addEventListener("click", closeRules);
   document.getElementById("btn-new").addEventListener("click", openSetup);
-  document.getElementById("end-new").addEventListener("click", openSetup);
+  endNew.addEventListener("click", openSetup);
+  endContinue.addEventListener("click", continueForSecond);
   setupCancel.addEventListener("click", closeSetup);
   document.getElementById("end-board").addEventListener("click", function () {
     hide(endOverlay);

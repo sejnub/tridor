@@ -88,6 +88,7 @@ select {
 .top-actions,
 .dialog-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
@@ -301,6 +302,10 @@ body.is-dragging-wall {
 
 .player-list li.is-current strong {
   color: var(--accent);
+}
+
+.player-list li.is-finished {
+  opacity: 0.72;
 }
 
 .player-list small {

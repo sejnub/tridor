@@ -198,6 +198,10 @@
               <dd>Die Folge, in der die Spieler nacheinander am Zug sind. Gespielt wird immer im Uhrzeigersinn. Der 1. Spieler ist derjenige, der zuerst am Zug ist.</dd>
             </div>
             <div>
+              <dt>2. Platz</dt>
+              <dd>Nach dem ersten Sieg kann im Siegfenster gewählt werden, dass die beiden anderen um den 2. Platz weiterspielen.</dd>
+            </div>
+            <div>
               <dt>Am selben Gerät</dt>
               <dd>Drei Personen spielen nacheinander an einem gemeinsamen Bildschirm.</dd>
             </div>
@@ -214,6 +218,10 @@
             Gewonnen hat, wer als Erste oder Erster ein eigenes Zielfeld betritt.
             Ein Zielfeld teilt eine ganze Kante mit der Gegenseite. Ein Feld, das
             die Gegenseite nur mit der Spitze berührt, zählt nicht.
+            Nach dem Sieg kann im Siegfenster gewählt werden, um den 2. Platz
+            weiterzuspielen. Dann belegt der Sieger den 1. Platz. Die beiden
+            anderen spielen weiter, bis der nächste ein eigenes Zielfeld erreicht
+            und den 2. Platz belegt.
           </p>
           <ul>
             <li>Wer links startet, muss die rechte Seite erreichen.</li>
@@ -269,7 +277,8 @@
           <p>
             Auf dem Dreieck gibt es oft mehrere mögliche Landefelder. Der Spieler
             wählt eines davon. Ein Sprung zählt als ganzer Zug. Ein Sprung auf
-            ein eigenes Zielfeld gewinnt.
+            ein eigenes Zielfeld gewinnt oder, falls um den 2. Platz gespielt
+            wird, den nächsten freien Platz belegt.
           </p>
 
           <h3>Barrikaden</h3>
@@ -310,6 +319,7 @@
         <div class="dialog-actions">
           <button type="button" id="end-board" class="btn btn-ghost">Brett ansehen</button>
           <button type="button" id="end-rules" class="btn btn-ghost">Anleitung</button>
+          <button type="button" id="end-continue" class="btn btn-primary" hidden>Um den 2. Platz weiterspielen</button>
           <button type="button" id="end-new" class="btn btn-primary">Neue Partie</button>
         </div>
       </div>

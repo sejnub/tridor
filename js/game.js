@@ -16,6 +16,7 @@
     first: 2,
     firstColor: 2,
     secondColor: 1,
+    playForSecond: false,
   };
   const LIMITS = {
     nMin: 3,
@@ -49,6 +50,9 @@
     const first = settings.first !== undefined ? settings.first : DEFAULTS.first;
     const firstColor = settings.firstColor !== undefined ? settings.firstColor : DEFAULTS.firstColor;
     const secondColor = settings.secondColor !== undefined ? settings.secondColor : DEFAULTS.secondColor;
+    const playForSecond = settings.playForSecond !== undefined
+      ? Boolean(settings.playForSecond)
+      : DEFAULTS.playForSecond;
 
     if (!Number.isInteger(n) || n < LIMITS.nMin || n > LIMITS.nMax) {
       throw new Error(
@@ -72,6 +76,7 @@
 
     this.n = n;
     this.b = b;
+    this.playForSecond = playForSecond;
     this.board = global.TridorBoard.generateBoard(this.n);
     this.colors = PLAYERS.map(function () {
       return 0;
@@ -88,6 +93,10 @@
     this.wallOwner = new Map();
     this.current = first;
     this.winner = null;
+    this.finishOrder = [];
+    this.places = PLAYERS.map(function () {
+      return null;
+    });
     this.stalemate = false;
     this.lastAction = null;
   }
@@ -97,7 +106,37 @@
   };
 
   Game.prototype.isOver = function () {
-    return this.winner !== null || this.stalemate;
+    if (this.stalemate) return true;
+    if (!this.finishOrder.length) return false;
+    if (!this.playForSecond) return true;
+    return this.finishOrder.length >= 2;
+  };
+
+  Game.prototype.canContinueForSecond = function () {
+    return this.finishOrder.length === 1 && !this.playForSecond && !this.stalemate;
+  };
+
+  Game.prototype.continueForSecond = function () {
+    if (!this.canContinueForSecond()) return false;
+    this.playForSecond = true;
+    this.advance();
+    return true;
+  };
+
+  Game.prototype.isFinished = function (player) {
+    return this.places[this.actor(player)] !== null;
+  };
+
+  Game.prototype.placeOf = function (player) {
+    return this.places[this.actor(player)];
+  };
+
+  Game.prototype.unfinishedPlayers = function () {
+    return PLAYERS.map(function (_player, index) {
+      return index;
+    }).filter(function (index) {
+      return this.places[index] === null;
+    }, this);
   };
 
   Game.prototype.isInnerEdge = function (edgeKey) {
@@ -209,6 +248,7 @@
   Game.prototype.legalMoves = function (player) {
     if (this.isOver()) return [];
     const who = this.actor(player);
+    if (this.isFinished(who)) return [];
     const from = this.positions[who];
     const moves = new Set();
     this.addFreeNeighbors(from, from, moves);
@@ -220,7 +260,7 @@
 
   Game.prototype.canPlaceBarricade = function (edgeKey, player) {
     const who = this.actor(player);
-    if (this.isOver()) return false;
+    if (this.isOver() || this.isFinished(who)) return false;
     if (this.barricadesLeft[who] <= 0) return false;
     if (!this.isInnerEdge(edgeKey)) return false;
     if (this.blocked.has(edgeKey)) return false;
@@ -232,7 +272,7 @@
 
   Game.prototype.legalBarricades = function (player) {
     const who = this.actor(player);
-    if (this.isOver() || this.barricadesLeft[who] <= 0) return [];
+    if (this.isOver() || this.isFinished(who) || this.barricadesLeft[who] <= 0) return [];
     return this.board.innerEdges
       .filter(function (edge) {
         return this.canPlaceBarricade(edge.key, who);
@@ -244,11 +284,28 @@
 
   Game.prototype.hasLegalAction = function (player) {
     const who = this.actor(player);
+    if (this.isFinished(who)) return false;
     return this.legalMoves(who).length > 0 || this.legalBarricades(who).length > 0;
   };
 
   Game.prototype.advance = function () {
     this.current = NEXT[this.current];
+    let guard = 0;
+    while (this.isFinished(this.current) && guard < PLAYERS.length) {
+      this.current = NEXT[this.current];
+      guard += 1;
+    }
+  };
+
+  Game.prototype.finishPlayer = function (player) {
+    this.finishOrder.push(player);
+    this.places[player] = this.finishOrder.length;
+    this.winner = this.finishOrder[0];
+    if (this.playForSecond && this.finishOrder.length >= 2) {
+      this.unfinishedPlayers().forEach(function (index) {
+        this.places[index] = 3;
+      }, this);
+    }
   };
 
   Game.prototype.moveTo = function (cellId) {
@@ -259,7 +316,9 @@
     this.lastAction = { type: "move", player: this.current, cellId: cellId };
 
     if (this.isGoal(this.current, cellId)) {
-      this.winner = this.current;
+      this.finishPlayer(this.current);
+      this.lastAction.place = this.places[this.current];
+      if (!this.isOver()) this.advance();
       return true;
     }
 
@@ -281,7 +340,7 @@
     if (this.isOver() || this.hasLegalAction(this.current)) return false;
     this.lastAction = { type: "pass", player: this.current };
     this.advance();
-    if (PLAYERS.every(function (_player, index) {
+    if (this.unfinishedPlayers().every(function (index) {
       return !this.hasLegalAction(index);
     }, this)) {
       this.stalemate = true;

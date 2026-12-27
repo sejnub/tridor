@@ -91,7 +91,7 @@ Ein **Zielfeld** ist ein kleines Dreieck, das mit der eigenen Gegenseite eine **
 
 - An jeder Außenseite gibt es genau **N Zielfelder**.
 - Ein Feld, das die Gegenseite nur mit einer **Spitze** berührt, ist **kein** Zielfeld. Davon gibt es je Seite **N − 1**.
-- Ein Spieler hat gewonnen, sobald seine Figur ein eigenes Zielfeld betritt, auch durch einen Sprung.
+- Ein Spieler hat das Ziel erreicht, sobald seine Figur ein eigenes Zielfeld betritt, auch durch einen Sprung. Der erste Spieler auf einem eigenen Zielfeld gewinnt.
 
 Jede Ecke teilt Kanten mit zwei Außenseiten. Deshalb gehören die beiden Ecken der Gegenseite zu den Zielfeldern:
 
@@ -155,7 +155,7 @@ Ist kein solches Landefeld frei und unversperrt, ist der Sprung unmöglich. Steh
 
 Ein Sprung zählt als der eine Bewegungszug. Mehrere Sprünge in einem Zug sind nicht erlaubt.
 
-Ein Sprung auf ein eigenes Zielfeld gewinnt die Partie.
+Ein Sprung auf ein eigenes Zielfeld erreicht das Ziel. Der erste solche Sprung gewinnt die Partie.
 
 ### 4.5 Barrikaden setzen
 
@@ -188,10 +188,12 @@ Das kann vorkommen, wenn alle offenen Nachbarfelder besetzt sind, kein Sprung m�
 
 ## 5. Spielende
 
-- Die Partie endet sofort, sobald ein Spieler ein eigenes Zielfeld betritt oder darauf springt.
-- Dieser Spieler gewinnt.
-- Ein Feld, das die Gegenseite nur mit der Spitze berührt, beendet die Partie nicht.
-- Nach dem Sieg bleibt das Brett stehen, bis eine neue Partie gestartet wird.
+- Die Partie endet zunächst, sobald ein Spieler ein eigenes Zielfeld betritt oder darauf springt. Dieser Spieler gewinnt.
+- Im Siegfenster kann gewählt werden, **um den 2. Platz weiterzuspielen**. Dann belegt der Sieger den 1. Platz. Seine Figur bleibt auf dem Zielfeld stehen und ist nicht mehr am Zug.
+- Die beiden anderen spielen danach weiter. Der nächste Spieler auf einem eigenen Zielfeld belegt den 2. Platz. Der übrige Spieler belegt den 3. Platz. Danach endet die Partie.
+- Ein Feld, das die Gegenseite nur mit der Spitze berührt, beendet die Partie nicht und vergibt keinen Platz.
+- Können nach dem 1. Platz die übrigen Spieler nicht mehr ziehen, endet die Partie. Der 2. Platz bleibt dann offen.
+- Nach dem Spielende bleibt das Brett stehen, bis eine neue Partie gestartet wird.
 
 ---
 
@@ -292,13 +294,13 @@ Ohne Barrikaden braucht jeder Spieler bei N = 9 mindestens **16** eigene Züge b
 5. Die beiden Ecken der Gegenseite sind Zielfelder
 6. Ein Feld fasst nur eine Figur
 7. Springen auf ein freies Nachbarfeld der erreichten Figur, außer zurück; eine zweite direkt anliegende Figur erweitert die Landung auf deren freie Nachbarfelder
-8. Sprung auf ein eigenes Zielfeld gewinnt
+8. Sprung auf ein eigenes Zielfeld erreicht das Ziel
 9. Figuren verlassen das Spielfeld nicht
 10. Barrikaden nur auf freien inneren Kanten, eine Barrikade pro Kante
 11. Wegprüfung: jeder Spieler braucht einen Weg zu einem eigenen Zielfeld; Figuren zählen dabei nicht
 12. Der 1. Spieler zieht zuerst. Gespielt wird immer im Uhrzeigersinn.
 13. Keine legale Aktion: aussetzen
-14. Der erste Spieler auf einem eigenen Zielfeld gewinnt sofort
+14. Der erste Spieler auf einem eigenen Zielfeld gewinnt. Im Siegfenster kann gewählt werden, dass die beiden anderen um den 2. Platz weiterspielen
 15. Hotseat am selben Gerät
 16. HTML, CSS und JavaScript ohne Framework
 17. Erste Version: Kernspiel plus Einstellung von N, B, Farbe und Position
