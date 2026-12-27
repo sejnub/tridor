@@ -16,6 +16,8 @@
 
 * {
   box-sizing: border-box;
+  scrollbar-width: thin;
+  scrollbar-color: #8a7354 transparent;
 }
 
 html,
@@ -33,6 +35,34 @@ body {
   display: flex;
   flex-direction: column;
   overflow: hidden;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #8a7354;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent);
+}
+
+::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
 }
 
 button,
@@ -414,6 +444,7 @@ body.is-dragging-barricade {
   overflow: auto;
   min-height: 0;
   flex: 1 1 auto;
+  padding-right: 4px;
 }
 
 .game-list[hidden],
