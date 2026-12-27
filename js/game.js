@@ -454,6 +454,14 @@
         return "Startstand hat eine ungültige Reihenfolge.";
       }
       seenOrder[snapshot.order[i]] = true;
+    }
+    if (
+      snapshot.order[1] !== NEXT[snapshot.order[0]] ||
+      snapshot.order[2] !== NEXT[snapshot.order[1]]
+    ) {
+      return "Startstand hat eine ungültige Reihenfolge.";
+    }
+    for (let i = 0; i < PLAYERS.length; i += 1) {
       if (
         !Number.isInteger(snapshot.positions[i]) ||
         snapshot.positions[i] < 0 ||
@@ -474,6 +482,9 @@
     if (usedBarricades !== snapshot.blocked.length) {
       return "Startstand hat ungültige Barrikaden.";
     }
+    const placedByPlayer = PLAYERS.map(function () {
+      return 0;
+    });
     const seenBlocked = {};
     for (let i = 0; i < snapshot.blocked.length; i += 1) {
       const key = snapshot.blocked[i];
@@ -498,6 +509,12 @@
         return "Startstand hat ungültige Barrikaden.";
       }
       seenOwners[entry[0]] = true;
+      placedByPlayer[entry[1]] += 1;
+    }
+    for (let i = 0; i < PLAYERS.length; i += 1) {
+      if (placedByPlayer[i] !== snapshot.b - snapshot.barricadesLeft[i]) {
+        return "Startstand hat ungültige Barrikaden.";
+      }
     }
     const ranked = {};
     for (let i = 0; i < snapshot.finishOrder.length; i += 1) {
@@ -519,20 +536,51 @@
     if (snapshot.continuingForSecond && snapshot.finishOrder.length < 1) {
       return "Startstand hat ungültige Plätze.";
     }
+    if (snapshot.finishOrder.length >= 2 && !snapshot.continuingForSecond) {
+      return "Startstand hat ungültige Plätze.";
+    }
+    if (snapshot.stalemate && snapshot.finishOrder.length >= 2) {
+      return "Startstand hat ungültige Plätze.";
+    }
+    if (snapshot.finishOrder.length >= 2) {
+      for (let i = 0; i < PLAYERS.length; i += 1) {
+        if (!ranked[i] && snapshot.places[i] !== 3) {
+          return "Startstand hat ungültige Plätze.";
+        }
+      }
+    }
     if (snapshot.lastAction != null) {
       const action = snapshot.lastAction;
       if (!action || typeof action !== "object" || !isPlayerIndex(action.player)) {
         return "Startstand hat eine ungültige letzte Aktion.";
       }
       if (action.type === "move") {
-        if (!Number.isInteger(action.cellId) || action.cellId < 0 || action.cellId >= cellCount) {
+        if (
+          !Number.isInteger(action.cellId) ||
+          action.cellId < 0 ||
+          action.cellId >= cellCount ||
+          snapshot.positions[action.player] !== action.cellId
+        ) {
           return "Startstand hat eine ungültige letzte Aktion.";
         }
       } else if (action.type === "barricade") {
-        if (typeof action.edgeKey !== "string" || !action.edgeKey) {
+        const owner = snapshot.barricadeOwner.find(function (entry) {
+          return Array.isArray(entry) && entry[0] === action.edgeKey;
+        });
+        if (
+          typeof action.edgeKey !== "string" ||
+          !action.edgeKey ||
+          snapshot.blocked.indexOf(action.edgeKey) === -1 ||
+          !owner ||
+          owner[1] !== action.player
+        ) {
           return "Startstand hat eine ungültige letzte Aktion.";
         }
-      } else if (action.type !== "continue" && action.type !== "pass") {
+      } else if (action.type === "continue") {
+        if (!snapshot.continuingForSecond || snapshot.finishOrder[0] !== action.player) {
+          return "Startstand hat eine ungültige letzte Aktion.";
+        }
+      } else if (action.type !== "pass") {
         return "Startstand hat eine ungültige letzte Aktion.";
       }
     }
@@ -575,7 +623,7 @@
     game.continuingForSecond = snapshot.continuingForSecond;
     game.stalemate = snapshot.stalemate;
     game.lastSettle = { passes: [], stalemate: game.stalemate };
-    game.lastAction = snapshot.lastAction
+    game.lastAction = snapshot.lastAction != null
       ? {
           type: snapshot.lastAction.type,
           player: snapshot.lastAction.player,
@@ -588,6 +636,18 @@
     })) {
       return null;
     }
+    if (!game.finishOrder.every(function (player) {
+      return game.isGoal(player, game.positions[player]);
+    })) {
+      return null;
+    }
+    if (
+      game.lastAction &&
+      game.lastAction.type === "barricade" &&
+      !game.isInnerEdge(game.lastAction.edgeKey)
+    ) {
+      return null;
+    }
     if (!game.isOver() && game.isFinished(game.current)) return null;
     return game;
   };
@@ -596,8 +656,9 @@
     if (!record || !record.startSnapshot || !Array.isArray(record.actions)) return null;
     const game = Game.fromSnapshot(record.startSnapshot);
     if (!game) return null;
-    game.settle();
-    const limit = Math.max(0, Math.min(Number(k) || 0, record.actions.length));
+    if (game.settle().passes.length) return null;
+    const step = Number.isInteger(k) ? k : 0;
+    const limit = Math.max(0, Math.min(step, record.actions.length));
     for (let i = 0; i < limit; i += 1) {
       const action = cloneAction(record.actions[i]);
       if (!action || !game.applyDecision(action)) return null;
