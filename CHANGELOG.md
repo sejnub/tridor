@@ -4,15 +4,26 @@
 
 ### Hinzugefügt
 
+- Partien speichern, laden und analysieren. Unter Spieler steht die Liste **Partien**.
+- Nach jeder Entscheidung wird der Verlauf gespeichert. Endet die Sitzung, liegt die Partie unverändert in der Liste.
+- In der Analyse kann der Stand vor und zurück gewechselt werden. **Neue Partie mit diesem Stand** beginnt eine neue Partie.
+- Eine unterbrochene Partie liegt nach dem nächsten Öffnen in der Liste und ist bis zum letzten Stand analysierbar.
+- Nach **Brett ansehen** bleibt die Wahl zum 2. Platz in der Aktionskarte erreichbar.
+- Die Analyse zeigt den Stand mit einem Fortschrittsbalken und Symboltasten für Anfang, Zurück, Vor und Ende.
+- Die Partienliste nennt Datum und Uhrzeit, N, die Zahl der Züge und den Status. Löschen ist ein Symbolbutton. Der Status steht kurz als ..., 1. oder 1.2.3.
 - Plan für Tridor: Quoridor für drei Personen auf einem gleichseitigen Dreieck der Kantenlänge N.
 - Spielbare Browser-Version mit HTML, CSS und JavaScript, ohne Framework.
 - Einstellungsdialog für N (3–12), B (0–20), Farbe und Position.
 - Dreiecksgitter, drei Figuren, Zielseiten, Züge, Sprünge, Barrikaden, Wegprüfung, Aussetzen und Sieg.
 - Abrufbare deutsche Spielanleitung mit Glossar.
 - Barrikaden in der abgeschwächten Farbe des Spielers, der sie gesetzt hat.
-- Zugfelder mit kleinem Punkt; Barrikaden per Drag-and-drop, Antippen oder Rechtsklick auf eine innere Kante.
+- Zugfelder mit kleinem Punkt; Barrikaden per Rechtsklick, Drag-and-drop oder Antippen und Klick auf eine innere Kante.
 - Nach dem ersten Sieg kann im Siegfenster gewählt werden, dass die beiden anderen Spieler um den 2. Platz weiterspielen.
 - Nach dem Spiel um den 2. Platz zeigt das Endfenster ein Siegerpodest mit den Farbkreisen der Spieler.
+- Anforderungen in `requirements.md`.
+- Favicon mit dem goldenen Dreieck und den drei Figurenfarben.
+- Das Spiel ist über GitHub Pages unter https://sejnub.github.io/tridor/ erreichbar.
+- Das GitHub-Repository ist öffentlich.
 
 ### Geändert
 
@@ -34,3 +45,5 @@
 - Das Spiel heißt Tridor.
 - Das Siegfenster nennt den Sieger mit seiner Farbe.
 - Eckfelder, die zwei Spielern als Zielfeld dienen, zeigen beide Zielfarben.
+- Barrikaden lassen sich nur mit Abstand zu den Treffpunkten der Kanten setzen.
+- Rechtsklick auf die freie Fläche um das Spielfeld öffnet **Letzten Zug rückgängig machen**. Nur der letzte Zug lässt sich zurücknehmen.
