@@ -135,9 +135,9 @@ Wer mindestens eine legale Aktion hat, muss eine davon ausführen. Aussetzen ist
 
 ### 4.4 Springen
 
-Steht auf einem kantenbenachbarten Feld eine andere Figur, darf über sie gesprungen werden. Der fremde Stein erweitert den Zug: die springende Figur darf auf ein freies Nachbarfeld dieser Figur landen.
+Steht auf einem kantenbenachbarten Feld eine andere Figur, darf über sie gesprungen werden. Die fremde Figur erweitert den Zug: die springende Figur darf auf ein freies Nachbarfeld dieser Figur landen.
 
-Berührt eine weitere Figur die zuerst berührte Figur direkt, erweitert auch dieser zweite Stein den Zug. Die springende Figur darf dann zusätzlich auf ein freies Nachbarfeld des zweiten Steins landen. Der zweite Stein muss die ziehende Figur selbst nicht berühren. Es reicht die Kette über gemeinsame Kanten.
+Berührt eine weitere Figur die zuerst berührte Figur direkt, erweitert auch diese zweite Figur den Zug. Die springende Figur darf dann zusätzlich auf ein freies Nachbarfeld der zweiten Figur landen. Die zweite Figur muss die ziehende Figur selbst nicht berühren. Es reicht die Kette über gemeinsame Kanten.
 
 Bedingungen:
 
@@ -270,7 +270,7 @@ Die erste Version enthält:
 | Start in der Mitte der eigenen Seite | Start auf dem Eckdreieck |
 | Ziel: gegenüberliegende Seite | eigenes Zielfeld mit ganzer Kante zur Gegenseite betreten |
 | Zug um ein Feld orthogonal | Zug auf ein kantenbenachbartes freies Feld |
-| Springen über Nachbarfigur | Sprung auf ein freies Nachbarfeld der erreichten Figur; ein zweiter direkt anliegender Stein erweitert die Landung weiter |
+| Springen über Nachbarfigur | Sprung auf ein freies Nachbarfeld der erreichten Figur; eine zweite direkt anliegende Figur erweitert die Landung weiter |
 | Mauer der Länge 2 | Barrikade der Kantenlänge 1 |
 | 10 bzw. 5 Mauern pro Spieler | Standard B = 10, vor dem Spiel änderbar |
 | Weg zum Ziel muss erhalten bleiben | für alle drei Spieler muss ein Weg zu einem eigenen Zielfeld bleiben |
@@ -288,7 +288,7 @@ Ohne Barrikaden braucht jeder Spieler bei N = 9 mindestens **16** eigene Züge b
 4. Sieg auf einem Zielfeld mit ganzer Kante zur Gegenseite; Spitzenkontakt zählt nicht
 5. Die beiden Ecken der Gegenseite sind Zielfelder
 6. Ein Feld fasst nur eine Figur
-7. Springen auf ein freies Nachbarfeld der erreichten Figur, außer zurück; ein zweiter direkt anliegender Stein erweitert die Landung auf dessen freie Nachbarfelder
+7. Springen auf ein freies Nachbarfeld der erreichten Figur, außer zurück; eine zweite direkt anliegende Figur erweitert die Landung auf deren freie Nachbarfelder
 8. Sprung auf ein eigenes Zielfeld gewinnt
 9. Figuren verlassen das Spielfeld nicht
 10. Barrikaden nur auf freien inneren Kanten, eine Barrikade pro Kante
