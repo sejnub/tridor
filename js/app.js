@@ -23,7 +23,9 @@
   const inputFirstColor = document.getElementById("input-first-color");
   const inputFirstSeat = document.getElementById("input-first-seat");
   const inputSecondColor = document.getElementById("input-second-color");
-  const setupRest = document.getElementById("setup-rest");
+  const setupSecondSeat = document.getElementById("setup-second-seat");
+  const setupThirdColor = document.getElementById("setup-third-color");
+  const setupThirdSeat = document.getElementById("setup-third-seat");
   const PLAYERS = TritorGame.PLAYERS;
   const COLORS = TritorGame.COLORS;
   const NEXT = TritorGame.NEXT;
@@ -366,10 +368,10 @@
     const choices = TritorGame.otherColors(firstColor);
     const selected = choices.indexOf(previous) !== -1 ? previous : choices[0];
     fillColorSelect(inputSecondColor, choices, selected);
-    updateSetupRest();
+    updateSetupPlayers();
   }
 
-  function updateSetupRest() {
+  function updateSetupPlayers() {
     const first = Number(inputFirstSeat.value);
     const second = NEXT[first];
     const third = NEXT[second];
@@ -377,14 +379,9 @@
       Number(inputFirstColor.value),
       Number(inputSecondColor.value)
     );
-    setupRest.textContent =
-      "2. Spieler sitzt " +
-      PLAYERS[second].seat +
-      ". 3. Spieler: " +
-      COLORS[thirdColor].name +
-      ", " +
-      PLAYERS[third].seat +
-      ".";
+    setupSecondSeat.textContent = PLAYERS[second].seat;
+    setupThirdColor.textContent = COLORS[thirdColor].name;
+    setupThirdSeat.textContent = PLAYERS[third].seat;
   }
 
   function setTurnStatus() {
@@ -1149,8 +1146,8 @@
   syncStepper(inputB);
 
   inputFirstColor.addEventListener("change", syncSecondColor);
-  inputFirstSeat.addEventListener("change", updateSetupRest);
-  inputSecondColor.addEventListener("change", updateSetupRest);
+  inputFirstSeat.addEventListener("change", updateSetupPlayers);
+  inputSecondColor.addEventListener("change", updateSetupPlayers);
 
   setupForm.addEventListener("submit", function (event) {
     event.preventDefault();

@@ -205,6 +205,9 @@ Vor jeder Partie gibt es einen Einstellungsdialog.
 | **B** | Barrikaden pro Spieler | **10** | **0 bis 100** |
 | **1. Spieler** | Farbe und Position des zuerst ziehenden Spielers | **Blau, oben** | Rot, Gelb oder Blau; Position links, rechts oder oben |
 | **2. Spieler** | Farbe des als Zweiten ziehenden Spielers | **Gelb** | eine der beiden übrigen Farben |
+| **3. Spieler** | Farbe und Position ergeben sich | übrige Farbe und Position | nicht wählbar |
+
+Im Einstellungsdialog hat jeder Spieler eine Zeile mit Farbe und Position. Wählbar sind Farbe und Position des 1. Spielers und die Farbe des 2. Spielers. Die Position des 2. Spielers sowie Farbe und Position des 3. Spielers werden angezeigt.
 
 B = 0 ist erlaubt und ergibt ein reines Lauf- und Springspiel.
 

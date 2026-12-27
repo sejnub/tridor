@@ -74,22 +74,27 @@
             </span>
           </span>
         </label>
-        <label>
-          1. Spieler
+        <div class="setup-player">
+          <span>1. Spieler</span>
           <span class="setup-pair">
             <select id="input-first-color" aria-label="Farbe des 1. Spielers"></select>
-            <select id="input-first-seat" aria-label="Position des 1. Spielers">
-              <option value="0">links</option>
-              <option value="1">rechts</option>
-              <option value="2" selected>oben</option>
-            </select>
+            <select id="input-first-seat" aria-label="Position des 1. Spielers"></select>
           </span>
-        </label>
-        <label>
-          2. Spieler
-          <select id="input-second-color" aria-label="Farbe des 2. Spielers"></select>
-        </label>
-        <p id="setup-rest" class="setup-rest"></p>
+        </div>
+        <div class="setup-player">
+          <span>2. Spieler</span>
+          <span class="setup-pair">
+            <select id="input-second-color" aria-label="Farbe des 2. Spielers"></select>
+            <span id="setup-second-seat" class="setup-fixed" aria-label="Position des 2. Spielers"></span>
+          </span>
+        </div>
+        <div class="setup-player">
+          <span>3. Spieler</span>
+          <span class="setup-pair">
+            <span id="setup-third-color" class="setup-fixed" aria-label="Farbe des 3. Spielers"></span>
+            <span id="setup-third-seat" class="setup-fixed" aria-label="Position des 3. Spielers"></span>
+          </span>
+        </div>
         <p id="setup-error" class="setup-error" hidden></p>
         <div class="dialog-actions">
           <button type="button" id="setup-cancel" class="btn btn-ghost" hidden>Abbrechen</button>
@@ -232,9 +237,10 @@
             Die Partie beginnt mit dem 1. Spieler. Danach ist der
             2. Spieler am Zug, dann der 3. Spieler, immer im Uhrzeigersinn.
             Vor der Partie werden Farbe und Position des 1. Spielers und
-            die Farbe des 2. Spielers gewählt. Position und Farbe des
-            3. Spielers ergeben sich daraus. In einem Zug gibt es genau
-            eine Aktion: ziehen oder eine Barrikade setzen.
+            die Farbe des 2. Spielers gewählt. Die Position des 2. Spielers
+            sowie Farbe und Position des 3. Spielers ergeben sich daraus.
+            In einem Zug gibt es genau eine Aktion: ziehen oder eine
+            Barrikade setzen.
           </p>
 
           <h3>Ziehen</h3>

@@ -404,7 +404,8 @@ body.is-dragging-wall {
   }
 }
 
-.dialog label {
+.dialog label,
+.setup-player {
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -413,7 +414,8 @@ body.is-dragging-wall {
 }
 
 .dialog input,
-.dialog select {
+.dialog select,
+.setup-fixed {
   background: #1f1a15;
   color: var(--ink);
   border: 1px solid var(--line);
@@ -421,16 +423,15 @@ body.is-dragging-wall {
   padding: 8px 10px;
 }
 
+.setup-fixed {
+  display: flex;
+  align-items: center;
+}
+
 .setup-pair {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
-}
-
-.setup-rest {
-  margin: 0 0 8px;
-  color: var(--muted);
-  font-size: 14px;
 }
 
 .stepper {
