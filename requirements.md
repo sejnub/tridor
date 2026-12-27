@@ -145,7 +145,7 @@ Begriffe folgen dem Glossar der Spielanleitung: Figur, Barrikade, Feld, Zug, Zie
 - **R-123** **B** ist einstellbar von **0 bis 100**. B = 0 ergibt ein reines Lauf- und Springspiel. Die Obergrenze hängt nicht von N ab.
 - **R-124** Die Position des 2. Spielers ist die nächste Ecke im Uhrzeigersinn. Der 3. Spieler erhält die übrige Farbe und die übrige Position.
 - **R-125** Im Einstellungsdialog hat jeder Spieler eine Zeile mit Farbe und Position. Wählbar sind Farbe und Position des 1. Spielers und die Farbe des 2. Spielers. Die übrigen Werte werden angezeigt.
-- **R-126** Die Zahlenfelder für N und B haben eigene Auf- und Ab-Tasten im Stil der Oberfläche.
+- **R-126** Die Zahlenfelder für N und B haben eigene, größere Auf- und Ab-Tasten nebeneinander im Stil der Oberfläche.
 - **R-127** Leere oder ungültige Werte für N und B werden abgelehnt.
 - **R-128** **Neue Partie** öffnet den Einstellungsdialog erneut. Ist bereits eine Ansicht vorhanden, kann der Dialog mit Abbrechen oder Escape geschlossen werden, ohne die aktuelle Ansicht zu verwerfen.
 

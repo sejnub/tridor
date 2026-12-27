@@ -216,6 +216,8 @@ Vor jeder Partie gibt es einen Einstellungsdialog.
 
 Im Einstellungsdialog hat jeder Spieler eine Zeile mit Farbe und Position. Wählbar sind Farbe und Position des 1. Spielers und die Farbe des 2. Spielers. Die Position des 2. Spielers sowie Farbe und Position des 3. Spielers werden angezeigt.
 
+Die Zahlenfelder für N und B haben eigene, größere Auf- und Ab-Tasten nebeneinander.
+
 B = 0 ist erlaubt und ergibt ein reines Lauf- und Springspiel.
 
 ---

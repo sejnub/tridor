@@ -35,6 +35,7 @@
 
 ### Geändert
 
+- Die Auf- und Ab-Tasten der Zahlenfelder im Einstellungsdialog stehen nebeneinander und sind größer.
 - Beim Ziehen liegt die Barrikadenvorschau 90 Pixel rechts vom Finger oder der Stiftspitze statt 45 Pixel rechts und 45 Pixel darunter.
 - Beim Ziehen liegt die Barrikadenvorschau 45 Pixel rechts und 45 Pixel unterhalb des Fingers oder der Stiftspitze statt 64 Pixel oberhalb. Der zusätzliche Platz unter dem Spielfeld entfällt.
 - Der Untertitel von **Tridor** lautet jetzt **Quoridor 4 3** statt „Quoridor für drei, auf dem Dreieck“.
