@@ -4,6 +4,10 @@
 
 ### Hinzugefügt
 
+- Jede Entscheidung im Verlauf trägt den Zeitpunkt, zu dem sie gemacht wurde.
+- Unter **Partien** lassen sich Partienlisten exportieren und importieren. Beim Import werden Partien mit demselben Startzeitstempel ausgelassen, die übrigen dazugenommen.
+- Ist die Partie beendet und wurde der 2. Platz ausgespielt, zeigt der Kasten **Am Zug** die volle Rangliste.
+- In der Analyse wählt ein Klick oder Ziehen auf dem Fortschrittsbalken den Stand direkt.
 - Partien speichern, laden und analysieren. Unter Spieler steht die Liste **Partien**.
 - Im Kasten **Am Zug** steht, der wievielte Zug der aktuelle gerade ist.
 - Nach jeder Entscheidung wird der Verlauf gespeichert. Endet die Sitzung, liegt die Partie unverändert in der Liste.
@@ -28,6 +32,14 @@
 
 ### Geändert
 
+- Neben dem Namen **Tridor** steht dasselbe Icon wie im Browser-Tab.
+- Das Spielfeld sitzt näher am Rand des Spielfeldbereichs.
+- Schriften sind einheitlich: Serife für Marke, Dialogtitel, Am Zug und Podest, serifenlos für die übrige Bedienung, mit gemeinsamer Grundgröße.
+- Die Knöpfe **Anleitung** und **Neue Partie** oben rechts haben dieselbe Fläche und denselben Rand wie die Infokästen.
+- Scrollbalken folgen der Oberfläche: schmal, ohne Pfeiltasten, in den Farben der Kästen.
+- **Exportieren** und **Importieren** sind Symbolbuttons in der Zeile **Partien**, rechtsbündig.
+- Die Partienliste nennt den Startzeitstempel und bleibt danach sortiert.
+- Partien, deren Entscheidungen keinen Zeitpunkt tragen, werden beim Öffnen aus der Liste entfernt.
 - Das Spielfeld füllt das Browserfenster ohne feste Pixel-Obergrenze.
 - Normale Felder haben denselben Farbton, ohne Wechsel zwischen Nachbarfeldern.
 - Figuren ohne schwarzen Rand; Zielränder decken die Feldbegrenzungslinie ab.
