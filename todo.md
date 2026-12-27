@@ -1,8 +1,9 @@
 # TODO
 
-- Letzten zug rückgängig
 
+- die beiden ..portieren buttons sollen graphische buttons sein; in selber Zeile wie "PARTIEN", aber rechtsbündig.
 
+- in der historie eine spiels soll auch stehen, wann jeder zug gemacht wurde, um später mehr analysieren zu können
 
 ## Misc
 
@@ -27,8 +28,7 @@ that makes that case ordinary instead of special.
 
 Don't forget to fix every issue you found!
 
-
-
+###
 
 Double check all the code, then
 make all necessary changes so that afterwards:
@@ -51,10 +51,7 @@ that makes that case ordinary instead of special.
 
 Don't forget to fix every issue you found!
 
-
-
-
-
+###
 
 Double check all the uncommited code, then
 make all necessary changes so that afterwards:
