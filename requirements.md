@@ -195,6 +195,7 @@ Begriffe folgen dem Glossar der Spielanleitung: Figur, Barrikade, Feld, Zug, Zie
 - **R-167** Die Knöpfe **Anleitung** und **Neue Partie** oben rechts haben dieselbe Fläche und denselben Rand wie die Infokästen.
 - **R-168** Die Oberfläche verwendet zwei Schriften: eine Serifenschrift für Marke, Dialogtitel, Am Zug und Podestzahlen, eine serifenlose Schrift für die übrige Bedienung. Fließtext, Knöpfe, Formulare und Kastenüberschriften teilen dieselbe Grundgröße.
 - **R-169** Neben dem Namen **Tridor** steht dasselbe Icon wie im Browser-Tab: goldenes Dreieck mit den drei Figurenfarben.
+- **R-174** Unter dem Namen **Tridor** steht **Quoridor 4 3**.
 
 ---
 

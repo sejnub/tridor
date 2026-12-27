@@ -35,6 +35,7 @@
 
 ### Geändert
 
+- Der Untertitel von **Tridor** lautet jetzt **Quoridor 4 3** statt „Quoridor für drei, auf dem Dreieck“.
 - Ein zweiter Finger, Scrollen oder Drehen des iPads bricht eine laufende Geste ab, ohne einen Zug auszulösen.
 - Bei Touch-Bedienung öffnet sich die Bildschirmtastatur erst beim Antippen eines Zahlenfelds, nicht beim Öffnen von **Neue Partie** oder beim Benutzen der Auf- und Ab-Tasten.
 - Beim Einpassen des Spielfelds und des Rückgängig-Menüs misst das Spiel die Infokästen nur einmal pro Platzsuche.
