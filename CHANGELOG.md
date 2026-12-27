@@ -5,6 +5,7 @@
 ### Hinzugefügt
 
 - Partien speichern, laden und analysieren. Unter Spieler steht die Liste **Partien**.
+- Im Kasten **Am Zug** steht, der wievielte Zug der aktuelle gerade ist.
 - Nach jeder Entscheidung wird der Verlauf gespeichert. Endet die Sitzung, liegt die Partie unverändert in der Liste.
 - In der Analyse kann der Stand vor und zurück gewechselt werden. **Neue Partie mit diesem Stand** beginnt eine neue Partie.
 - Eine unterbrochene Partie liegt nach dem nächsten Öffnen in der Liste und ist bis zum letzten Stand analysierbar.
@@ -51,7 +52,9 @@
 - Das Menü **Letzten Zug rückgängig machen** bleibt einzeilig und wird vollständig im Fenster platziert.
 - Das Apple-Touch-Icon hat wieder einen deckenden Hintergrund.
 - Eine gelöschte Partie bleibt nach dem nächsten Öffnen gelöscht, auch wenn sie zuvor in der Analyse offen war.
-- Das Glossar nennt den Bereich von B und beschreibt Aussetzen als automatisches Weitergeben.
+- Das Glossar nennt den Bereich von N und von B und beschreibt Aussetzen als automatisches Weitergeben.
 - Die festen Werte im Einstellungsdialog haben denselben Rahmen wie die anderen Felder.
 - Das Rückgängig-Menü sucht bei Bedarf einen freien Platz im Fenster und bleibt weg, wenn keiner passt.
-- Gespeicherte Stände werden strenger geprüft, unter anderem auf doppelte Figuren, Barrikaden und Plätze.
+- Gespeicherte Stände werden strenger geprüft, unter anderem auf doppelte Figuren, Barrikaden, Plätze, Zugfolge und letzte Aktion.
+- Nach dem Zurücknehmen zeigt **Am Zug** wieder den aktuellen Stand, auch wenn zuvor jemand ausgesetzt hat.
+- Ungültige gespeicherte Sitzungen werden beim Öffnen verworfen.
