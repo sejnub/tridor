@@ -1658,23 +1658,37 @@
     if (!stamp || Number.isNaN(date.getTime())) return;
     stamp.dateTime = date.toISOString();
     stamp.textContent = formatSavedAt(date.getTime());
-    stamp.title = "Letzter Commit";
+    stamp.title = "Zuletzt geändert";
     stamp.hidden = false;
   }
 
+  function newestTime(times) {
+    return times.reduce(function (best, value) {
+      if (!Number.isFinite(value)) return best;
+      return Number.isFinite(best) && best > value ? best : value;
+    }, NaN);
+  }
+
   function loadCommitStamp() {
-    fetch("https://api.github.com/repos/sejnub/tridor/commits?per_page=1")
-      .then(function (response) {
-        if (!response.ok) throw new Error("commit");
-        return response.json();
+    const documentTime = Date.parse(document.lastModified);
+    if (Number.isFinite(documentTime)) showCommitStamp(documentTime);
+    if (location.protocol === "file:") return;
+    const files = ["index.html", "styles.css", "js/board.js", "js/game.js", "js/store.js", "js/app.js"];
+    Promise.all(
+      files.map(function (path) {
+        return fetch(path, { method: "HEAD" })
+          .then(function (response) {
+            const value = response.headers.get("Last-Modified");
+            return value ? Date.parse(value) : NaN;
+          })
+          .catch(function () {
+            return NaN;
+          });
       })
-      .then(function (commits) {
-        const latest = Array.isArray(commits) ? commits[0] : null;
-        const iso =
-          latest && latest.commit && latest.commit.committer && latest.commit.committer.date;
-        if (iso) showCommitStamp(iso);
-      })
-      .catch(function () {});
+    ).then(function (times) {
+      const latest = newestTime(times.concat(documentTime));
+      if (Number.isFinite(latest)) showCommitStamp(latest);
+    });
   }
 
   function recordStatus(item) {
