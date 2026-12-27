@@ -257,7 +257,7 @@ Die erste Version enthält:
 ### 7.4 Bedienung
 
 - Ist ein Spieler am Zug, sind alle legalen **Zugfelder** mit einem kleinen Punkt markiert, also freie Nachbarfelder und erlaubte Sprunglandungen. Antippen oder Anklicken eines solchen Feldes zieht oder springt.
-- Rechtsklick oder langes Drücken (etwa eine halbe Sekunde) auf eine innere Kante setzt eine Barrikade. Alternativ eine eigene Barrikade auswählen und danach die Kante antippen oder anklicken. Erneutes Auswählen hebt die Auswahl auf. Am Treffpunkt der Kanten lässt sich keine Barrikade setzen.
+- Rechtsklick oder langes Drücken (etwa eine halbe Sekunde) auf eine innere Kante setzt eine Barrikade. Alternativ eine eigene Barrikade auswählen und danach die Kante antippen oder anklicken. Erneutes Auswählen hebt die Auswahl auf. Am Treffpunkt der Kanten und um den Mittelpunkt der Felder lässt sich keine Barrikade setzen.
 - Beim Ziehen aus **Aktion** liegt der Zielpunkt mit Finger oder Stift 90 CSS-Pixel rechts der Berührung, mit der Maus direkt am Zeiger. Loslassen setzt die Barrikade auf die markierte Kante. Ist die Vorschau gestrichelt oder fehlt sie, wird keine Barrikade gesetzt.
 - Wegbewegen bricht langes Drücken ab. Ein zweiter Finger, Scrollen, Drehen oder Fokusverlust brechen eine laufende Geste ab. Ein nachfolgender Klick darf keinen weiteren Zug auslösen.
 - Rechtsklick oder langes Drücken auf die freie Fläche um das Spielfeld öffnet das Menü **Letzten Zug rückgängig machen**. Bei Touch-Bedienung gibt es dafür auch einen Knopf in **Aktion**. Nur der letzte Zug lässt sich zurücknehmen, auch beim Wechsel zwischen Menü und Knopf. Die Rücknahme kürzt den Verlauf der laufenden Partie um diesen Zug.

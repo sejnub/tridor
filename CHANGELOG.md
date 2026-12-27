@@ -35,6 +35,7 @@
 
 ### Geändert
 
+- Um den Mittelpunkt der Felder bleibt ein Abstand. Dort lässt sich keine Barrikade setzen, damit nicht ein Pixel entscheidet, welche Kante getroffen wird.
 - Escape schließt das Fenster **Partie beendet** und wirkt wie **Brett ansehen**.
 - Ein Klick oder Tippen außerhalb des Fensters **Neue Partie** wirkt wie **Abbrechen**.
 - Ein Klick oder Tippen außerhalb des Fensters **Partie beendet** wirkt wie **Brett ansehen**.

@@ -107,6 +107,7 @@ Begriffe folgen dem Glossar der Spielanleitung: Figur, Barrikade, Feld, Zug, Zie
 - **R-085** Nach dem Setzen ist die Barrikade verbraucht.
 - **R-086** Sind alle eigenen Barrikaden verbraucht, kann der Spieler nur noch ziehen oder aussetzen.
 - **R-087** Am Treffpunkt der Kanten bleibt ein Abstand. Dort lässt sich keine Barrikade setzen, damit nicht ein Pixel entscheidet, welche Kante getroffen wird.
+- **R-088** Um den Mittelpunkt jedes Feldes bleibt ein Abstand. Dort lässt sich keine Barrikade setzen, damit nicht ein Pixel entscheidet, welche Kante getroffen wird.
 
 ### 5.4 Wegregel
 

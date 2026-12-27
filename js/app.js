@@ -56,6 +56,7 @@
   const DROP_RADIUS = 0.36;
   const RIGHT_CLICK_RADIUS = 0.12;
   const EDGE_END_GAP = 0.2;
+  const CELL_CENTER_GAP = 0.16;
   const DRAG_THRESHOLD = 5;
   const TOUCH_THRESHOLD = 10;
   const HOLD_MS = 500;
@@ -881,8 +882,16 @@
     };
   }
 
+  function nearCellCenter(svgPt) {
+    return game.board.cells.some(function (cell) {
+      const center = svgPoint(cell.center, game.board);
+      return Math.hypot(svgPt.x - center.x, svgPt.y - center.y) < CELL_CENTER_GAP;
+    });
+  }
+
   function nearestInnerEdge(svgPt, radius = DROP_RADIUS) {
     if (!game || !svgPt) return null;
+    if (nearCellCenter(svgPt)) return null;
     let best = null;
     let bestDist = Infinity;
     game.board.innerEdges.forEach(function (edge) {
