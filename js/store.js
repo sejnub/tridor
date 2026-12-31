@@ -96,14 +96,38 @@
     return writeJson(SESSION_KEY, session);
   }
 
-  function loadLastSetup() {
-    const { value } = readJson(LAST_SETUP_KEY);
-    return isLastSetupShape(value) ? value : null;
+  function lastSetupsFrom(value) {
+    const byCount = {};
+    if (value && typeof value === "object" && value.byCount && typeof value.byCount === "object") {
+      for (const count of [2, 3, 4]) {
+        const settings = value.byCount[count];
+        if (isLastSetupShape(settings) && settings.players.length === count) byCount[count] = settings;
+      }
+    }
+    return {
+      lastCount: byCount[value?.lastCount] ? value.lastCount : null,
+      byCount,
+    };
+  }
+
+  function loadLastSetups() {
+    return lastSetupsFrom(readJson(LAST_SETUP_KEY).value);
+  }
+
+  function loadLastSetup(count) {
+    return loadLastSetups().byCount[count] || null;
+  }
+
+  function loadLastCount() {
+    return loadLastSetups().lastCount;
   }
 
   function saveLastSetup(settings) {
-    if (!isLastSetupShape(settings)) return { ok: false };
-    return writeJson(LAST_SETUP_KEY, settings);
+    if (!isLastSetupShape(settings) || ![2, 3, 4].includes(settings.players.length)) return { ok: false };
+    const current = loadLastSetups();
+    current.byCount[settings.players.length] = settings;
+    current.lastCount = settings.players.length;
+    return writeJson(LAST_SETUP_KEY, current);
   }
 
   function upsertGame(records, record) {
@@ -135,6 +159,6 @@
 
   global.TridorStore = {
     newId, isRecordShape, loadArchive, saveArchive, loadSession, saveSession,
-    loadLastSetup, saveLastSetup, upsertGame, removeGame, mergeGames,
+    loadLastSetup, loadLastCount, saveLastSetup, upsertGame, removeGame, mergeGames,
   };
 })(window);

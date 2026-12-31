@@ -1650,7 +1650,9 @@
     }
     hide(setupError);
     if (!startRecord(start.snapshot())) return;
-    TridorStore.saveLastSetup(settings);
+    if (!TridorStore.saveLastSetup(settings).ok) {
+      storageError("Die letzte Startwahl konnte nicht gespeichert werden.");
+    }
   });
 
   rulesOverlay.addEventListener("click", function (event) {

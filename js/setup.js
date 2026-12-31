@@ -132,9 +132,17 @@
     };
   }
 
-  function validLastSetup() {
-    const settings = window.TridorStore.loadLastSetup();
+  function selectedCount() {
+    return Number(countGroup.querySelector("input:checked").value);
+  }
+
+  function validLastSetup(count) {
+    const settings = window.TridorStore.loadLastSetup(count);
     return settings && !settingsError(settings) ? settings : null;
+  }
+
+  function syncLastButton() {
+    lastSetupButton.disabled = !validLastSetup(selectedCount());
   }
 
   function applySettings(settings) {
@@ -149,6 +157,7 @@
     chainJumps.checked = Boolean(settings.chainJumps) && supportsChainJumps(count);
     configureN.sync();
     configureB.sync();
+    syncLastButton();
     return active;
   }
 
@@ -158,7 +167,10 @@
     radio.type = "radio";
     radio.name = "player-count";
     radio.value = count;
-    radio.addEventListener("change", () => setCount(count));
+    radio.addEventListener("change", () => {
+      setCount(count);
+      syncLastButton();
+    });
     const text = document.createElement("span");
     text.textContent = count;
     label.append(radio, text);
@@ -166,9 +178,9 @@
   }
 
   function open() {
-    const last = validLastSetup();
-    lastSetupButton.disabled = !last;
-    const active = applySettings(last || defaultsFor(3));
+    const lastCount = window.TridorStore.loadLastCount();
+    const count = counts.includes(lastCount) ? lastCount : 3;
+    const active = applySettings(validLastSetup(count) || defaultsFor(count));
     fields.scrollTop = 0;
     active.focus();
   }
@@ -198,11 +210,11 @@
   }
 
   lastSetupButton.addEventListener("click", function () {
-    const last = validLastSetup();
+    const last = validLastSetup(selectedCount());
     if (last) applySettings(last);
   });
   defaultSetupButton.addEventListener("click", function () {
-    applySettings(defaultsFor(Number(countGroup.querySelector("input:checked").value)));
+    applySettings(defaultsFor(selectedCount()));
   });
 
   window.TridorSetup = { open, read, showRules };

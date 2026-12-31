@@ -1072,22 +1072,22 @@ body.is-dragging-barricade {
   cursor: pointer;
 }
 @media (hover: hover) {
-  .btn:hover,
-  .icon-btn:hover,
+  .btn:hover:not(:disabled),
+  .icon-btn:hover:not(:disabled),
   .game-load:hover,
   .setup-check:hover input,
-  .setup-presets .btn:hover,
+  .setup-presets .btn:hover:not(:disabled),
   .player-count label:hover span {
     border-color: var(--accent);
   }
 
-  .top-actions .btn:hover {
+  .top-actions .btn:hover:not(:disabled) {
     border-color: var(--accent);
     color: var(--accent);
   }
 
-  .stepper-btn:hover { color: var(--accent); }
-  .icon-btn:hover { color: var(--ink); }
+  .stepper-btn:hover:not(:disabled) { color: var(--accent); }
+  .icon-btn:hover:not(:disabled) { color: var(--ink); }
 
   .cell.is-legal:hover {
     fill: #f4ead4;
