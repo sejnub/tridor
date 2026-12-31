@@ -40,6 +40,8 @@
   const btnNext = document.getElementById("btn-next");
   const btnLast = document.getElementById("btn-last");
   const btnFork = document.getElementById("btn-fork");
+  const gamesCard = document.querySelector(".card-games");
+  const gamesToggle = document.getElementById("games-toggle");
   const { colors, seatNames } = TridorVariants;
 
   const DROP_RADIUS = 0.36;
@@ -51,6 +53,8 @@
   const HOLD_MS = 500;
   const TOUCH_EDGE_RADIUS = 0.18;
   const TOUCH_DRAG_OFFSET = 180;
+  const PHONE_DRAG_OFFSET = 88;
+  const PHONE_LAYOUT = "(max-width: 700px)";
   const GOAL_STROKE = 0.16;
   const CELL_STROKE = 0.026;
   const PAD = 0.24;
@@ -549,7 +553,10 @@
         " · Ziel " +
         seatNames[game.board.goalSides[player]] +
         extra +
-        "</small></span>" +
+        '</small><span class="player-brief">' +
+        color.name +
+        extra +
+        "</span></span>" +
         "<span>" +
         game.remaining(player) +
         " B</span>" +
@@ -719,6 +726,19 @@
     return event.pointerType === "touch" || event.pointerType === "pen";
   }
 
+  function phoneLayout() {
+    return touchMode && window.matchMedia(PHONE_LAYOUT).matches;
+  }
+
+  function touchDragDelta() {
+    return phoneLayout() ? { x: 0, y: -PHONE_DRAG_OFFSET } : { x: TOUCH_DRAG_OFFSET, y: 0 };
+  }
+
+  function setGamesOpen(open) {
+    gamesCard.classList.toggle("is-open", open);
+    gamesToggle.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+
   // A change of input must not move the board under an active pointer.
   function syncInputMode() {
     if (gesture || choosingStand() || directInput === touchMode) return;
@@ -750,8 +770,9 @@
   }
 
   function showDrag(event) {
-    const x = event.clientX + (gesture.direct ? TOUCH_DRAG_OFFSET : 0);
-    const y = event.clientY;
+    const delta = gesture.direct ? touchDragDelta() : { x: 0, y: 0 };
+    const x = event.clientX + delta.x;
+    const y = event.clientY + delta.y;
     dragGhost.style.left = x + "px";
     dragGhost.style.top = y + "px";
     const placement = placementAt(clientToSvg(x, y));
@@ -1372,6 +1393,7 @@
       analysisSeekId = null;
       return;
     }
+    setGamesOpen(true);
     const total = record.actions.length;
     const ratio = total === 0 ? 0 : ply / total;
     const label = standLabel();
@@ -1555,6 +1577,9 @@
     importGames(file);
   });
   btnFork.addEventListener("click", startFromStand);
+  gamesToggle.addEventListener("click", function () {
+    setGamesOpen(!gamesCard.classList.contains("is-open"));
+  });
   gameList.addEventListener("click", function (event) {
     const load = event.target.closest(".game-load");
     const remove = event.target.closest(".game-delete");

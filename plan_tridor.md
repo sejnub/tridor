@@ -200,7 +200,7 @@ Direkt unter **Neue Partie**, vor **Kantenlänge N**, steht **Spielerzahl** mit 
 - Ist ein Spieler am Zug, sind alle legalen **Zugfelder** mit einem kleinen Punkt markiert, also freie Nachbarfelder und erlaubte Sprunglandungen. Antippen oder Anklicken eines solchen Feldes zieht oder springt.
 - Rechtsklick oder langes Drücken (etwa eine halbe Sekunde) setzt eine Barrikade. Alternativ eine eigene Barrikade auswählen und danach die Platzierung antippen oder anklicken. Erneutes Auswählen hebt die Auswahl auf.
 - Alle Eingabearten wählen zuerst die vollständige Platzierung, dann wird sie geprüft. Auf dem Dreieck bleiben die Treffpunkte der Kanten ausgespart. Auf dem Quadrat entscheidet bei geteilter Kante die Nähe zur Barrikadenmitte. Bei Gleichstand zwischen Platzierungen oder Richtungen sowie um die Feldmitten gibt es weder Vorschau noch Zug.
-- Nur beim Ziehen aus **Aktion** mit Finger oder Stift liegt der Zielpunkt 180 CSS-Pixel rechts der Berührung. Eine unzulässige Platzierung erscheint gestrichelt und weicht keiner anderen aus. Loslassen übernimmt genau die zuletzt angezeigte zulässige Platzierung. Bei gestrichelter oder fehlender Vorschau gibt es keinen Zug.
+- Nur beim Ziehen aus **Aktion** mit Finger oder Stift liegt der Zielpunkt versetzt. Auf dem iPad liegt er 180 CSS-Pixel rechts der Berührung, auf dem Smartphone 88 CSS-Pixel oberhalb. Eine unzulässige Platzierung erscheint gestrichelt und weicht keiner anderen aus. Loslassen übernimmt genau die zuletzt angezeigte zulässige Platzierung. Bei gestrichelter oder fehlender Vorschau gibt es keinen Zug.
 - Wegbewegen bricht langes Drücken ab. Ein zweiter Finger, Scrollen, Drehen oder Fokusverlust brechen eine laufende Geste ab. Ein nachfolgender Klick darf keinen weiteren Zug auslösen.
 - Rechtsklick oder langes Drücken auf die freie Fläche um das Spielfeld öffnet **Letzten Zug rückgängig machen**. Bei Touch-Bedienung gibt es dafür auch einen Knopf in **Aktion**. Nur ein unmittelbar letzter Zug lässt sich aus dem Verlauf entfernen. Eine Fortsetzung lässt sich weder zurücknehmen noch überspringen. Nach der Rücknahme sind Menü und Knopf bis zum nächsten Zug gesperrt.
 - Die eigenen Zielfelder jedes Spielers sind an der jeweiligen Außenseite erkennbar, getrennt von den markierten Zugfeldern.
@@ -214,6 +214,7 @@ Direkt unter **Neue Partie**, vor **Kantenlänge N**, steht **Spielerzahl** mit 
 
 - SVG, Spielfeldgrenze, Menüplatzierung und Einpassen zwischen den Infokästen verwenden denselben Brettumriss. Beim Einpassen bleibt links vom Ziel genug Platz für den Finger.
 - Auf dem iPad steht **Aktion** direkt über oder neben dem Spielfeld. Eine große Schaltfläche zeigt eine Barrikade mit der Restzahl. Die separat scrollbare Liste **Partien** folgt unter dem Spielfeld.
+- Auf dem Smartphone steht das Spielfeld oben. Darüber liegt eine schmale Statuszeile, darunter **Aktion** mit der Barrikade unten links, die kompakte Spielerliste und die eingeklappte Liste **Partien**.
 - Die Felder sind einzeln erkennbar. Alle Figuren stehen mittig auf ihren Feldern.
 - Barrikaden zeigen über ihre gesamte Länge die abgeschwächte Farbe ihres Besitzers.
 - Zielseiten tragen die zugeordneten Spielerfarben, ungenutzte Seiten bleiben neutral.

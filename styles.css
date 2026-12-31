@@ -422,12 +422,22 @@ body.is-dragging-barricade {
   flex-direction: column;
 }
 
+.games-body {
+  display: contents;
+}
+
 .games-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   margin-bottom: 12px;
+}
+
+.games-toggle,
+.undo-label-short,
+.player-brief {
+  display: none;
 }
 
 .games-head h2 {
@@ -833,12 +843,33 @@ body.is-dragging-barricade {
 }
 
 .setup-check input {
+  -webkit-appearance: none;
+  appearance: none;
+  display: grid;
+  place-items: center;
   flex: none;
   width: 20px;
   height: 20px;
   margin: 0;
-  accent-color: var(--accent);
+  padding: 0;
+  border: 1px solid #9c8261;
+  border-radius: 5px;
+  background: #1f1a15;
   cursor: inherit;
+}
+
+.setup-check input:checked {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.setup-check input:checked::before {
+  content: "";
+  width: 5px;
+  height: 10px;
+  border: solid var(--bg);
+  border-width: 0 2px 2px 0;
+  transform: translateY(-1px) rotate(45deg);
 }
 
 .setup-field,
@@ -1029,6 +1060,7 @@ body.is-dragging-barricade {
   .btn:hover,
   .icon-btn:hover,
   .game-load:hover,
+  .setup-check:hover input,
   .player-count label:hover span {
     border-color: var(--accent);
   }
@@ -1261,13 +1293,117 @@ body.touch {
   .touch .card-games .analysis-panel { grid-column: 2; grid-row: 1 / span 3; margin-top: 0; }
 }
 
-@media (max-width: 620px) {
-  .touch .board-panel {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "turn" "action" "board" "players" "games";
+@media (max-width: 700px) {
+  .touch .topbar {
+    padding: 8px 10px 0;
   }
 
-  .touch #board { max-height: 65dvh; }
+  .touch .brand p,
+  .touch .commit-stamp,
+  .touch .card-turn h2,
+  .touch .card-action h2,
+  .touch .card-players h2,
+  .touch .card-games h2,
+  .touch .undo-label-full,
+  .touch .player-list strong,
+  .touch .player-list small {
+    display: none;
+  }
+
+  .touch .brand h1 { font-size: 22px; }
+  .touch .brand-mark { width: 24px; height: 24px; }
+  .touch .top-actions .btn { padding: 8px 12px; }
+
+  .touch .layout { padding: 8px 8px 10px; }
+
+  .touch .board-panel {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "turn"
+      "board"
+      "action"
+      "players"
+      "games";
+    gap: 8px;
+    padding: 8px;
+  }
+
+  .touch .card { padding: 8px 10px; }
+
+  .touch .card-turn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .touch .card-turn:has(.turn-box.is-ranking) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .touch .turn-box { font-size: 16px; }
+  .touch .status-line {
+    margin: 0;
+    text-align: right;
+    font-size: var(--text-sm);
+  }
+
+  .touch #board {
+    width: 100%;
+    margin-left: 0;
+    max-height: calc(100dvh - 280px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  }
+
+  .touch .hint { font-size: var(--text-sm); }
+  .touch .undo-label-short { display: inline; }
+  .touch #touch-undo {
+    min-width: 44px;
+    justify-self: end;
+  }
+
+  .touch .player-brief {
+    display: block;
+    font-weight: 700;
+  }
+
+  .touch .player-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(68px, 1fr));
+    gap: 6px;
+  }
+
+  .touch .player-list li {
+    grid-template-columns: 12px minmax(0, 1fr);
+    justify-items: center;
+    text-align: center;
+    gap: 2px 6px;
+  }
+
+  .touch .player-list li > span:last-child {
+    grid-column: 1 / -1;
+    color: var(--muted);
+    font-size: var(--text-sm);
+  }
+
+  .touch .games-toggle {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--accent);
+    font: inherit;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  .touch .card-games:not(.is-open) .games-body { display: none; }
+  .touch .card-games:not(.is-open) .games-head { margin-bottom: 0; }
+  .touch .games-head { margin-bottom: 8px; }
 }
 
 .touch .card-action {

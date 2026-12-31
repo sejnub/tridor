@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-31
+
+### Smartphone-Layout
+
+- Auf schmalen Touch-Geräten steht das Spielfeld oben. Darüber liegt eine Statuszeile mit aktuellem Spieler und Zugnummer.
+- Darunter folgen die kompakten Kästen. Die Barrikade zum Ziehen steht unten links, **Zurück** daneben. **Partien** bleibt eingeklappt, bis die Liste oder die Analyse geöffnet wird.
+- Beim Ziehen auf dem Smartphone liegt der Zielpunkt oberhalb des Fingers, damit auch die linke Brettkante erreichbar bleibt.
+
 ## 2026-12-27
 
 ### Optionale Kettensprünge

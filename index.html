@@ -20,7 +20,7 @@
             <p>Für 2, 3 oder 4 Spieler</p>
           </div>
         </div>
-        <time id="commit-stamp" class="commit-stamp" datetime="2026-12-27T18:26:04+01:00" title="Zuletzt geändert">2026-12-27, 18:26</time>
+        <time id="commit-stamp" class="commit-stamp" datetime="2026-12-31T15:37:37+01:00" title="Zuletzt geändert">2026-12-31, 15:37</time>
       </div>
       <div class="top-actions">
         <button type="button" id="btn-rules" class="btn btn-ghost">Anleitung</button>
@@ -44,7 +44,10 @@
               <p class="hint" id="mode-hint"></p>
 
               <div id="barricade-tray" class="barricade-tray" aria-label="Eigene Barrikaden"></div>
-              <button type="button" id="touch-undo" class="btn btn-ghost" hidden>Letzten Zug rückgängig machen</button>
+              <button type="button" id="touch-undo" class="btn btn-ghost" hidden aria-label="Letzten Zug rückgängig machen">
+                <span class="undo-label-full">Letzten Zug rückgängig machen</span>
+                <span class="undo-label-short">Zurück</span>
+              </button>
               <button type="button" id="btn-continue" class="btn btn-primary continue-choice" hidden></button>
             </section>
           </div>
@@ -57,6 +60,7 @@
             <section class="card card-games">
               <div class="games-head">
                 <h2>Partien</h2>
+                <button type="button" id="games-toggle" class="games-toggle" aria-expanded="false" aria-controls="games-body">Partien</button>
                 <div class="games-io">
                   <button type="button" id="btn-export" class="icon-btn" aria-label="Exportieren" title="Exportieren">
                     <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v8"></path><path d="M5 8l3 3 3-3"></path><path d="M3 13.5h10"></path></svg>
@@ -67,34 +71,36 @@
                   <input id="import-file" type="file" accept="application/json,.json" hidden />
                 </div>
               </div>
-              <p id="games-note" class="games-note" hidden aria-live="polite"></p>
-              <p id="games-empty" class="games-empty">Noch keine gespeicherten Partien.</p>
-              <ul id="game-list" class="game-list" hidden></ul>
-              <div id="analysis-panel" class="analysis-panel" hidden>
-                <p id="analysis-step" class="analysis-step"></p>
-                <div id="analysis-progress" class="analysis-progress" role="slider" tabindex="0" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-label="Stand der Analyse">
-                  <span id="analysis-progress-track" class="analysis-progress-track">
-                    <span class="analysis-progress-clip">
-                      <span id="analysis-progress-fill" class="analysis-progress-fill"></span>
+              <div id="games-body" class="games-body">
+                <p id="games-note" class="games-note" hidden aria-live="polite"></p>
+                <p id="games-empty" class="games-empty">Noch keine gespeicherten Partien.</p>
+                <ul id="game-list" class="game-list" hidden></ul>
+                <div id="analysis-panel" class="analysis-panel" hidden>
+                  <p id="analysis-step" class="analysis-step"></p>
+                  <div id="analysis-progress" class="analysis-progress" role="slider" tabindex="0" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-label="Stand der Analyse">
+                    <span id="analysis-progress-track" class="analysis-progress-track">
+                      <span class="analysis-progress-clip">
+                        <span id="analysis-progress-fill" class="analysis-progress-fill"></span>
+                      </span>
+                      <span id="analysis-progress-thumb" class="analysis-progress-thumb"></span>
                     </span>
-                    <span id="analysis-progress-thumb" class="analysis-progress-thumb"></span>
-                  </span>
+                  </div>
+                  <div class="analysis-nav">
+                    <button type="button" id="btn-first" class="btn btn-ghost analysis-btn" aria-label="Anfang" title="Anfang">
+                      <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="2" height="10"></rect><polygon points="13,3 6,8 13,13"></polygon></svg>
+                    </button>
+                    <button type="button" id="btn-prev" class="btn btn-ghost analysis-btn" aria-label="Zurück" title="Zurück">
+                      <svg viewBox="0 0 16 16" aria-hidden="true"><polygon points="12,3 4,8 12,13"></polygon></svg>
+                    </button>
+                    <button type="button" id="btn-next" class="btn btn-ghost analysis-btn" aria-label="Vor" title="Vor">
+                      <svg viewBox="0 0 16 16" aria-hidden="true"><polygon points="4,3 12,8 4,13"></polygon></svg>
+                    </button>
+                    <button type="button" id="btn-last" class="btn btn-ghost analysis-btn" aria-label="Ende" title="Ende">
+                      <svg viewBox="0 0 16 16" aria-hidden="true"><polygon points="3,3 10,8 3,13"></polygon><rect x="12" y="3" width="2" height="10"></rect></svg>
+                    </button>
+                  </div>
+                  <button type="button" id="btn-fork" class="btn btn-primary">Neue Partie mit diesem Stand</button>
                 </div>
-                <div class="analysis-nav">
-                  <button type="button" id="btn-first" class="btn btn-ghost analysis-btn" aria-label="Anfang" title="Anfang">
-                    <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="2" height="10"></rect><polygon points="13,3 6,8 13,13"></polygon></svg>
-                  </button>
-                  <button type="button" id="btn-prev" class="btn btn-ghost analysis-btn" aria-label="Zurück" title="Zurück">
-                    <svg viewBox="0 0 16 16" aria-hidden="true"><polygon points="12,3 4,8 12,13"></polygon></svg>
-                  </button>
-                  <button type="button" id="btn-next" class="btn btn-ghost analysis-btn" aria-label="Vor" title="Vor">
-                    <svg viewBox="0 0 16 16" aria-hidden="true"><polygon points="4,3 12,8 4,13"></polygon></svg>
-                  </button>
-                  <button type="button" id="btn-last" class="btn btn-ghost analysis-btn" aria-label="Ende" title="Ende">
-                    <svg viewBox="0 0 16 16" aria-hidden="true"><polygon points="3,3 10,8 3,13"></polygon><rect x="12" y="3" width="2" height="10"></rect></svg>
-                  </button>
-                </div>
-                <button type="button" id="btn-fork" class="btn btn-primary">Neue Partie mit diesem Stand</button>
               </div>
             </section>
           </aside>
@@ -395,10 +401,11 @@
           <ul>
             <li>Am Zug: Hier siehst du den aktuellen Spieler und die Zugnummer, am Ende die vergebenen Plätze.</li>
             <li>Brett ansehen: Schließe das Ergebnisfenster mit diesem Knopf, einem Klick außerhalb oder Escape. <span data-count="3 4">Eine angebotene Fortsetzung bleibt unter „Aktion“ erreichbar.</span></li>
+            <li>Smartphone: Das Spielfeld steht oben. Darüber liegt eine schmale Statuszeile, darunter die kompakten Kästen. Die Barrikade zum Ziehen steht unten links.</li>
             <li>Ziehen: Feld mit Punkt antippen, anklicken oder mit Tab wählen und Enter oder die Leertaste drücken.</li>
             <li>Barrikade: Eine innere Kante lange drücken oder mit der rechten Maustaste anklicken. Alternativ eine eigene Barrikade auswählen und dann die Kante antippen oder anklicken. Bei einem mehrdeutigen Treffer passiert nichts.</li>
             <li data-variant="square">Gehört eine Kante zu zwei möglichen Barrikaden, ziele auf die Hälfte der Kante, die näher an der Mitte der gewünschten Barrikade liegt. Genau in der Mitte der geteilten Kante ist die Auswahl nicht eindeutig.</li>
-            <li>Ziehen einer Barrikade: Ziehe sie aus „Aktion“ auf das Brett. Nur beim Ziehen mit Finger oder Stift liegt der Zielpunkt 180 Pixel weiter rechts. Loslassen setzt die durchgehend markierte Barrikade. Eine gestrichelte Vorschau bedeutet, dass diese Platzierung nicht erlaubt ist.</li>
+            <li>Ziehen einer Barrikade: Ziehe sie aus „Aktion“ auf das Brett. Nur beim Ziehen mit Finger oder Stift liegt der Zielpunkt versetzt, damit der Finger die Vorschau nicht verdeckt: auf dem Smartphone oberhalb der Berührung, sonst 180 Pixel weiter rechts. Loslassen setzt die durchgehend markierte Barrikade. Eine gestrichelte Vorschau bedeutet, dass diese Platzierung nicht erlaubt ist.</li>
             <li>Rückgängig: Die freie Fläche um das Spielfeld lange drücken oder mit der rechten Maustaste anklicken und „Letzten Zug rückgängig machen“ wählen. Bei Berührung gibt es den Knopf auch unter „Aktion“. Nur die letzte Entscheidung lässt sich zurücknehmen und nur, wenn sie ein Zug war. Danach ist das erst wieder nach einem neuen Zug möglich.</li>
             <li>Anleitung: jederzeit über den Knopf Anleitung öffnen.</li>
             <li>Neue Partie: Die Spielerzahl bestimmt die Brettform. Wähle N, B, Farben und Startposition. <span data-count="3 4">Kettensprünge sind standardmäßig ausgeschaltet.</span> Erst „Partie starten“ übernimmt die Auswahl. Abbrechen, Escape oder ein Klick außerhalb kehrt zur vorherigen Partie oder Analyse zurück.</li>

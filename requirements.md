@@ -173,7 +173,7 @@ Begriffe folgen dem Glossar der Spielanleitung: Spieler, Position, Zugfolge, Fig
 - **R-140** Rechtsklick auf eine innere Kante setzt weiter eine Barrikade und öffnet dort nicht das Rückgängig-Menü.
 - **R-141** Mit Finger oder Stift ersetzt langes Drücken den Rechtsklick. Auf einer inneren Kante setzt es eine Barrikade, auf der freien Fläche um das Spielfeld öffnet es das Rückgängig-Menü. In Infokästen, Dialogen und der Analyse löst es keine Spielaktion aus.
 - **R-142** Bei Touch-Bedienung steht **Letzten Zug rückgängig machen** auch im Kasten **Aktion**. Der Knopf ist deaktiviert, wenn keine Rücknahme möglich ist, und in der Analyse ausgeblendet. Knopf und Menü erlauben zusammen nur eine Rücknahme in Folge.
-- **R-143** Nur beim Ziehen mit Finger oder Stift liegt der Zielpunkt 180 CSS-Pixel rechts der Berührung. Loslassen setzt genau die zuletzt angezeigte zulässige Barrikade. Eine unzulässige Platzierung erscheint gestrichelt, ohne auf eine erlaubte auszuweichen.
+- **R-143** Nur beim Ziehen mit Finger oder Stift liegt der Zielpunkt versetzt, damit der Finger die Vorschau nicht verdeckt. Auf dem iPad und anderen breiten Touch-Geräten liegt er 180 CSS-Pixel rechts der Berührung. Auf dem Smartphone liegt er 88 CSS-Pixel oberhalb der Berührung. Loslassen setzt genau die zuletzt angezeigte zulässige Barrikade. Eine unzulässige Platzierung erscheint gestrichelt, ohne auf eine erlaubte auszuweichen.
 - **R-144** Eine Geste löst höchstens eine Aktion aus. Wegbewegen bricht das lange Drücken ab. Ein zweiter Finger, Scrollen, Drehen des Geräts oder Fokusverlust brechen eine laufende Geste ohne Zug ab.
 - **R-145** Auf dem iPad zeigt **Aktion** eine greifbare Barrikade mit Restzahl, solange der Vorrat reicht. In Hoch- und Querformat sind beim Ziehen alle Platzierungen ohne Scrollen erreichbar, auch ganz links. Die Partienliste darf den Weg vom Vorrat zum Spielfeld nicht verlängern.
 - **R-146** Die Eingabeart bestimmt die Bedienung, nicht die Fensterbreite. Maus und Tastatur behalten ihre bisherige Funktion.
@@ -194,7 +194,7 @@ Begriffe folgen dem Glossar der Spielanleitung: Spieler, Position, Zugfolge, Fig
 - **R-157** Zielseiten sind farblich den Spielern zugeordnet. Seiten ohne Ziel bleiben neutral. Die Zielränder decken die Feldbegrenzungslinie genau ab und überlappen sie nicht unsauber.
 - **R-158** Zielfelder tragen die Farbe des Spielers, dessen Ziel sie sind.
 - **R-159** Ein Eckfeld, das zwei Spielern als Zielfeld dient, zeigt beide Zielfarben.
-- **R-160** Im breiten Mauslayout stehen Am Zug und Aktion links oben im Spielfeldbereich, Spieler rechts oben. Bei Touch-Bedienung stehen Am Zug und Aktion neben oder unmittelbar über dem Spielfeld.
+- **R-160** Im breiten Mauslayout stehen Am Zug und Aktion links oben im Spielfeldbereich, Spieler rechts oben. Bei Touch-Bedienung auf dem iPad stehen Am Zug und Aktion neben oder unmittelbar über dem Spielfeld. Auf dem Smartphone steht das Spielfeld oben. Darüber liegt eine schmale Statuszeile mit aktuellem Spieler und Zugnummer, darunter die kompakten Kästen. Die Barrikade zum Ziehen steht unten links. **Partien** bleibt eingeklappt, bis die Liste oder die Analyse geöffnet wird.
 - **R-161** Die Infokästen Am Zug, Aktion und Spieler haben dieselbe eigene Farbe und keinen gemeinsamen Extra-Rahmen.
 - **R-162** Die Oberfläche hat keine Schatten, Verläufe und andere 3D-Effekte.
 - **R-163** Aktueller Spieler und verbleibende Barrikaden sind sichtbar.
