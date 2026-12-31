@@ -4,9 +4,10 @@
 
 ### Neue Partie mit letzter Wahl
 
-- **Neue Partie** öffnet mit den Einstellungen der zuletzt neu gestarteten Partie, einschließlich Spielerzahl. Ohne eine solche Partie gelten die Standardwerte.
-- Unter **2**, **3** und **4** stehen **letzte Partie** und **default**. **letzte Partie** lädt die letzte Startwahl erneut. **default** setzt die Standardwerte der gerade gewählten Spielerzahl.
-- Das Laden einer gespeicherten Partie ändert die gemerkte Startwahl nicht.
+- **Neue Partie** öffnet mit der Spielerzahl der zuletzt neu gestarteten Partie und deren Einstellungen. Ohne eine solche Partie gelten die Standardwerte für drei Spieler.
+- Unter **2**, **3** und **4** stehen **letzte Partie** und **default**. Beide Knöpfe beziehen sich auf die gerade gewählte Spielerzahl: **letzte Partie** lädt die letzte Startwahl für diese Anzahl, **default** deren Standardwerte.
+- Jede Spielerzahl behält ihre eigene letzte Startwahl. Ohne gespeicherte Startwahl für die gewählte Anzahl ist **letzte Partie** deaktiviert. Das Laden einer gespeicherten Partie ändert die gemerkten Startwahlen nicht.
+- Kann die letzte Startwahl nach **Partie starten** nicht gespeichert werden, erscheint ein Hinweis. Die Partie bleibt gestartet.
 
 ### Smartphone-Layout
 
