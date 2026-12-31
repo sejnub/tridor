@@ -20,7 +20,7 @@
             <p>Für 2, 3 oder 4 Spieler</p>
           </div>
         </div>
-        <time id="commit-stamp" class="commit-stamp" datetime="2026-12-31T15:56:51+01:00" title="Zuletzt geändert">2026-12-31, 15:56</time>
+        <time id="commit-stamp" class="commit-stamp" datetime="2026-12-31T16:04:24+01:00" title="Zuletzt geändert">2026-12-31, 16:04</time>
       </div>
       <div class="top-actions">
         <button type="button" id="btn-rules" class="btn btn-ghost">Anleitung</button>
@@ -73,8 +73,6 @@
               </div>
               <div id="games-body" class="games-body">
                 <p id="games-note" class="games-note" hidden aria-live="polite"></p>
-                <p id="games-empty" class="games-empty">Noch keine gespeicherten Partien.</p>
-                <ul id="game-list" class="game-list" hidden></ul>
                 <div id="analysis-panel" class="analysis-panel" hidden>
                   <p id="analysis-step" class="analysis-step"></p>
                   <div id="analysis-progress" class="analysis-progress" role="slider" tabindex="0" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-label="Stand der Analyse">
@@ -101,6 +99,8 @@
                   </div>
                   <button type="button" id="btn-fork" class="btn btn-primary">Neue Partie mit diesem Stand</button>
                 </div>
+                <p id="games-empty" class="games-empty">Noch keine gespeicherten Partien.</p>
+                <ul id="game-list" class="game-list" hidden></ul>
               </div>
             </section>
           </aside>
@@ -405,7 +405,7 @@
           <ul>
             <li>Am Zug: Hier siehst du den aktuellen Spieler und die Zugnummer, am Ende die vergebenen Plätze.</li>
             <li>Brett ansehen: Schließe das Ergebnisfenster mit diesem Knopf, einem Klick außerhalb oder Escape. <span data-count="3 4">Eine angebotene Fortsetzung bleibt unter „Aktion“ erreichbar.</span></li>
-            <li>Smartphone: Das Spielfeld steht oben. Darüber liegt eine schmale Statuszeile, darunter die kompakten Kästen. Die Barrikade zum Ziehen steht unten links.</li>
+            <li>Smartphone: Das Spielfeld steht oben. Darüber liegt eine schmale Statuszeile, darunter die kompakten Kästen. Die Barrikade zum Ziehen steht unten links. In der Analyse folgt „Partien“ direkt unter dem Spielfeld, und der Replay-Bereich mit dem Fortschrittsbalken steht am Anfang von „Partien“, damit Spielfeld und Replay zusammen sichtbar bleiben.</li>
             <li>Ziehen: Feld mit Punkt antippen, anklicken oder mit Tab wählen und Enter oder die Leertaste drücken.</li>
             <li>Barrikade: Eine innere Kante lange drücken oder mit der rechten Maustaste anklicken. Alternativ eine eigene Barrikade auswählen und dann die Kante antippen oder anklicken. Bei einem mehrdeutigen Treffer passiert nichts.</li>
             <li data-variant="square">Gehört eine Kante zu zwei möglichen Barrikaden, ziele auf die Hälfte der Kante, die näher an der Mitte der gewünschten Barrikade liegt. Genau in der Mitte der geteilten Kante ist die Auswahl nicht eindeutig.</li>
@@ -414,7 +414,7 @@
             <li>Anleitung: jederzeit über den Knopf Anleitung öffnen.</li>
             <li>Neue Partie: Die Spielerzahl bestimmt die Brettform. Beim Öffnen gelten die Einstellungen der zuletzt neu gestarteten Partie, sonst die Standardwerte. „letzte Partie“ und „default“ beziehen sich auf die gewählte Spielerzahl: die letzte Startwahl für diese Anzahl oder deren Standardwerte. Ohne Startwahl für diese Anzahl ist „letzte Partie“ nicht verfügbar. Wähle N, B, Farben und Startposition. <span data-count="3 4">Kettensprünge sind in den Standardwerten ausgeschaltet.</span> Erst „Partie starten“ übernimmt die Auswahl. Abbrechen, Escape oder ein Klick außerhalb kehrt zur vorherigen Partie oder Analyse zurück.</li>
             <li>Partien: Öffne eine gespeicherte Partie zur Analyse. Exportieren speichert die Liste als Datei. Beim Import werden unbekannte Formate und Partien mit bereits vorhandenem Startzeitstempel ausgelassen.</li>
-            <li>Analyse: Anfang, Zurück, Vor und Ende wechseln den Stand. Ein Klick oder Ziehen auf dem Fortschrittsbalken wählt den Stand direkt. Die Analyse zählt Entscheidungen, die Partienliste nur Züge.</li>
+            <li>Analyse: Anfang, Zurück, Vor und Ende wechseln den Stand. Ein Klick oder Ziehen auf dem Fortschrittsbalken wählt den Stand direkt. Die Analyse zählt Entscheidungen, die Partienliste nur Züge. Der Replay-Bereich steht am Anfang von „Partien“.</li>
             <li>Neue Partie mit diesem Stand: beginnt eine neue Partie mit dem sichtbaren Stand der Analyse.</li>
           </ul>
         </div>

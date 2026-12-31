@@ -535,7 +535,7 @@ body.is-dragging-barricade {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  margin-top: 12px;
+  margin: 0 0 12px;
   flex: 0 0 auto;
 }
 
@@ -1306,7 +1306,7 @@ body.touch {
   }
 
   .touch .card-games > * { grid-column: 1; }
-  .touch .card-games .analysis-panel { grid-column: 2; grid-row: 1 / span 3; margin-top: 0; }
+  .touch .card-games .analysis-panel { grid-column: 2; grid-row: 1 / span 3; margin: 0; }
 }
 
 @media (max-width: 700px) {
@@ -1420,6 +1420,34 @@ body.touch {
   .touch .card-games:not(.is-open) .games-body { display: none; }
   .touch .card-games:not(.is-open) .games-head { margin-bottom: 0; }
   .touch .games-head { margin-bottom: 8px; }
+
+  .touch .board-panel:has(#analysis-panel:not([hidden])) {
+    grid-template-areas:
+      "turn"
+      "board"
+      "games"
+      "action"
+      "players";
+  }
+
+  .touch .board-panel:has(#analysis-panel:not([hidden])) .card-turn:has(.turn-box.is-ranking) {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .touch .board-panel:has(#analysis-panel:not([hidden])) .turn-box.is-ranking {
+    flex: 1 1 auto;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+    font-size: 14px;
+  }
+
+  .touch .board-panel:has(#analysis-panel:not([hidden])) .turn-rank {
+    gap: 6px;
+  }
 }
 
 .touch .card-action {
