@@ -2,6 +2,12 @@
 
 ## 2026-12-31
 
+### Neue Partie mit letzter Wahl
+
+- **Neue Partie** öffnet mit den Einstellungen der zuletzt neu gestarteten Partie, einschließlich Spielerzahl. Ohne eine solche Partie gelten die Standardwerte.
+- Unter **2**, **3** und **4** stehen **letzte Partie** und **default**. **letzte Partie** lädt die letzte Startwahl erneut. **default** setzt die Standardwerte der gerade gewählten Spielerzahl.
+- Das Laden einer gespeicherten Partie ändert die gemerkte Startwahl nicht.
+
 ### Smartphone-Layout
 
 - Auf schmalen Touch-Geräten steht das Spielfeld oben. Darüber liegt eine Statuszeile mit aktuellem Spieler und Zugnummer.

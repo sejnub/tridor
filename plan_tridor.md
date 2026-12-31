@@ -168,11 +168,11 @@ Wird nicht weitergespielt oder ist keine Fortsetzung möglich, bleiben noch umk�
 
 ## 6. Parameter und Spielbeginn
 
-Direkt unter **Neue Partie**, vor **Kantenlänge N**, steht **Spielerzahl** mit den Optionen **2**, **3** (vorausgewählt) und **4** nebeneinander. Die native Radiogruppe hat einen Tabstopp, sichtbaren Tastaturfokus und mindestens 44 CSS-Pixel hohe Touch-Flächen. Die zweispaltigen Spielerzeilen und die Dialogaktionen bleiben auch zu viert erreichbar.
+Direkt unter **Neue Partie**, vor **Kantenlänge N**, steht **Spielerzahl** mit den Optionen **2**, **3** und **4** nebeneinander. Vorausgewählt ist die Spielerzahl der zuletzt neu gestarteten Partie, sonst **3**. Darunter stehen **letzte Partie** und **default**. Beim Öffnen gelten die Einstellungen der zuletzt neu gestarteten Partie, sonst die Standardwerte. **letzte Partie** lädt diese Einstellungen erneut, **default** die Standardwerte der gerade gewählten Spielerzahl. Die native Radiogruppe hat einen Tabstopp, sichtbaren Tastaturfokus und mindestens 44 CSS-Pixel hohe Touch-Flächen. Die zweispaltigen Spielerzeilen und die Dialogaktionen bleiben auch zu viert erreichbar.
 
 - **N:** Grenzen und Schrittweiten aus Abschnitt 2 gelten für Eingabe, Auf- und Ab-Tasten, Start und gespeicherte Partien. Ein beim Wechsel zum Quadrat ungültiges gerades N bleibt sichtbar. Die Tasten führen zum nächsten zulässigen Wert in der jeweiligen Richtung.
 - **B:** 0 bis 100 Barrikaden pro Spieler, unabhängig von N. Bei 0 wird nur gezogen und gesprungen. Standard auf dem Dreieck: **3 × 10**. Standard auf dem Quadrat: insgesamt 20, also **2 × 10** oder **4 × 5**. Bis zur ersten eigenen Eingabe folgt B der Spielerzahl. Auch die Eingabe von 0, des Standardwerts oder eine Änderung per Auf-/Ab-Taste zählt als eigene Eingabe.
-- **Kettensprünge:** beim Öffnen von **Neue Partie** ausgeschaltet. Die Option erscheint nur bei drei oder vier Spielern.
+- **Kettensprünge:** in den Standardwerten ausgeschaltet. Die Option erscheint nur bei drei oder vier Spielern.
 - **Spielerzeilen:** Standard ist Blau oben, danach Gelb, Rot und Grün, soweit besetzt. Farbe und Position des 1. Spielers sind wählbar, die weiteren Positionen ergeben sich aus Abschnitt 4.1. Beim Wechsel gültige Eingaben behalten, nur unzulässige Zuordnungen ersetzen und entfernte Zeilen nicht auswerten.
 - **Entwurf:** Erst **Partie starten** übernimmt die geprüften Werte. Leere und ungültige Felder müssen korrigiert werden. Bei vorhandener Ansicht verwerfen Abbrechen, Escape oder ein Klick außerhalb nur den Entwurf, ohne die Partie oder den Analysestand zu ändern.
 

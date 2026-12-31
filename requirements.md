@@ -145,8 +145,8 @@ Begriffe folgen dem Glossar der Spielanleitung: Spieler, Position, Zugfolge, Fig
 
 ## 7. Einstellungen und Spielbeginn
 
-- **R-120** Im Einstellungsdialog für eine neue Partie gibt es bei drei und vier Spielern die Option **Kettensprünge**. Sie ist beim Öffnen ausgeschaltet. Zu zweit ist sie ausgeblendet und inaktiv.
-- **R-121** Direkt unter **Neue Partie**, vor **Kantenlänge N**, steht **Spielerzahl** mit den Optionen **2**, **3** (vorausgewählt) und **4** nebeneinander. Die Spielerzahl bestimmt die Brettform ohne zweite Auswahl.
+- **R-120** Im Einstellungsdialog für eine neue Partie gibt es bei drei und vier Spielern die Option **Kettensprünge**. In den Standardwerten ist sie ausgeschaltet. Zu zweit ist sie ausgeblendet und inaktiv.
+- **R-121** Direkt unter **Neue Partie**, vor **Kantenlänge N**, steht **Spielerzahl** mit den Optionen **2**, **3** und **4** nebeneinander. Vorausgewählt ist die Spielerzahl der zuletzt neu gestarteten Partie, sonst **3**. Darunter stehen die Knöpfe **letzte Partie** und **default**. **letzte Partie** lädt die Einstellungen der zuletzt neu gestarteten Partie. **default** setzt die Standardwerte der gerade gewählten Spielerzahl. Ohne zuvor neu gestartete Partie ist **letzte Partie** deaktiviert, und es gelten die Standardwerte. Das Laden einer gespeicherten Partie und **Neue Partie mit diesem Stand** ändern diese Vorgabe nicht. Die Spielerzahl bestimmt die Brettform ohne zweite Auswahl.
 - **R-122** Standard ist **N = 9**. Das Dreieck hat **3 × 10**, das Quadrat **2 × 10** oder **4 × 5** Barrikaden als Vorgabe. **B** bezeichnet immer den Vorrat pro Spieler.
 - **R-123** **B** ist einstellbar von **0 bis 100**. B = 0 ergibt ein reines Lauf- und Springspiel. Die Obergrenze hängt nicht von N ab.
 - **R-124** Der 1. Spieler wählt Position und Farbe. Die übrigen Positionen folgen aus R-044 und R-052. Standard: Blau oben, danach Gelb, bei drei oder vier Spielern zusätzlich Rot, bei vier Spielern zuletzt Grün. Es wird nicht gelost.
