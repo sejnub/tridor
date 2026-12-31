@@ -20,7 +20,7 @@
             <p>Für 2, 3 oder 4 Spieler</p>
           </div>
         </div>
-        <time id="commit-stamp" class="commit-stamp" datetime="2026-12-31T15:37:37+01:00" title="Zuletzt geändert">2026-12-31, 15:37</time>
+        <time id="commit-stamp" class="commit-stamp" datetime="2026-12-31T15:42:17+01:00" title="Zuletzt geändert">2026-12-31, 15:42</time>
       </div>
       <div class="top-actions">
         <button type="button" id="btn-rules" class="btn btn-ghost">Anleitung</button>
@@ -115,6 +115,10 @@
           <fieldset>
             <legend>Spielerzahl</legend>
             <div id="player-count" class="player-count"></div>
+            <div class="setup-presets">
+              <button type="button" id="setup-last" class="btn">letzte Partie</button>
+              <button type="button" id="setup-default" class="btn">default</button>
+            </div>
           </fieldset>
           <div class="setup-field">
             <label for="input-n">Kantenlänge N <span id="board-size-hint"></span></label>
@@ -408,7 +412,7 @@
             <li>Ziehen einer Barrikade: Ziehe sie aus „Aktion“ auf das Brett. Nur beim Ziehen mit Finger oder Stift liegt der Zielpunkt versetzt, damit der Finger die Vorschau nicht verdeckt: auf dem Smartphone oberhalb der Berührung, sonst 180 Pixel weiter rechts. Loslassen setzt die durchgehend markierte Barrikade. Eine gestrichelte Vorschau bedeutet, dass diese Platzierung nicht erlaubt ist.</li>
             <li>Rückgängig: Die freie Fläche um das Spielfeld lange drücken oder mit der rechten Maustaste anklicken und „Letzten Zug rückgängig machen“ wählen. Bei Berührung gibt es den Knopf auch unter „Aktion“. Nur die letzte Entscheidung lässt sich zurücknehmen und nur, wenn sie ein Zug war. Danach ist das erst wieder nach einem neuen Zug möglich.</li>
             <li>Anleitung: jederzeit über den Knopf Anleitung öffnen.</li>
-            <li>Neue Partie: Die Spielerzahl bestimmt die Brettform. Wähle N, B, Farben und Startposition. <span data-count="3 4">Kettensprünge sind standardmäßig ausgeschaltet.</span> Erst „Partie starten“ übernimmt die Auswahl. Abbrechen, Escape oder ein Klick außerhalb kehrt zur vorherigen Partie oder Analyse zurück.</li>
+            <li>Neue Partie: Die Spielerzahl bestimmt die Brettform. Beim Öffnen gelten die Einstellungen der zuletzt neu gestarteten Partie, sonst die Standardwerte. „letzte Partie“ lädt diese Einstellungen erneut, „default“ die Standardwerte der gewählten Spielerzahl. Wähle N, B, Farben und Startposition. <span data-count="3 4">Kettensprünge sind in den Standardwerten ausgeschaltet.</span> Erst „Partie starten“ übernimmt die Auswahl. Abbrechen, Escape oder ein Klick außerhalb kehrt zur vorherigen Partie oder Analyse zurück.</li>
             <li>Partien: Öffne eine gespeicherte Partie zur Analyse. Exportieren speichert die Liste als Datei. Beim Import werden unbekannte Formate und Partien mit bereits vorhandenem Startzeitstempel ausgelassen.</li>
             <li>Analyse: Anfang, Zurück, Vor und Ende wechseln den Stand. Ein Klick oder Ziehen auf dem Fortschrittsbalken wählt den Stand direkt. Die Analyse zählt Entscheidungen, die Partienliste nur Züge.</li>
             <li>Neue Partie mit diesem Stand: beginnt eine neue Partie mit dem sichtbaren Stand der Analyse.</li>

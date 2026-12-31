@@ -450,7 +450,7 @@
 
   function startRecord(startSnapshot) {
     const next = { id: TridorStore.newId(), savedAt: Date.now(), startSnapshot, actions: [] };
-    switchRecord(next, 0, true);
+    return switchRecord(next, 0, true);
   }
 
   function startFromStand() {
@@ -1638,9 +1638,10 @@
 
   setupForm.addEventListener("submit", function (event) {
     event.preventDefault();
+    const settings = TridorSetup.read();
     let start;
     try {
-      start = TridorGame.create(TridorSetup.read());
+      start = TridorGame.create(settings);
     } catch (error) {
       if (!(error instanceof RangeError)) throw error;
       setupError.textContent = error.message;
@@ -1648,7 +1649,8 @@
       return;
     }
     hide(setupError);
-    startRecord(start.snapshot());
+    if (!startRecord(start.snapshot())) return;
+    TridorStore.saveLastSetup(settings);
   });
 
   rulesOverlay.addEventListener("click", function (event) {

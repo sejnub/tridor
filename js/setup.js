@@ -1,8 +1,10 @@
 (function () {
-  const { counts, colors, seatNames, config, playersFor, supportsChainJumps } = window.TridorVariants;
+  const { counts, colors, seatNames, config, playersFor, supportsChainJumps, settingsError } = window.TridorVariants;
   const overlay = document.getElementById("setup-overlay");
   const fields = overlay.querySelector(".setup-fields");
   const countGroup = document.getElementById("player-count");
+  const lastSetupButton = document.getElementById("setup-last");
+  const defaultSetupButton = document.getElementById("setup-default");
   const sizeHint = document.getElementById("board-size-hint");
   const inputN = document.getElementById("input-n");
   const inputB = document.getElementById("input-b");
@@ -42,12 +44,15 @@
       step(event.key === "ArrowUp" ? 1 : -1);
     });
 
-    return function configure(min, max, stepSize, initial) {
-      input.min = min;
-      input.max = max;
-      input.step = stepSize;
-      if (!edited.has(input)) input.value = initial;
-      sync();
+    return {
+      configure(min, max, stepSize, initial) {
+        input.min = min;
+        input.max = max;
+        input.step = stepSize;
+        if (!edited.has(input)) input.value = initial;
+        sync();
+      },
+      sync,
     };
   }
 
@@ -106,14 +111,45 @@
 
   function setCount(count) {
     const options = config(count);
-    configureN(options.nMin, options.nMax, options.nStep, options.n);
-    configureB(options.bMin, options.bMax, 1, options.b);
+    configureN.configure(options.nMin, options.nMax, options.nStep, options.n);
+    configureB.configure(options.bMin, options.bMax, 1, options.b);
     chainJumps.disabled = !supportsChainJumps(count);
     if (chainJumps.disabled) chainJumps.checked = false;
     showForCount(fields, count);
     const shape = options.variant === "square" ? "Quadrat, ungerade" : "Dreieck";
     sizeHint.textContent = `(${shape}, ${options.nMin}–${options.nMax})`;
     renderPlayers(count, players[0]?.seat, players.map(p => p.color));
+  }
+
+  function defaultsFor(count) {
+    const options = config(count);
+    return {
+      variant: options.variant,
+      n: options.n,
+      b: options.b,
+      chainJumps: false,
+      players: playersFor(count),
+    };
+  }
+
+  function validLastSetup() {
+    const settings = window.TridorStore.loadLastSetup();
+    return settings && !settingsError(settings) ? settings : null;
+  }
+
+  function applySettings(settings) {
+    edited.clear();
+    const count = settings.players.length;
+    const active = countGroup.querySelector(`input[value="${count}"]`);
+    active.checked = true;
+    players = settings.players.map(({ seat, color }) => ({ seat, color }));
+    setCount(count);
+    inputN.value = settings.n;
+    inputB.value = settings.b;
+    chainJumps.checked = Boolean(settings.chainJumps) && supportsChainJumps(count);
+    configureN.sync();
+    configureB.sync();
+    return active;
   }
 
   for (const count of counts) {
@@ -130,12 +166,9 @@
   }
 
   function open() {
-    edited.clear();
-    players = [];
-    chainJumps.checked = false;
-    const active = countGroup.querySelector('input[value="3"]');
-    active.checked = true;
-    setCount(Number(active.value));
+    const last = validLastSetup();
+    lastSetupButton.disabled = !last;
+    const active = applySettings(last || defaultsFor(3));
     fields.scrollTop = 0;
     active.focus();
   }
@@ -163,6 +196,14 @@
     showForCount(rules, count);
     rules.scrollTop = 0;
   }
+
+  lastSetupButton.addEventListener("click", function () {
+    const last = validLastSetup();
+    if (last) applySettings(last);
+  });
+  defaultSetupButton.addEventListener("click", function () {
+    applySettings(defaultsFor(Number(countGroup.querySelector("input:checked").value)));
+  });
 
   window.TridorSetup = { open, read, showRules };
 })();

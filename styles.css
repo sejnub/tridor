@@ -821,6 +821,21 @@ body.is-dragging-barricade {
   color: var(--bg);
 }
 
+.setup-presets {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.setup-presets .btn {
+  min-height: 44px;
+  background: #3c3228;
+  border-color: #5c4c3a;
+  border-radius: 10px;
+  font-weight: 700;
+}
+
 .player-count input:focus-visible + span,
 .setup-check input:focus-visible,
 .setup-pair select:focus-visible,
@@ -1061,6 +1076,7 @@ body.is-dragging-barricade {
   .icon-btn:hover,
   .game-load:hover,
   .setup-check:hover input,
+  .setup-presets .btn:hover,
   .player-count label:hover span {
     border-color: var(--accent);
   }

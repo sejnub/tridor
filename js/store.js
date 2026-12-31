@@ -2,6 +2,7 @@
   const VERSION = "v3";
   const ARCHIVE_KEY = `tridor.games.${VERSION}`;
   const SESSION_KEY = `tridor.session.${VERSION}`;
+  const LAST_SETUP_KEY = `tridor.lastSetup.${VERSION}`;
 
   function newId() {
     return Date.now() + "-" + Math.random().toString(16).slice(2);
@@ -52,6 +53,19 @@
     );
   }
 
+  function isLastSetupShape(settings) {
+    return Boolean(
+      settings &&
+        typeof settings === "object" &&
+        typeof settings.variant === "string" &&
+        Number.isInteger(settings.n) &&
+        Number.isInteger(settings.b) &&
+        typeof settings.chainJumps === "boolean" &&
+        Array.isArray(settings.players) &&
+        settings.players.every(player => player && typeof player.seat === "string" && Number.isInteger(player.color))
+    );
+  }
+
   function newestFirst(records) {
     return records.slice().sort((a, b) => b.savedAt - a.savedAt);
   }
@@ -80,6 +94,16 @@
   function saveSession(session) {
     if (session !== null && !isSessionShape(session)) return { ok: false };
     return writeJson(SESSION_KEY, session);
+  }
+
+  function loadLastSetup() {
+    const { value } = readJson(LAST_SETUP_KEY);
+    return isLastSetupShape(value) ? value : null;
+  }
+
+  function saveLastSetup(settings) {
+    if (!isLastSetupShape(settings)) return { ok: false };
+    return writeJson(LAST_SETUP_KEY, settings);
   }
 
   function upsertGame(records, record) {
@@ -111,6 +135,6 @@
 
   global.TridorStore = {
     newId, isRecordShape, loadArchive, saveArchive, loadSession, saveSession,
-    upsertGame, removeGame, mergeGames,
+    loadLastSetup, saveLastSetup, upsertGame, removeGame, mergeGames,
   };
 })(window);
