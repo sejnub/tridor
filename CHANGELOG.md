@@ -13,6 +13,8 @@
 
 - Auf schmalen Touch-Geräten steht das Spielfeld oben. Darüber liegt eine Statuszeile mit aktuellem Spieler und Zugnummer.
 - Darunter folgen die kompakten Kästen. Die Barrikade zum Ziehen steht unten links, **Zurück** daneben. **Partien** bleibt eingeklappt, bis die Liste oder die Analyse geöffnet wird.
+- In der Analyse folgt **Partien** auf dem Smartphone direkt unter dem Spielfeld. Der Replay-Bereich mit dem Fortschrittsbalken steht am Anfang von **Partien**, die Liste folgt darunter. So bleiben Spielfeld und Replay zusammen sichtbar.
+- In der Analyse auf dem Smartphone steht die Rangliste kompakt in einer Zeile.
 - Beim Ziehen auf dem Smartphone liegt der Zielpunkt oberhalb des Fingers, damit auch die linke Brettkante erreichbar bleibt.
 
 ## 2026-12-27

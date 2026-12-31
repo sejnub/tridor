@@ -194,7 +194,7 @@ Begriffe folgen dem Glossar der Spielanleitung: Spieler, Position, Zugfolge, Fig
 - **R-157** Zielseiten sind farblich den Spielern zugeordnet. Seiten ohne Ziel bleiben neutral. Die Zielränder decken die Feldbegrenzungslinie genau ab und überlappen sie nicht unsauber.
 - **R-158** Zielfelder tragen die Farbe des Spielers, dessen Ziel sie sind.
 - **R-159** Ein Eckfeld, das zwei Spielern als Zielfeld dient, zeigt beide Zielfarben.
-- **R-160** Im breiten Mauslayout stehen Am Zug und Aktion links oben im Spielfeldbereich, Spieler rechts oben. Bei Touch-Bedienung auf dem iPad stehen Am Zug und Aktion neben oder unmittelbar über dem Spielfeld. Auf dem Smartphone steht das Spielfeld oben. Darüber liegt eine schmale Statuszeile mit aktuellem Spieler und Zugnummer, darunter die kompakten Kästen. Die Barrikade zum Ziehen steht unten links. **Partien** bleibt eingeklappt, bis die Liste oder die Analyse geöffnet wird.
+- **R-160** Im breiten Mauslayout stehen Am Zug und Aktion links oben im Spielfeldbereich, Spieler rechts oben. Bei Touch-Bedienung auf dem iPad stehen Am Zug und Aktion neben oder unmittelbar über dem Spielfeld. Auf dem Smartphone steht das Spielfeld oben. Darüber liegt eine schmale Statuszeile mit aktuellem Spieler und Zugnummer, darunter die kompakten Kästen. Die Barrikade zum Ziehen steht unten links. **Partien** bleibt eingeklappt, bis die Liste oder die Analyse geöffnet wird. In der Analyse folgt **Partien** auf dem Smartphone direkt unter dem Spielfeld.
 - **R-161** Die Infokästen Am Zug, Aktion und Spieler haben dieselbe eigene Farbe und keinen gemeinsamen Extra-Rahmen.
 - **R-162** Die Oberfläche hat keine Schatten, Verläufe und andere 3D-Effekte.
 - **R-163** Aktueller Spieler und verbleibende Barrikaden sind sichtbar.
@@ -227,7 +227,7 @@ Begriffe folgen dem Glossar der Spielanleitung: Spieler, Position, Zugfolge, Fig
 - **R-184** Im Mauslayout steht die Liste **Partien** unter **Spieler**, bei Touch-Bedienung unter dem Spielfeld. Antippen oder Anklicken lädt die Partie in die Analyse.
 - **R-185** Laden öffnet die gespeicherte Partie in der Analyse am letzten Stand. Eine geladene Partie wird nicht fortgesetzt; aus einem Stand entsteht eine neue Partie.
 - **R-186** In der Analyse kann der Stand vor, zurück und direkt gewechselt werden. Vor und Zurück gibt es nur in der Analyse.
-- **R-187** Die Analyse zeigt den Stand mit einem Fortschrittsbalken und Symboltasten für Anfang, Zurück, Vor und Ende. Ein Klick oder Ziehen auf dem Fortschrittsbalken wählt den Stand direkt.
+- **R-187** Die Analyse zeigt den Stand mit einem Fortschrittsbalken und Symboltasten für Anfang, Zurück, Vor und Ende. Ein Klick oder Ziehen auf dem Fortschrittsbalken wählt den Stand direkt. Der Replay-Bereich steht am Anfang des Kastens **Partien**. Auf dem Smartphone folgt **Partien** in der Analyse direkt unter dem Spielfeld, damit Spielfeld und Replay zusammen sichtbar bleiben.
 - **R-188** **Neue Partie mit diesem Stand** übernimmt den sichtbaren Stand einschließlich Variante, N, B, Kettensprungregel, Besetzung, Vorräten, Plätzen und Phase. Die neue Partie erhält eine eigene Identität und einen leeren Verlauf.
 - **R-189** Die gemeinsame Partienliste nennt je Partie Startzeitstempel, Besetzung, N, Zahl der Züge und Status. Die Analyse zählt dagegen Entscheidungen.
 - **R-190** Der Status zeigt die vergebenen Plätze in Kurzform, z. B. **1.2.** oder **1.2.3.4.**, ohne Platz **...**.

@@ -206,7 +206,7 @@ Direkt unter **Neue Partie**, vor **Kantenlänge N**, steht **Spielerzahl** mit 
 - Die eigenen Zielfelder jedes Spielers sind an der jeweiligen Außenseite erkennbar, getrennt von den markierten Zugfeldern.
 - Hat der aktive Spieler keine legale Aktion, erscheint ein Hinweis und der Zug geht weiter.
 - **Anleitung** ist jederzeit abrufbar. Sie beschreibt im Dialog den Entwurf, sonst die laufende oder analysierte Partie. Das Glossar unterscheidet Spieler, Position und Zugfolge sowie Zug und Entscheidung. Danach folgen Start, Ziel, Ziehen, Springen, Barrikaden, Wegregel, Aussetzen, Plätze und Bedienung.
-- Unter **Partien** lädt Antippen oder Anklicken eine gespeicherte Partie in die Analyse. In der Analyse wechseln Anfang, Zurück, Vor und Ende den Stand. Antippen, Anklicken oder Ziehen auf dem Fortschrittsbalken wählt den Stand direkt.
+- Unter **Partien** lädt Antippen oder Anklicken eine gespeicherte Partie in die Analyse. In der Analyse steht der Replay-Bereich am Anfang des Kastens. Anfang, Zurück, Vor und Ende wechseln den Stand. Antippen, Anklicken oder Ziehen auf dem Fortschrittsbalken wählt den Stand direkt.
 - In der Zeile **Partien** stehen rechts die Symbolbuttons **Exportieren** und **Importieren**. **Exportieren** speichert die Partienliste als Datei. **Importieren** übernimmt Partien aus einer Datei. Partien mit demselben Startzeitstempel werden ausgelassen, die übrigen dazugenommen.
 - Aus jedem Analysestand beginnt **Neue Partie mit diesem Stand** eine neue laufende Partie.
 
@@ -214,7 +214,7 @@ Direkt unter **Neue Partie**, vor **Kantenlänge N**, steht **Spielerzahl** mit 
 
 - SVG, Spielfeldgrenze, Menüplatzierung und Einpassen zwischen den Infokästen verwenden denselben Brettumriss. Beim Einpassen bleibt links vom Ziel genug Platz für den Finger.
 - Auf dem iPad steht **Aktion** direkt über oder neben dem Spielfeld. Eine große Schaltfläche zeigt eine Barrikade mit der Restzahl. Die separat scrollbare Liste **Partien** folgt unter dem Spielfeld.
-- Auf dem Smartphone steht das Spielfeld oben. Darüber liegt eine schmale Statuszeile, darunter **Aktion** mit der Barrikade unten links, die kompakte Spielerliste und die eingeklappte Liste **Partien**.
+- Auf dem Smartphone steht das Spielfeld oben. Darüber liegt eine schmale Statuszeile, darunter **Aktion** mit der Barrikade unten links, die kompakte Spielerliste und die eingeklappte Liste **Partien**. In der Analyse folgt **Partien** direkt unter dem Spielfeld. Der Replay-Bereich mit dem Fortschrittsbalken steht am Anfang von **Partien**, damit Spielfeld und Replay zusammen auf den Bildschirm passen.
 - Die Felder sind einzeln erkennbar. Alle Figuren stehen mittig auf ihren Feldern.
 - Barrikaden zeigen über ihre gesamte Länge die abgeschwächte Farbe ihres Besitzers.
 - Zielseiten tragen die zugeordneten Spielerfarben, ungenutzte Seiten bleiben neutral.
