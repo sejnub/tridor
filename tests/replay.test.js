@@ -284,3 +284,24 @@ test("Gemischte Partienliste, Dubletten und Speicherfehler", () => {
   assert.equal(data.get("tridor.session.v2"), "Sitzung");
   delete global.localStorage;
 });
+
+test("Letzte Startwahl bleibt unabhängig von Sitzung und Archiv", () => {
+  const data = new Map();
+  global.localStorage = {
+    getItem: key => data.get(key) ?? null,
+    setItem: (key, value) => data.set(key, value),
+    removeItem: key => data.delete(key),
+  };
+  const settings = {
+    variant: "square", n: 7, b: 8, chainJumps: true,
+    players: TridorVariants.playersFor(4, "left"),
+  };
+  assert.equal(TridorStore.loadLastSetup(), null);
+  assert.ok(TridorStore.saveLastSetup(settings).ok);
+  assert.deepEqual(TridorStore.loadLastSetup(), settings);
+  assert.equal(TridorStore.saveLastSetup({ ...settings, players: [] }).ok, false);
+  assert.deepEqual(TridorStore.loadLastSetup(), settings);
+  data.set("tridor.lastSetup.v3", "{");
+  assert.equal(TridorStore.loadLastSetup(), null);
+  delete global.localStorage;
+});
