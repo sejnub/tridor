@@ -292,16 +292,37 @@ test("Letzte Startwahl bleibt unabhängig von Sitzung und Archiv", () => {
     setItem: (key, value) => data.set(key, value),
     removeItem: key => data.delete(key),
   };
-  const settings = {
+  const four = {
     variant: "square", n: 7, b: 8, chainJumps: true,
     players: TridorVariants.playersFor(4, "left"),
   };
-  assert.equal(TridorStore.loadLastSetup(), null);
-  assert.ok(TridorStore.saveLastSetup(settings).ok);
-  assert.deepEqual(TridorStore.loadLastSetup(), settings);
-  assert.equal(TridorStore.saveLastSetup({ ...settings, players: [] }).ok, false);
-  assert.deepEqual(TridorStore.loadLastSetup(), settings);
+  const two = {
+    variant: "square", n: 5, b: 3, chainJumps: false,
+    players: TridorVariants.playersFor(2, "top"),
+  };
+  assert.equal(TridorStore.loadLastSetup(4), null);
+  assert.equal(TridorStore.loadLastCount(), null);
+  assert.ok(TridorStore.saveLastSetup(four).ok);
+  assert.ok(TridorStore.saveLastSetup(two).ok);
+  assert.deepEqual(TridorStore.loadLastSetup(4), four);
+  assert.deepEqual(TridorStore.loadLastSetup(2), two);
+  assert.equal(TridorStore.loadLastSetup(3), null);
+  assert.equal(TridorStore.loadLastCount(), 2);
+  assert.equal(TridorStore.saveLastSetup({ ...four, players: [] }).ok, false);
+  assert.deepEqual(TridorStore.loadLastSetup(4), four);
+  data.set("tridor.lastSetup.v3", JSON.stringify(two));
+  assert.equal(TridorStore.loadLastSetup(2), null);
+  assert.equal(TridorStore.loadLastCount(), null);
+  data.set("tridor.lastSetup.v3", JSON.stringify({
+    lastCount: 3,
+    byCount: { 2: two, 3: { ...four, players: four.players }, 4: four },
+  }));
+  assert.deepEqual(TridorStore.loadLastSetup(2), two);
+  assert.equal(TridorStore.loadLastSetup(3), null);
+  assert.deepEqual(TridorStore.loadLastSetup(4), four);
+  assert.equal(TridorStore.loadLastCount(), null);
   data.set("tridor.lastSetup.v3", "{");
-  assert.equal(TridorStore.loadLastSetup(), null);
+  assert.equal(TridorStore.loadLastSetup(2), null);
+  assert.equal(TridorStore.loadLastCount(), null);
   delete global.localStorage;
 });
